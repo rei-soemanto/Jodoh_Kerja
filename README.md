@@ -1,0 +1,75 @@
+# Jodoh Kerja
+
+An explainable CV-to-job matcher for Indonesian job seekers. Upload a CV and a job posting (text or an image flyer). Jodoh Kerja says whether you meet the requirements and why, estimates your chance of passing the first screening, and plans the shortest path of skills to learn. Every result comes with the rules that produced it.
+
+Built for the Artificial Intelligence course at Universitas Ciputra Surabaya. Supports SDG 8 (decent work) and SDG 4 (quality education).
+
+## How it works
+
+| Step | Technique |
+|---|---|
+| Read the CV and the posting | pdfplumber, EasyOCR for images, Hugging Face token classification models |
+| Map phrases to skills | Synonym dictionary and sentence-embedding similarity over a skill knowledge graph |
+| Decide and explain | First-order logic rules with forward and backward chaining |
+| Estimate the chance of passing screening | A Bayesian network with exact inference |
+| Ask the most useful question | Expected information gain |
+| Plan what to learn | A* search over sets of skills, compared with UCS and BFS |
+
+The reasoning (rules, Bayesian network, information gain, search) is the team's own code. Pretrained models are used only to read text.
+
+## Repository layout
+
+| Path | What | Tooling |
+|---|---|---|
+| `apps/web` | Next.js frontend | pnpm, Vitest, Playwright |
+| `services/api` | FastAPI backend: perception, normalisation, knowledge, uncertainty, search | uv, Python 3.12, pytest |
+| `data` | Skill knowledge graph and labelled postings | — |
+| `shared` | API contract (JSON Schema), settings, test fixtures | — |
+| `eval` | Evaluation scripts | uv, Python 3.12 |
+| `docs` | Architecture, evaluation results, report material | — |
+
+## Prerequisites
+
+- Node 22+ and pnpm
+- [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 itself)
+- About 3 GB of free RAM and 2 GB of disk for the models, downloaded on the first backend run
+
+## Setup and run
+
+```bash
+cd services/api
+uv sync
+uv run uvicorn app.main:app --reload     # http://localhost:8000/health
+
+cd apps/web
+pnpm install
+pnpm dev                                 # http://localhost:3000
+```
+
+## Never commit
+
+Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files and `.env` files.
+
+## Features
+
+| Feature | Status |
+|---|---|
+| Repository and CI | Not started |
+| Reading CVs and postings (PDF, OCR, skill extraction) | Not started |
+| Skill knowledge graph | Not started |
+| Skill normalisation | Not started |
+| Rule engine with explanations | Not started |
+| Chance of passing screening | Not started |
+| Clarifying question | Not started |
+| Learning path with A* | Not started |
+| Upload and report pages | Not started |
+| Evaluation | Not started |
+
+## Progress so far
+
+Nothing finished yet.
+
+## Contributors
+
+| Name | What they built |
+|---|---|
