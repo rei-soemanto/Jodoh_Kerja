@@ -1,0 +1,17 @@
+SINTA CONTOH
+Sidoarjo
+
+PROFIL
+Junior developer yang terbiasa menulis layanan kecil dan kueri data.
+
+PENGALAMAN
+Junior Developer, CV Contoh Teknologi, Januari 2025 - Desember 2025
+- Menulis layanan dengan Python
+- Menyusun kueri SQL untuk laporan harian
+- Ikut tim yang menjalankan aplikasi di docker
+
+PENDIDIKAN
+D4 Teknik Informatika, Politeknik Contoh, 2020 - 2024
+
+KEAHLIAN
+Python, SQL

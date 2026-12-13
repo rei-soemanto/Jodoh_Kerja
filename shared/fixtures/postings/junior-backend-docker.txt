@@ -1,0 +1,8 @@
+LOWONGAN: Junior Backend Engineer
+PT Contoh Awan, Surabaya
+
+Syarat
+- Pengalaman minimal 1 tahun
+- Menguasai Python
+- Menguasai SQL
+- Terbiasa memakai Docker

@@ -1,0 +1,11 @@
+{
+  "priors": {
+    "expMatch": 0.5
+  },
+  "passScreening": [
+    { "mustHaveAll": true, "expMatch": true, "probability": 0.6 },
+    { "mustHaveAll": true, "expMatch": false, "probability": 0.35 },
+    { "mustHaveAll": false, "expMatch": true, "probability": 0.1 },
+    { "mustHaveAll": false, "expMatch": false, "probability": 0.03 }
+  ]
+}

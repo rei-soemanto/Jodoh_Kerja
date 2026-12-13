@@ -1,0 +1,82 @@
+{
+  "sessionId": "fixture-junior-backend-docker",
+  "verdict": "undetermined",
+  "rulesUsed": [
+    "R2",
+    "R3"
+  ],
+  "skills": [
+    {
+      "id": "python",
+      "name": "Python",
+      "status": "matched",
+      "source": "cv",
+      "mustHave": true,
+      "confidence": 0.98,
+      "requirementConfidence": 1,
+      "explanation": "Python tertulis di CV kamu.",
+      "trace": [
+        {
+          "step": "has(user, python) → covered(user, python)",
+          "rule": "R2"
+        }
+      ]
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "status": "matched",
+      "source": "cv",
+      "mustHave": true,
+      "confidence": 0.95,
+      "requirementConfidence": 1,
+      "explanation": "SQL tertulis di CV kamu.",
+      "trace": [
+        {
+          "step": "has(user, sql) → covered(user, sql)",
+          "rule": "R2"
+        }
+      ]
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "status": "uncertain",
+      "source": "cv",
+      "mustHave": true,
+      "confidence": 0.62,
+      "requirementConfidence": 1,
+      "explanation": "Docker terbaca di CV kamu, tetapi sistem baru 62% yakin.",
+      "trace": [
+        {
+          "step": "has(user, docker) → covered(user, docker)",
+          "rule": "R2"
+        }
+      ]
+    }
+  ],
+  "experience": {
+    "match": true,
+    "source": "extracted",
+    "requiredYears": 1,
+    "foundYears": 1
+  },
+  "probability": {
+    "pass": 0.38861,
+    "mustHaveAll": 0.57722,
+    "expMatch": 1
+  },
+  "question": {
+    "skillId": "docker",
+    "text": "Apakah kamu menguasai Docker?",
+    "gain": 0.173375
+  },
+  "learningPath": {
+    "steps": [],
+    "totalHours": 0,
+    "algorithm": "astar",
+    "nodesExpanded": 0,
+    "optimal": true
+  },
+  "warnings": []
+}

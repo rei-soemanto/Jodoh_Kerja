@@ -1,0 +1,16 @@
+RATNA CONTOH
+Surabaya
+
+PROFIL
+Lulusan baru Sistem Informasi yang suka mengolah data dan membuat laporan.
+
+PENDIDIKAN
+S1 Sistem Informasi, Universitas Contoh, 2022 - 2026
+
+KEAHLIAN
+- Python
+- Microsoft Excel
+
+PROYEK
+Laporan penjualan toko, 2026
+Membersihkan data penjualan dengan Python dan membuat ringkasan bulanan di Excel.
