@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MatchReport",
+  "$defs": {
+    "Experience": {
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "extracted",
+            "user",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "requiredYears": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "foundYears": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "match",
+        "source",
+        "requiredYears",
+        "foundYears"
+      ],
+      "type": "object"
+    },
+    "LearningPath": {
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/PathStep"
+          },
+          "type": "array"
+        },
+        "totalHours": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "algorithm": {
+          "enum": [
+            "astar",
+            "ucs",
+            "bfs",
+            "greedy"
+          ],
+          "type": "string"
+        },
+        "nodesExpanded": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "optimal": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "steps",
+        "totalHours",
+        "algorithm",
+        "nodesExpanded",
+        "optimal"
+      ],
+      "type": "object"
+    },
+    "PathStep": {
+      "additionalProperties": false,
+      "properties": {
+        "skillId": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "hours": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "skillId",
+        "name",
+        "hours"
+      ],
+      "type": "object"
+    },
+    "Probability": {
+      "additionalProperties": false,
+      "properties": {
+        "pass": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "mustHaveAll": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "expMatch": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "pass",
+        "mustHaveAll",
+        "expMatch"
+      ],
+      "type": "object"
+    },
+    "Question": {
+      "additionalProperties": false,
+      "properties": {
+        "skillId": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "gain": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "skillId",
+        "text",
+        "gain"
+      ],
+      "type": "object"
+    },
+    "ReportWarning": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "scanned_pdf",
+            "few_skills_found",
+            "low_ocr_confidence",
+            "unknown_requirement",
+            "experience_unclear",
+            "path_not_optimal"
+          ],
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "SkillResult": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "matched",
+            "missing",
+            "uncertain",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "cv",
+            "posting",
+            "derived",
+            "user"
+          ],
+          "type": "string"
+        },
+        "mustHave": {
+          "type": "boolean"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requirementConfidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "explanation": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "trace": {
+          "items": {
+            "$ref": "#/$defs/TraceStep"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "status",
+        "source",
+        "mustHave",
+        "confidence",
+        "requirementConfidence",
+        "explanation",
+        "trace"
+      ],
+      "type": "object"
+    },
+    "TraceStep": {
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "rule": {
+          "enum": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "rule"
+      ],
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "sessionId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "qualified",
+        "not_qualified",
+        "undetermined"
+      ],
+      "type": "string"
+    },
+    "rulesUsed": {
+      "items": {
+        "enum": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "skills": {
+      "items": {
+        "$ref": "#/$defs/SkillResult"
+      },
+      "type": "array"
+    },
+    "experience": {
+      "$ref": "#/$defs/Experience"
+    },
+    "probability": {
+      "$ref": "#/$defs/Probability"
+    },
+    "question": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Question"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "learningPath": {
+      "$ref": "#/$defs/LearningPath"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/ReportWarning"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "sessionId",
+    "verdict",
+    "rulesUsed",
+    "skills",
+    "experience",
+    "probability",
+    "question",
+    "learningPath",
+    "warnings"
+  ],
+  "type": "object"
+}

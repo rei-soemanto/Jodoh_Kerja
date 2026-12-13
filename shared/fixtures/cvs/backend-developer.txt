@@ -1,0 +1,17 @@
+BAGAS CONTOH
+Malang
+
+PROFIL
+Backend developer yang membangun API untuk aplikasi web.
+
+PENGALAMAN
+Backend Developer, PT Contoh Digital, Januari 2024 - Desember 2025
+- Membangun API pemesanan dengan Django
+- Merancang basis data PostgreSQL
+- Mengelola kode tim dengan Git
+
+PENDIDIKAN
+S1 Informatika, Universitas Contoh, 2019 - 2023
+
+KEAHLIAN
+Django, PostgreSQL, Git

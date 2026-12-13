@@ -1,0 +1,13 @@
+LOWONGAN: Junior Data Analyst
+PT Contoh Analitika, Surabaya
+
+Tugas
+- Menyiapkan data penjualan untuk laporan mingguan
+- Membuat dashboard untuk tim pemasaran
+
+Syarat
+- Menguasai Python
+- Menguasai SQL
+- Terbiasa memakai Pandas
+- Mampu membuat dashboard dengan Tableau
+- Terbuka untuk lulusan baru

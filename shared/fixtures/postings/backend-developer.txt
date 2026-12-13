@@ -1,0 +1,14 @@
+JOB OPENING: Backend Developer
+PT Contoh Logistik, Jakarta
+
+What you will do
+- Build and maintain APIs for our delivery platform
+
+Requirements
+- At least 1 year of experience as a backend developer
+- Strong Python skills
+- Experience with an SQL database
+- Comfortable with Git
+
+Nice to have
+- Docker

@@ -1,0 +1,123 @@
+{
+  "sessionId": "fixture-junior-data-analyst",
+  "verdict": "not_qualified",
+  "rulesUsed": [
+    "R2",
+    "R3",
+    "R4"
+  ],
+  "skills": [
+    {
+      "id": "python",
+      "name": "Python",
+      "status": "matched",
+      "source": "cv",
+      "mustHave": true,
+      "confidence": 0.98,
+      "requirementConfidence": 1,
+      "explanation": "Python tertulis di CV kamu.",
+      "trace": [
+        {
+          "step": "has(user, python) → covered(user, python)",
+          "rule": "R2"
+        }
+      ]
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "status": "missing",
+      "source": "posting",
+      "mustHave": true,
+      "confidence": 0,
+      "requirementConfidence": 1,
+      "explanation": "Lowongan meminta SQL, tetapi SQL belum terlihat di CV kamu.",
+      "trace": [
+        {
+          "step": "¬has(user, sql) ∧ ¬∃t (has(user, t) ∧ equivalent(t, sql)) → ¬covered(user, sql)",
+          "rule": "R2"
+        },
+        {
+          "step": "mustHave(job, sql) ∧ ¬covered(user, sql) → missing(user, job, sql)",
+          "rule": "R4"
+        }
+      ]
+    },
+    {
+      "id": "pandas",
+      "name": "Pandas",
+      "status": "missing",
+      "source": "posting",
+      "mustHave": true,
+      "confidence": 0,
+      "requirementConfidence": 1,
+      "explanation": "Lowongan meminta Pandas, tetapi Pandas belum terlihat di CV kamu.",
+      "trace": [
+        {
+          "step": "¬has(user, pandas) ∧ ¬∃t (has(user, t) ∧ equivalent(t, pandas)) → ¬covered(user, pandas)",
+          "rule": "R2"
+        },
+        {
+          "step": "mustHave(job, pandas) ∧ ¬covered(user, pandas) → missing(user, job, pandas)",
+          "rule": "R4"
+        }
+      ]
+    },
+    {
+      "id": "tableau",
+      "name": "Tableau",
+      "status": "missing",
+      "source": "posting",
+      "mustHave": true,
+      "confidence": 0,
+      "requirementConfidence": 1,
+      "explanation": "Lowongan meminta Tableau, tetapi Tableau belum terlihat di CV kamu.",
+      "trace": [
+        {
+          "step": "¬has(user, tableau) ∧ ¬∃t (has(user, t) ∧ equivalent(t, tableau)) → ¬covered(user, tableau)",
+          "rule": "R2"
+        },
+        {
+          "step": "mustHave(job, tableau) ∧ ¬covered(user, tableau) → missing(user, job, tableau)",
+          "rule": "R4"
+        }
+      ]
+    }
+  ],
+  "experience": {
+    "match": true,
+    "source": "extracted",
+    "requiredYears": 0,
+    "foundYears": null
+  },
+  "probability": {
+    "pass": 0.1,
+    "mustHaveAll": 0.0,
+    "expMatch": 1
+  },
+  "question": null,
+  "learningPath": {
+    "steps": [
+      {
+        "skillId": "sql",
+        "name": "SQL",
+        "hours": 20
+      },
+      {
+        "skillId": "pandas",
+        "name": "Pandas",
+        "hours": 15
+      },
+      {
+        "skillId": "tableau",
+        "name": "Tableau",
+        "hours": 12
+      }
+    ],
+    "totalHours": 47,
+    "algorithm": "astar",
+    "nodesExpanded": 3,
+    "optimal": true
+  },
+  "warnings": []
+}

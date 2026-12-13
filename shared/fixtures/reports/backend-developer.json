@@ -1,0 +1,99 @@
+{
+  "sessionId": "fixture-backend-developer",
+  "verdict": "qualified",
+  "rulesUsed": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "skills": [
+    {
+      "id": "python",
+      "name": "Python",
+      "status": "matched",
+      "source": "derived",
+      "mustHave": true,
+      "confidence": 0.97,
+      "requirementConfidence": 1,
+      "explanation": "Python dianggap ada karena CV kamu menyebut Django.",
+      "trace": [
+        {
+          "step": "has(user, django) ∧ implies(django, python) → has(user, python)",
+          "rule": "R1"
+        },
+        {
+          "step": "has(user, python) → covered(user, python)",
+          "rule": "R2"
+        }
+      ]
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "status": "matched",
+      "source": "derived",
+      "mustHave": true,
+      "confidence": 0.96,
+      "requirementConfidence": 1,
+      "explanation": "Syarat SQL terpenuhi karena CV kamu menyebut PostgreSQL.",
+      "trace": [
+        {
+          "step": "has(user, postgresql) ∧ equivalent(postgresql, sql) → covered(user, sql)",
+          "rule": "R2"
+        }
+      ]
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "status": "matched",
+      "source": "cv",
+      "mustHave": true,
+      "confidence": 0.95,
+      "requirementConfidence": 1,
+      "explanation": "Git tertulis di CV kamu.",
+      "trace": [
+        {
+          "step": "has(user, git) → covered(user, git)",
+          "rule": "R2"
+        }
+      ]
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "status": "missing",
+      "source": "posting",
+      "mustHave": false,
+      "confidence": 0,
+      "requirementConfidence": 1,
+      "explanation": "Docker adalah nilai tambah di lowongan ini dan belum terlihat di CV kamu.",
+      "trace": [
+        {
+          "step": "¬has(user, docker) ∧ ¬∃t (has(user, t) ∧ equivalent(t, docker)) → ¬covered(user, docker)",
+          "rule": "R2"
+        }
+      ]
+    }
+  ],
+  "experience": {
+    "match": true,
+    "source": "extracted",
+    "requiredYears": 1,
+    "foundYears": 2
+  },
+  "probability": {
+    "pass": 0.54232,
+    "mustHaveAll": 0.88464,
+    "expMatch": 1
+  },
+  "question": null,
+  "learningPath": {
+    "steps": [],
+    "totalHours": 0,
+    "algorithm": "astar",
+    "nodesExpanded": 0,
+    "optimal": true
+  },
+  "warnings": []
+}

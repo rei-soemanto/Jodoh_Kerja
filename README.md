@@ -80,9 +80,10 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 ## Progress so far
 
 - The repository, the starting web page, the backend health check and the automatic checks on every pull request are in place.
+- The match report format is fixed, with invented example CVs, postings and reports. See [docs/architecture.md](docs/architecture.md).
 
 ## Contributors
 
 | Name | What they built |
 |---|---|
-| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request |
+| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request; defined the match report format and wrote the example CVs, postings and reports |
