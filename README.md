@@ -30,7 +30,7 @@ The reasoning (rules, Bayesian network, information gain, search) is the team's 
 
 ## Prerequisites
 
-- Node 22+ and pnpm
+- Node 22.12+ and pnpm
 - [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 itself)
 - About 3 GB of free RAM and 2 GB of disk for the models, downloaded on the first backend run
 
@@ -46,6 +46,18 @@ pnpm install
 pnpm dev                                 # http://localhost:3000
 ```
 
+## Checks
+
+The web and backend checks run on every pull request. Run them locally before you open one:
+
+```bash
+cd apps/web
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+
+cd services/api
+uv run ruff check && uv run ruff format --check && uv run pytest
+```
+
 ## Never commit
 
 Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files and `.env` files.
@@ -54,7 +66,7 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 
 | Feature | Status |
 |---|---|
-| Repository and CI | Not started |
+| Repository and CI | Done |
 | Reading CVs and postings (PDF, OCR, skill extraction) | Not started |
 | Skill knowledge graph | Not started |
 | Skill normalisation | Not started |
@@ -67,9 +79,10 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 
 ## Progress so far
 
-Nothing finished yet.
+- The repository, the starting web page, the backend health check and the automatic checks on every pull request are in place.
 
 ## Contributors
 
 | Name | What they built |
 |---|---|
+| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request |
