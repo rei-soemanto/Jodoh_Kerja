@@ -142,29 +142,6 @@
       ],
       "type": "object"
     },
-    "Question": {
-      "additionalProperties": false,
-      "properties": {
-        "skillId": {
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "type": "string"
-        },
-        "text": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "gain": {
-          "minimum": 0,
-          "type": "number"
-        }
-      },
-      "required": [
-        "skillId",
-        "text",
-        "gain"
-      ],
-      "type": "object"
-    },
     "ReportWarning": {
       "additionalProperties": false,
       "properties": {
@@ -214,8 +191,7 @@
           "enum": [
             "cv",
             "posting",
-            "derived",
-            "user"
+            "derived"
           ],
           "type": "string"
         },
@@ -327,16 +303,6 @@
     "probability": {
       "$ref": "#/$defs/Probability"
     },
-    "question": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Question"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
     "learningPath": {
       "$ref": "#/$defs/LearningPath"
     },
@@ -354,7 +320,6 @@
     "skills",
     "experience",
     "probability",
-    "question",
     "learningPath",
     "warnings"
   ],

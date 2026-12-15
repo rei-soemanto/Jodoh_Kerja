@@ -4,12 +4,28 @@ version = "0.1.0"
 description = "Jodoh Kerja backend"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "easyocr>=1.7.2",
     "fastapi>=0.168.0",
+    "numpy>=2.5.5",
+    "pdfplumber>=0.11.11",
+    "pillow>=13.0.0",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "transformers>=5.27.1",
     "uvicorn>=0.56.0",
 ]
 
 [tool.uv]
 package = false
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

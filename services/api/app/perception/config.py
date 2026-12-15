@@ -1,0 +1,27 @@
+import json
+from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
+
+SHARED = Path(__file__).resolve().parents[4] / "shared"
+
+
+@dataclass(frozen=True)
+class PerceptionSettings:
+    uncertain_threshold: float
+    minimum_cv_skills: int
+    ocr_resize_factor: float
+    session_lifetime_minutes: float
+    cache_entries: int
+
+
+@cache
+def load_settings() -> PerceptionSettings:
+    data = json.loads((SHARED / "config.json").read_text(encoding="utf-8"))
+    return PerceptionSettings(
+        uncertain_threshold=data["uncertainThreshold"],
+        minimum_cv_skills=data["minimumCvSkills"],
+        ocr_resize_factor=data["ocrResizeFactor"],
+        session_lifetime_minutes=data["sessionLifetimeMinutes"],
+        cache_entries=data["perceptionCacheEntries"],
+    )

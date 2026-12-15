@@ -12,10 +12,9 @@ Built for the Artificial Intelligence course at Universitas Ciputra Surabaya. Su
 | Map phrases to skills | Synonym dictionary and sentence-embedding similarity over a skill knowledge graph |
 | Decide and explain | First-order logic rules with forward and backward chaining |
 | Estimate the chance of passing screening | A Bayesian network with exact inference |
-| Ask the most useful question | Expected information gain |
 | Plan what to learn | A* search over sets of skills, compared with UCS and BFS |
 
-The reasoning (rules, Bayesian network, information gain, search) is the team's own code. Pretrained models are used only to read text.
+The reasoning (rules, Bayesian network, search) is the team's own code. Pretrained models are used only to read text.
 
 ## Repository layout
 
@@ -67,12 +66,11 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 | Feature | Status |
 |---|---|
 | Repository and CI | Done |
-| Reading CVs and postings (PDF, OCR, skill extraction) | Not started |
+| Reading CVs and postings (PDF, OCR, skill extraction) | Done |
 | Skill knowledge graph | Not started |
 | Skill normalisation | Not started |
 | Rule engine with explanations | Not started |
 | Chance of passing screening | Not started |
-| Clarifying question | Not started |
 | Learning path with A* | Not started |
 | Upload and report pages | Not started |
 | Evaluation | Not started |
@@ -81,9 +79,11 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 
 - The repository, the starting web page, the backend health check and the automatic checks on every pull request are in place.
 - The match report format is fixed, with invented example CVs, postings and reports. See [docs/architecture.md](docs/architecture.md).
+- The report has no clarifying question: an uncertain skill is shown with its confidence and the rules behind it.
+- The backend reads skills and years of experience from a CV (PDF or text) and from a posting (text or image), with a confidence for every skill and a mark for skills the posting only prefers.
 
 ## Contributors
 
 | Name | What they built |
 |---|---|
-| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request; defined the match report format and wrote the example CVs, postings and reports |
+| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request; defined the match report format and wrote the example CVs, postings and reports; built the reading of CVs and postings: PDF text, OCR for posting images, skill extraction with three pretrained models, years of experience and the cache |
