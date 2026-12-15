@@ -87,28 +87,25 @@ def test_fixture_report_is_consistent(path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "verdict", "chance", "question", "path", "hours"),
+    ("name", "verdict", "chance", "path", "hours"),
     [
         (
             "junior-data-analyst",
             "not_qualified",
             0.1,
-            None,
             ["sql", "pandas", "tableau"],
             47,
         ),
-        ("backend-developer", "qualified", 0.542, None, [], 0),
-        ("junior-backend-docker", "undetermined", 0.389, "docker", [], 0),
-        ("junior-backend-docker-answered", "qualified", 0.566, None, [], 0),
+        ("backend-developer", "qualified", 0.542, [], 0),
+        ("junior-backend-docker", "undetermined", 0.389, [], 0),
     ],
 )
 def test_fixtures_hold_the_proposal_examples(
-    name: str, verdict: str, chance: float, question: str | None, path: list[str], hours: float
+    name: str, verdict: str, chance: float, path: list[str], hours: float
 ) -> None:
     report = MatchReport.model_validate(read_json(SHARED / "fixtures" / "reports" / f"{name}.json"))
     assert report.verdict == verdict
     assert report.probability.pass_screening == pytest.approx(chance, abs=0.001)
-    assert (report.question.skill_id if report.question else None) == question
     assert [step.skill_id for step in report.learning_path.steps] == path
     assert report.learning_path.total_hours == hours
 
@@ -116,7 +113,7 @@ def test_fixtures_hold_the_proposal_examples(
 def test_every_case_has_a_cv_and_a_posting() -> None:
     cvs = {path.stem for path in (SHARED / "fixtures" / "cvs").glob("*.txt")}
     postings = {path.stem for path in (SHARED / "fixtures" / "postings").glob("*.txt")}
-    cases = {path.stem.removesuffix("-answered") for path in REPORTS}
+    cases = {path.stem for path in REPORTS}
     assert cvs == postings == cases
 
 

@@ -66,11 +66,6 @@
     "mustHaveAll": 0.57722,
     "expMatch": 1
   },
-  "question": {
-    "skillId": "docker",
-    "text": "Apakah kamu menguasai Docker?",
-    "gain": 0.173375
-  },
   "learningPath": {
     "steps": [],
     "totalHours": 0,

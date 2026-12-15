@@ -5,7 +5,7 @@ from pydantic.alias_generators import to_camel
 
 Verdict = Literal["qualified", "not_qualified", "undetermined"]
 SkillStatus = Literal["matched", "missing", "uncertain", "unknown"]
-SkillSource = Literal["cv", "posting", "derived", "user"]
+SkillSource = Literal["cv", "posting", "derived"]
 ExperienceSource = Literal["extracted", "user", "unknown"]
 RuleId = Literal["R1", "R2", "R3", "R4", "R5"]
 Algorithm = Literal["astar", "ucs", "bfs", "greedy"]
@@ -64,12 +64,6 @@ class Probability(Contract):
     exp_match: Chance
 
 
-class Question(Contract):
-    skill_id: SkillId
-    text: Text
-    gain: NonNegative
-
-
 class PathStep(Contract):
     skill_id: SkillId
     name: Text
@@ -96,6 +90,5 @@ class MatchReport(Contract):
     skills: list[SkillResult]
     experience: Experience
     probability: Probability
-    question: Question | None
     learning_path: LearningPath
     warnings: list[ReportWarning]

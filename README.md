@@ -12,10 +12,9 @@ Built for the Artificial Intelligence course at Universitas Ciputra Surabaya. Su
 | Map phrases to skills | Synonym dictionary and sentence-embedding similarity over a skill knowledge graph |
 | Decide and explain | First-order logic rules with forward and backward chaining |
 | Estimate the chance of passing screening | A Bayesian network with exact inference |
-| Ask the most useful question | Expected information gain |
 | Plan what to learn | A* search over sets of skills, compared with UCS and BFS |
 
-The reasoning (rules, Bayesian network, information gain, search) is the team's own code. Pretrained models are used only to read text.
+The reasoning (rules, Bayesian network, search) is the team's own code. Pretrained models are used only to read text.
 
 ## Repository layout
 
@@ -72,7 +71,6 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 | Skill normalisation | Not started |
 | Rule engine with explanations | Not started |
 | Chance of passing screening | Not started |
-| Clarifying question | Not started |
 | Learning path with A* | Not started |
 | Upload and report pages | Not started |
 | Evaluation | Not started |
@@ -81,6 +79,7 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 
 - The repository, the starting web page, the backend health check and the automatic checks on every pull request are in place.
 - The match report format is fixed, with invented example CVs, postings and reports. See [docs/architecture.md](docs/architecture.md).
+- The report has no clarifying question: an uncertain skill is shown with its confidence and the rules behind it.
 
 ## Contributors
 

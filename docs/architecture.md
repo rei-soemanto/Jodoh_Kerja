@@ -9,17 +9,16 @@ How the parts of Jodoh Kerja fit together, and the contracts between them. The r
 1. **Perception** reads the CV and the posting and returns phrases with confidence.
 2. **Normalisation** maps each phrase to a skill ID or to `unknown`.
 3. **Knowledge** builds the facts, applies the rules and explains each requirement.
-4. **Uncertainty** computes the chance of passing the first screening and picks one question.
+4. **Uncertainty** computes the chance of passing the first screening.
 5. **Search** plans the learning path to the missing must-have skills.
 
-Answering the question or correcting the experience changes the facts and repeats steps 3 to 5. Perception does not run again.
+Correcting the experience repeats step 4 only, because the verdict and the learning path depend on skills alone. Perception does not run again.
 
 ## Endpoints
 
 | Endpoint | Input | Returns |
 |---|---|---|
 | `POST /match` | Multipart: `cv` (file) or `cvText`, and `postingText` or `postingImage` | Match report |
-| `POST /match/{id}/answer` | `skillId`, `known` (true or false) | Updated match report |
 | `POST /match/{id}/experience` | `match` (true or false) | Updated match report |
 | `DELETE /match/{id}` | None | Nothing; the session and its files are deleted |
 | `GET /health` | None | `{ "status": "ok" }` |
@@ -50,7 +49,7 @@ The verdict looks only at must-have skills. The first row that applies wins.
 |---|---|
 | `id` | Skill ID from the skill graph, or `unknown`. Several entries can be `unknown`, so use `name` to tell them apart |
 | `status` | `matched`, `missing`, `uncertain` or `unknown` |
-| `source` | `cv` (written in the CV), `derived` (covered through R1 or an equivalent skill), `user` (the user's answer), `posting` (seen only in the posting) |
+| `source` | `cv` (written in the CV), `derived` (covered through R1 or an equivalent skill), `posting` (seen only in the posting) |
 | `mustHave` | `false` for a preferred skill, which never affects the verdict or the chance |
 | `confidence` | P(covered): how sure we are that the user has the skill. 0 when missing, `null` when unknown. A derived skill takes the confidence of the skill it came from |
 | `requirementConfidence` | P(mustHave): how sure we are that the posting asks for it. 1 for a text posting, the OCR confidence for an image |
@@ -68,7 +67,7 @@ A skill is `uncertain` when `confidence` is above 0 but below `uncertainThreshol
 | The posting asks for no experience (`requiredYears` is 0) | `true` | `extracted` |
 | Both numbers were found | Result of the comparison | `extracted` |
 | The posting asks for experience but the CV is unclear | `null` | `unknown`, with an `experience_unclear` warning |
-| The user corrected it | The user's answer | `user` |
+| The user corrected it | The user's correction | `user` |
 
 ### Probability
 
@@ -80,13 +79,9 @@ A skill is `uncertain` when `confidence` is above 0 but below `uncertainThreshol
 
 Values are not rounded for display; the frontend does that.
 
-### Question
-
-The uncertain must-have skill with the highest expected information gain on passing the screening, in bits (log base 2). `null` when nothing is uncertain.
-
 ### Learning path
 
-The path covers must-have skills that are `missing`. An uncertain skill joins the path only after the user says they do not know it. An uncertain skill does not count as covered when it is a prerequisite.
+The path covers must-have skills that are `missing`. An uncertain skill does not count as covered when it is a prerequisite.
 
 `nodesExpanded` counts the states whose successors were generated, so the goal state is not counted. `algorithm` is `greedy` and `optimal` is `false` when the search reached `searchNodeLimit`. With nothing to learn, `steps` is empty and both numbers are 0.
 
@@ -103,7 +98,7 @@ The path covers must-have skills that are `missing`. An uncertain skill joins th
 
 ## Functions between modules
 
-Modules call each other only through these functions. `SkillResult`, `Experience`, `Probability`, `Question`, `LearningPath` and `ReportWarning` are in `services/api/app/schemas.py`. The other types belong to the module that returns them.
+Modules call each other only through these functions. `SkillResult`, `Experience`, `Probability`, `LearningPath` and `ReportWarning` are in `services/api/app/schemas.py`. The other types belong to the module that returns them.
 
 | Module | Function | Returns |
 |---|---|---|
@@ -117,8 +112,6 @@ Modules call each other only through these functions. `SkillResult`, `Experience
 | `knowledge` | `decide(skill_results)` | Verdict and rules used |
 | `knowledge` | `learnable(facts, skill_id)` | `bool` |
 | `uncertainty` | `pass_probability(skill_results, experience)` | `Probability` |
-| `uncertainty` | `best_question(skill_results, experience)` | `Question` or `None` |
-| `uncertainty` | `apply_answer(facts, skill_id, known)` | `FactBase` |
 | `search` | `plan_path(facts, targets, graph, algorithm="astar")` | `LearningPath` |
 
 | Type | Fields |
@@ -156,8 +149,7 @@ All people and companies in `shared/fixtures/` are invented. A CV, a posting and
 |---|---|
 | `junior-data-analyst` | Not qualified; SQL, Pandas and Tableau missing; a 47-hour path |
 | `backend-developer` | Qualified; Python derived from Django, SQL covered by PostgreSQL, a preferred skill missing |
-| `junior-backend-docker` | Undetermined; Docker at 0.62; a 0.389 chance and a question about Docker |
-| `junior-backend-docker-answered` | The same case after "yes": qualified, with a 0.566 chance |
+| `junior-backend-docker` | Undetermined; Docker at 0.62, shown as uncertain; a 0.389 chance |
 
 ## Changing the report
 
