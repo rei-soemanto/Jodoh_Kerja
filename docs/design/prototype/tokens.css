@@ -1,0 +1,64 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --text-app-title: clamp(1.625rem, 1vw + 1.25rem, 2rem); --text-app-h2: 1.375rem; --text-app-h3: 1.125rem; --text-number: clamp(2.25rem, 2vw + 1.5rem, 2.75rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --container-app: 1200px; --control-height: 44px; --nav-height: 72px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  --color-surface-page: oklch(96.8% 0.009 85);
+  --color-surface-card: oklch(99.3% 0.005 85);
+  --color-surface-subtle: oklch(93.6% 0.013 85);
+  --color-surface-sunken: oklch(89.8% 0.018 85);
+  --color-surface-inverse: oklch(23% 0.014 272);
+  --color-surface-field: oklch(29% 0.105 266);
+  --color-surface-field-2: oklch(34% 0.115 266);
+  --color-surface-accent: oklch(41% 0.14 266);
+  --color-surface-accent-hover: oklch(34% 0.115 266);
+  --color-surface-accent-subtle: oklch(93% 0.02 268);
+  --color-ink-primary: oklch(23% 0.014 272);
+  --color-ink-secondary: oklch(42% 0.017 272);
+  --color-ink-tertiary: oklch(50.5% 0.016 272);
+  --color-ink-on-accent: oklch(99.3% 0.005 85);
+  --color-ink-inverse: oklch(96.8% 0.009 85);
+  --color-ink-on-field: oklch(96.8% 0.009 85);
+  --color-ink-on-field-2: oklch(85% 0.035 266);
+  --color-ink-accent: oklch(41% 0.14 266);
+  --color-ink-matched: oklch(47% 0.095 150);
+  --color-ink-missing: oklch(46.4% 0.148 28);
+  --color-ink-uncertain: oklch(46.2% 0.099 72);
+  --color-ink-unknown: oklch(42% 0.017 272);
+  --color-border-default: oklch(87.8% 0.02 85);
+  --color-border-strong: oklch(57.9% 0.011 94);
+  --color-border-on-field: oklch(60% 0.09 266);
+  --color-border-focus: oklch(44% 0.19 266);
+  --color-border-focus-on-field: oklch(90% 0.06 266);
+  --color-status-matched-bg: oklch(93.8% 0.024 142);
+  --color-status-matched-fill: oklch(58.5% 0.097 149);
+  --color-status-missing-bg: oklch(92% 0.027 29);
+  --color-status-missing-fill: oklch(54.6% 0.153 28);
+  --color-status-uncertain-bg: oklch(94.2% 0.039 88);
+  --color-status-uncertain-fill: oklch(72.4% 0.138 79);
+  --color-status-unknown-bg: oklch(93.7% 0.007 89);
+  --color-thread: oklch(41% 0.14 266);
+  --color-thread-on-field: oklch(96.8% 0.009 85);
+  --color-shadow: oklch(20% 0.02 266 / 0.14);
+
+  --color-paper: var(--color-surface-page); --color-paper-2: var(--color-surface-subtle); --color-paper-3: var(--color-surface-sunken);
+  --color-ink: var(--color-ink-primary); --color-ink-2: var(--color-ink-secondary); --color-muted: var(--color-ink-tertiary);
+  --color-rule: var(--color-border-default);
+  --color-accent: var(--color-surface-accent); --color-accent-ink: var(--color-ink-on-accent); --color-focus: var(--color-border-focus);
+  --color-error: var(--color-ink-missing); --color-success: var(--color-ink-matched);
+
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
+  --radius-card: var(--radius-lg); --radius-input: var(--radius-md); --rule-hair: 1px; --shadow-card: none;
+  --shadow-float: 0 8px 24px var(--color-shadow);
+  --tracking-display: -0.03em;
+}
