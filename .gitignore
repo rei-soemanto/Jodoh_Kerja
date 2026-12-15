@@ -39,6 +39,7 @@ tmp/
 data/flyers/*
 !data/flyers/flyers.csv
 !data/flyers/README.md
+!data/flyers/make_flyers.py
 *.pdf
 !docs/**/*.pdf
 !shared/fixtures/**/*.pdf

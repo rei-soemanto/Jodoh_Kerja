@@ -1,0 +1,11 @@
+{
+  "id": "en-08",
+  "lang": "en",
+  "source": "https://www.kalibrr.id/c/pt-diksha-teknologi-indonesia/jobs/276900/network-engineer",
+  "text": "Network Engineer\nPT DIKSHA TEKNOLOGI INDONESIA\n\nJob Description:\n- Bachelor's degree in Information Technology (IT) or a related field.\n- Minimum 2 years of experience as a Network Engineer.\n- Hands-on experience with Cisco Data Center and ACI projects.\n- Must hold a valid CCNP certification\n\nJob Title: Network Engineer\nJob Description:\n- Bachelor's degree in Information Technology (IT) or a related field.\n- Minimum 2 years of experience as a Network Engineer.\n- Hands-on experience with Cisco Data Center and ACI projects.\n- Must hold a valid CCNP certification\n",
+  "tokens": ["Network", "Engineer", "PT", "DIKSHA", "TEKNOLOGI", "INDONESIA", "Job", "Description", ":", "-", "Bachelor's", "degree", "in", "Information", "Technology", "(", "IT", ")", "or", "a", "related", "field", ".", "-", "Minimum", "2", "years", "of", "experience", "as", "a", "Network", "Engineer", ".", "-", "Hands", "-", "on", "experience", "with", "Cisco", "Data", "Center", "and", "ACI", "projects", ".", "-", "Must", "hold", "a", "valid", "CCNP", "certification", "Job", "Title", ":", "Network", "Engineer", "Job", "Description", ":", "-", "Bachelor's", "degree", "in", "Information", "Technology", "(", "IT", ")", "or", "a", "related", "field", ".", "-", "Minimum", "2", "years", "of", "experience", "as", "a", "Network", "Engineer", ".", "-", "Hands", "-", "on", "experience", "with", "Cisco", "Data", "Center", "and", "ACI", "projects", ".", "-", "Must", "hold", "a", "valid", "CCNP", "certification"],
+  "labels": ["O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "B-SKILL", "I-SKILL", "I-SKILL", "O", "B-SKILL", "O", "O", "O", "O", "O", "O", "O", "B-SKILL", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "O", "B-SKILL", "I-SKILL", "I-SKILL", "O", "B-SKILL", "O", "O", "O", "O", "O", "O", "O", "B-SKILL", "O"],
+  "mustHave": ["cisco-networking"],
+  "preferred": [],
+  "unknown": ["ACI"]
+}
