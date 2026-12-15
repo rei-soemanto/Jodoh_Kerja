@@ -67,7 +67,7 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 |---|---|
 | Repository and CI | Done |
 | Reading CVs and postings (PDF, OCR, skill extraction) | Done |
-| Skill knowledge graph | Not started |
+| Skill knowledge graph | Done |
 | Skill normalisation | Not started |
 | Rule engine with explanations | Not started |
 | Chance of passing screening | Not started |
@@ -81,9 +81,10 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 - The match report format is fixed, with invented example CVs, postings and reports. See [docs/architecture.md](docs/architecture.md).
 - The report has no clarifying question: an uncertain skill is shown with its confidence and the rules behind it.
 - The backend reads skills and years of experience from a CV (PDF or text) and from a posting (text or image), with a confidence for every skill and a mark for skills the posting only prefers.
+- The skill knowledge graph has 43 IT skills chosen from Indonesian IT job advertisements, each with Indonesian and English names, the study hours of a public course with its link, and the links between skills. See [data/skills/README.md](data/skills/README.md).
 
 ## Contributors
 
 | Name | What they built |
 |---|---|
-| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request; defined the match report format and wrote the example CVs, postings and reports; built the reading of CVs and postings: PDF text, OCR for posting images, skill extraction with three pretrained models, years of experience and the cache |
+| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request; defined the match report format and wrote the example CVs, postings and reports; built the reading of CVs and postings: PDF text, OCR for posting images, skill extraction with three pretrained models, years of experience and the cache; built the skill knowledge graph of 43 IT skills with course-based study hours |

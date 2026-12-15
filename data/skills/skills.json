@@ -1,0 +1,694 @@
+{
+  "source": "Skills chosen from Handayani (2026), Job Skill Requirements from IT Job Advertisements, Indonesian IT Sector (2025), Mendeley Data V2, https://doi.org/10.17632/zzy8v7ggkz.2, CC BY 4.0",
+  "skills": [
+    {
+      "id": "python",
+      "name": "Python",
+      "aliases": [
+        "Python 3",
+        "Python3",
+        "bahasa Python",
+        "pemrograman Python"
+      ],
+      "hours": 60,
+      "hoursSource": "https://www.dicoding.com/academies/86-memulai-pemrograman-dengan-python",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "aliases": [
+        "bahasa Java",
+        "pemrograman Java",
+        "Java SE"
+      ],
+      "hours": 15,
+      "hoursSource": "https://www.dicoding.com/academies/60-memulai-pemrograman-dengan-java",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "kotlin",
+      "name": "Kotlin",
+      "aliases": [
+        "bahasa Kotlin",
+        "pemrograman Kotlin"
+      ],
+      "hours": 50,
+      "hoursSource": "https://www.dicoding.com/academies/80-memulai-pemrograman-dengan-kotlin",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "aliases": [
+        "JS",
+        "Javascript ES6",
+        "ES6",
+        "bahasa JavaScript"
+      ],
+      "hours": 46,
+      "hoursSource": "https://www.dicoding.com/academies/256-belajar-dasar-pemrograman-javascript",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "aliases": [
+        "TS"
+      ],
+      "hours": 10,
+      "hoursSource": "https://www.codecademy.com/learn/learn-typescript",
+      "implies": [
+        "javascript"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "aliases": [
+        "bahasa PHP",
+        "pemrograman PHP",
+        "PHP 8"
+      ],
+      "hours": 17,
+      "hoursSource": "https://www.codecademy.com/learn/learn-php",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "golang",
+      "name": "Go",
+      "aliases": [
+        "Golang",
+        "Go language",
+        "bahasa Go"
+      ],
+      "hours": 6,
+      "hoursSource": "https://www.codecademy.com/learn/learn-go",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "aliases": [
+        "bahasa Dart"
+      ],
+      "hours": 30,
+      "hoursSource": "https://www.dicoding.com/academies/191-memulai-pemrograman-dengan-dart",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "html",
+      "name": "HTML",
+      "aliases": [
+        "HTML5",
+        "HTML 5"
+      ],
+      "hours": 7,
+      "hoursSource": "https://www.codecademy.com/learn/learn-html",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "css",
+      "name": "CSS",
+      "aliases": [
+        "CSS3",
+        "CSS 3"
+      ],
+      "hours": 6,
+      "hoursSource": "https://www.codecademy.com/learn/learn-css",
+      "implies": [],
+      "equivalent": [],
+      "prereq": [
+        "html"
+      ]
+    },
+    {
+      "id": "react",
+      "name": "React",
+      "aliases": [
+        "ReactJS",
+        "React.js",
+        "React JS"
+      ],
+      "hours": 35,
+      "hoursSource": "https://www.dicoding.com/academies/403-belajar-membuat-aplikasi-web-dengan-react",
+      "implies": [
+        "javascript"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "vue",
+      "name": "Vue.js",
+      "aliases": [
+        "Vue",
+        "VueJS",
+        "Vue JS"
+      ],
+      "hours": 4,
+      "hoursSource": "https://www.codecademy.com/learn/learn-vue-js",
+      "implies": [
+        "javascript"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "nextjs",
+      "name": "Next.js",
+      "aliases": [
+        "NextJS",
+        "Next JS"
+      ],
+      "hours": 12,
+      "hoursSource": "https://www.codecademy.com/learn/learn-next-js",
+      "implies": [
+        "react"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "react"
+      ]
+    },
+    {
+      "id": "nodejs",
+      "name": "Node.js",
+      "aliases": [
+        "NodeJS",
+        "Node JS"
+      ],
+      "hours": 5,
+      "hoursSource": "https://www.codecademy.com/learn/learn-node-js",
+      "implies": [
+        "javascript"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "react-native",
+      "name": "React Native",
+      "aliases": [
+        "ReactNative"
+      ],
+      "hours": 13,
+      "hoursSource": "https://www.codecademy.com/learn/learn-react-native",
+      "implies": [
+        "javascript"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "react"
+      ]
+    },
+    {
+      "id": "laravel",
+      "name": "Laravel",
+      "aliases": [
+        "framework Laravel",
+        "Laravel PHP"
+      ],
+      "hours": 13,
+      "hoursSource": "https://www.coursera.org/learn/laravel-framework-and-php",
+      "implies": [
+        "php"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "php"
+      ]
+    },
+    {
+      "id": "django",
+      "name": "Django",
+      "aliases": [
+        "framework Django",
+        "Django framework"
+      ],
+      "hours": 12,
+      "hoursSource": "https://www.coursera.org/learn/django-database-web-apps",
+      "implies": [
+        "python"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "python"
+      ]
+    },
+    {
+      "id": "spring-boot",
+      "name": "Spring Boot",
+      "aliases": [
+        "Springboot",
+        "Spring",
+        "Spring Framework"
+      ],
+      "hours": 15,
+      "hoursSource": "https://www.coursera.org/learn/java-spring-boot",
+      "implies": [
+        "java"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "java"
+      ]
+    },
+    {
+      "id": "flutter",
+      "name": "Flutter",
+      "aliases": [
+        "framework Flutter"
+      ],
+      "hours": 40,
+      "hoursSource": "https://www.dicoding.com/academies/159-belajar-membuat-aplikasi-flutter-untuk-pemula",
+      "implies": [
+        "dart"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "dart"
+      ]
+    },
+    {
+      "id": "android",
+      "name": "Android Development",
+      "aliases": [
+        "Android",
+        "aplikasi Android",
+        "pengembangan aplikasi Android"
+      ],
+      "hours": 60,
+      "hoursSource": "https://www.dicoding.com/academies/51-belajar-membuat-aplikasi-android-untuk-pemula",
+      "implies": [],
+      "equivalent": [],
+      "prereq": [
+        "kotlin"
+      ]
+    },
+    {
+      "id": "rest-api",
+      "name": "REST API",
+      "aliases": [
+        "RESTful API",
+        "RESTful",
+        "REST",
+        "API",
+        "APIs",
+        "Web API"
+      ],
+      "hours": 20,
+      "hoursSource": "https://www.coursera.org/learn/apis",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "aliases": [
+        "Structured Query Language",
+        "SQL query",
+        "query SQL",
+        "kueri SQL",
+        "basis data relasional",
+        "relational database"
+      ],
+      "hours": 11,
+      "hoursSource": "https://www.dicoding.com/academies/600-belajar-dasar-structured-query-language-sql",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL",
+      "aliases": [
+        "My SQL"
+      ],
+      "hours": 32,
+      "hoursSource": "https://www.coursera.org/learn/database-structures-and-management-with-mysql",
+      "implies": [],
+      "equivalent": [
+        "sql"
+      ],
+      "prereq": [
+        "sql"
+      ]
+    },
+    {
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "aliases": [
+        "Postgres",
+        "Postgre",
+        "PostgresSQL"
+      ],
+      "hours": 14,
+      "hoursSource": "https://www.coursera.org/learn/database-design-postgresql",
+      "implies": [],
+      "equivalent": [
+        "sql"
+      ],
+      "prereq": [
+        "sql"
+      ]
+    },
+    {
+      "id": "oracle-database",
+      "name": "Oracle Database",
+      "aliases": [
+        "Oracle",
+        "Oracle SQL",
+        "Oracle DB",
+        "PL/SQL"
+      ],
+      "hours": 9,
+      "hoursSource": "https://www.coursera.org/learn/oracle-sql-basics",
+      "implies": [],
+      "equivalent": [
+        "sql"
+      ],
+      "prereq": [
+        "sql"
+      ]
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "aliases": [
+        "Mongo",
+        "Mongo DB"
+      ],
+      "hours": 5,
+      "hoursSource": "https://www.codecademy.com/learn/learn-mongodb",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "excel",
+      "name": "Microsoft Excel",
+      "aliases": [
+        "Excel",
+        "MS Excel",
+        "Ms. Excel"
+      ],
+      "hours": 26,
+      "hoursSource": "https://www.coursera.org/learn/excel-essentials",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "tableau",
+      "name": "Tableau",
+      "aliases": [
+        "Tableau Desktop",
+        "Tableau Public"
+      ],
+      "hours": 7,
+      "hoursSource": "https://www.coursera.org/learn/data-visualization-tableau",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "pandas",
+      "name": "pandas",
+      "aliases": [
+        "Pandas Python",
+        "Python pandas"
+      ],
+      "hours": 6,
+      "hoursSource": "https://www.codecademy.com/learn/data-processing-pandas",
+      "implies": [
+        "python"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "python"
+      ]
+    },
+    {
+      "id": "machine-learning",
+      "name": "Machine Learning",
+      "aliases": [
+        "ML",
+        "pembelajaran mesin",
+        "machine learning model",
+        "model ML"
+      ],
+      "hours": 90,
+      "hoursSource": "https://www.dicoding.com/academies/184-belajar-machine-learning-untuk-pemula",
+      "implies": [],
+      "equivalent": [],
+      "prereq": [
+        "python"
+      ]
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "aliases": [
+        "GitHub",
+        "GitLab",
+        "version control",
+        "kontrol versi",
+        "SourceTree"
+      ],
+      "hours": 16,
+      "hoursSource": "https://www.dicoding.com/academies/630-belajar-dasar-git-untuk-developer",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "aliases": [
+        "Docker container",
+        "containerization",
+        "kontainer Docker"
+      ],
+      "hours": 10,
+      "hoursSource": "https://www.coursera.org/learn/docker-for-the-absolute-beginner",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "ci-cd",
+      "name": "CI/CD",
+      "aliases": [
+        "CI CD",
+        "continuous integration",
+        "continuous delivery",
+        "continuous deployment",
+        "pipeline CI/CD"
+      ],
+      "hours": 30,
+      "hoursSource": "https://www.dicoding.com/academies/428-belajar-implementasi-ci-cd",
+      "implies": [],
+      "equivalent": [],
+      "prereq": [
+        "git"
+      ]
+    },
+    {
+      "id": "aws",
+      "name": "Amazon Web Services",
+      "aliases": [
+        "AWS",
+        "AWS Cloud",
+        "Amazon AWS"
+      ],
+      "hours": 36,
+      "hoursSource": "https://www.coursera.org/learn/aws-cloud-practitioner-essentials",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "aliases": [
+        "Linux server",
+        "Ubuntu",
+        "CentOS",
+        "administrasi Linux"
+      ],
+      "hours": 25,
+      "hoursSource": "https://www.dicoding.com/academies/423-menjadi-linux-system-administrator",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "computer-networking",
+      "name": "Computer Networking",
+      "aliases": [
+        "jaringan komputer",
+        "networking",
+        "network",
+        "LAN",
+        "WAN",
+        "LAN/WAN",
+        "TCP/IP",
+        "IP addressing",
+        "DNS",
+        "DHCP",
+        "VLAN"
+      ],
+      "hours": 25,
+      "hoursSource": "https://www.dicoding.com/academies/387-belajar-jaringan-komputer-untuk-pemula",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "cisco-networking",
+      "name": "Cisco Networking",
+      "aliases": [
+        "Cisco",
+        "CCNA",
+        "jaringan Cisco"
+      ],
+      "hours": 12,
+      "hoursSource": "https://www.coursera.org/learn/basics-of-cisco-networking",
+      "implies": [
+        "computer-networking"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "computer-networking"
+      ]
+    },
+    {
+      "id": "cybersecurity",
+      "name": "Cyber Security",
+      "aliases": [
+        "cybersecurity",
+        "keamanan siber",
+        "keamanan jaringan",
+        "information security",
+        "keamanan informasi",
+        "network security"
+      ],
+      "hours": 20,
+      "hoursSource": "https://www.dicoding.com/academies/893-belajar-dasar-cyber-security",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "it-support",
+      "name": "IT Support",
+      "aliases": [
+        "technical support",
+        "dukungan teknis",
+        "helpdesk",
+        "help desk",
+        "troubleshooting hardware",
+        "perbaikan komputer",
+        "instalasi hardware",
+        "perawatan komputer"
+      ],
+      "hours": 19,
+      "hoursSource": "https://www.coursera.org/learn/technical-support-fundamentals",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "ui-ux-design",
+      "name": "UI/UX Design",
+      "aliases": [
+        "UI/UX",
+        "UX design",
+        "UI design",
+        "desain UI/UX",
+        "user experience",
+        "user interface",
+        "UX"
+      ],
+      "hours": 36,
+      "hoursSource": "https://www.dicoding.com/academies/335-belajar-dasar-ux-design",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "seo",
+      "name": "SEO",
+      "aliases": [
+        "search engine optimization",
+        "optimasi mesin pencari",
+        "Google Search Console"
+      ],
+      "hours": 14,
+      "hoursSource": "https://www.coursera.org/learn/search-engine-optimization",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "software-testing",
+      "name": "Software Testing",
+      "aliases": [
+        "testing",
+        "pengujian perangkat lunak",
+        "QA",
+        "quality assurance",
+        "unit testing",
+        "pengujian"
+      ],
+      "hours": 30,
+      "hoursSource": "https://www.coursera.org/learn/introduction-software-testing",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "agile",
+      "name": "Agile",
+      "aliases": [
+        "Scrum",
+        "metode Agile",
+        "agile development",
+        "Agile Scrum"
+      ],
+      "hours": 20,
+      "hoursSource": "https://www.coursera.org/learn/agile-project-management",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    }
+  ]
+}

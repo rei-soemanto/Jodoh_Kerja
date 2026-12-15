@@ -100,20 +100,20 @@
       {
         "skillId": "sql",
         "name": "SQL",
-        "hours": 20
+        "hours": 11
       },
       {
         "skillId": "pandas",
         "name": "Pandas",
-        "hours": 15
+        "hours": 6
       },
       {
         "skillId": "tableau",
         "name": "Tableau",
-        "hours": 12
+        "hours": 7
       }
     ],
-    "totalHours": 47,
+    "totalHours": 24,
     "algorithm": "astar",
     "nodesExpanded": 3,
     "optimal": true

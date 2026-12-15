@@ -94,7 +94,7 @@ def test_fixture_report_is_consistent(path: Path) -> None:
             "not_qualified",
             0.1,
             ["sql", "pandas", "tableau"],
-            47,
+            24,
         ),
         ("backend-developer", "qualified", 0.542, [], 0),
         ("junior-backend-docker", "undetermined", 0.389, [], 0),

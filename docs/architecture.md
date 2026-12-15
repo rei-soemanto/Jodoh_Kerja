@@ -158,7 +158,7 @@ Learning one skill can cover several requirements through `implies` and `equival
 
 h(n) = Σ over each missing must-have m of the minimum, over each skill a that covers m, of hours(a) ÷ k(a)
 
-Here k(a) is the number of missing must-haves that `a` covers. Each skill's hours are split across the requirements it covers, so h never exceeds the true cost. When no skill covers more than one requirement and there is no cheaper equivalent, h is the plain sum, which is 47 hours in the Junior Data Analyst example.
+Here k(a) is the number of missing must-haves that `a` covers. Each skill's hours are split across the requirements it covers, so h never exceeds the true cost. When no skill covers more than one requirement and there is no cheaper equivalent, h is the plain sum, which is 24 hours in the Junior Data Analyst example.
 
 ## Settings
 
@@ -175,7 +175,7 @@ All people and companies in `shared/fixtures/` are invented. A CV, a posting and
 
 | Case | Shows |
 |---|---|
-| `junior-data-analyst` | Not qualified; SQL, Pandas and Tableau missing; a 47-hour path |
+| `junior-data-analyst` | Not qualified; SQL, Pandas and Tableau missing; a 24-hour path |
 | `backend-developer` | Qualified; Python derived from Django, SQL covered by PostgreSQL, a preferred skill missing |
 | `junior-backend-docker` | Undetermined; Docker at 0.62, shown as uncertain; a 0.389 chance |
 
