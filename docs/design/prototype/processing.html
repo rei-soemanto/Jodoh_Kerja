@@ -1,95 +1,51 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unggah CV dan lowongan, Jodoh Kerja</title>
-<meta name="description" content="Unggah CV dan lowongan untuk dicocokkan.">
+<title>Matching, Jodoh Kerja</title>
+<meta name="description" content="Jodoh Kerja is reading and matching.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&amp;family=Plus+Jakarta+Sans:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false"><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></symbol><symbol id="i-circle-dashed" viewBox="0 0 24 24"><path d="M10.1 2.182a10 10 0 0 1 3.8 0" /> <path d="M13.9 21.818a10 10 0 0 1-3.8 0" /> <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /> <path d="M2.182 13.9a10 10 0 0 1 0-3.8" /> <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /> <path d="M21.818 10.1a10 10 0 0 1 0 3.8" /> <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /> <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" /></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" /></symbol><symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" /></symbol><symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol><symbol id="i-git-branch" viewBox="0 0 24 24"><line x1="6" x2="6" y1="3" y2="15" /> <circle cx="18" cy="6" r="3" /> <circle cx="6" cy="18" r="3" /> <path d="M18 9a9 9 0 0 1-9 9" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol><symbol id="i-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12" /> <line x1="4" x2="20" y1="6" y2="6" /> <line x1="4" x2="20" y1="18" y2="18" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3" /> <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /> <circle cx="18" cy="5" r="3" /></symbol><symbol id="i-scan-text" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 8h8" /> <path d="M7 12h10" /> <path d="M7 16h6" /></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <polyline points="17 8 12 3 7 8" /> <line x1="12" x2="12" y1="3" y2="15" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol></svg>
-<a class="skip" href="#isi">Lewati ke isi</a>
+<a class="skip" href="#content">Skip to content</a>
 <header class="topbar topbar--app">
   <div class="container topbar__inner">
     <a class="wordmark" href="index.html"><svg class="mark" viewBox="0 0 28 20" aria-hidden="true" focusable="false"><path d="M4 14 C 12 14, 16 6, 24 6"/><circle cx="4" cy="14" r="3"/><circle cx="24" cy="6" r="3"/></svg>Jodoh Kerja</a>
-    <nav class="nav" aria-label="Utama"><a class="navlink" href="cara-kerja.html">Cara kerja</a><a class="navlink" href="privasi.html">Privasi</a><a class="btn btn--app" href="unggah.html">Mulai cocokkan</a></nav>
+    <nav class="nav" aria-label="Main"><a class="navlink" href="how-it-works.html">How it works</a><a class="navlink" href="privacy.html">Privacy</a><a class="btn btn--app" href="upload.html">Start matching</a></nav>
     <details class="menu">
       <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>Menu</summary>
-      <div class="menu__panel"><a class="navlink" href="cara-kerja.html">Cara kerja</a><a class="navlink" href="privasi.html">Privasi</a><a class="btn btn--app" href="unggah.html">Mulai cocokkan</a></div>
+      <div class="menu__panel"><a class="navlink" href="how-it-works.html">How it works</a><a class="navlink" href="privacy.html">Privacy</a><a class="btn btn--app" href="upload.html">Start matching</a></div>
     </details>
   </div>
 </header>
-<main id="isi">
+<main id="content">
 <div class="app">
   <div class="container">
     <div class="app__head">
       <div>
-        <h1>Cocokkan CV dengan lowongan</h1>
-        <p class="app__intro">Unggah CV kamu, lalu tempel atau unggah lowongannya.</p>
+        <h1>Matching now</h1>
+        <p class="app__intro">The report opens by itself when every step is done.</p>
+      </div>
+      <div class="endrow">
+        <a class="btn btn--quiet btn--app" href="index.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Cancel</a>
+        <a class="btn btn--text btn--app" href="report.html">Open the sample report</a>
       </div>
     </div>
-    <div class="upload">
-      <section class="card panel" aria-labelledby="cv">
-        <div class="panel__head"><h2 id="cv">CV kamu</h2><span class="badge badge--neutral">PDF</span></div>
-        <div class="file">
-          <svg class="icon icon--24" aria-hidden="true" focusable="false"><use href="#i-file-text"/></svg>
-          <div><div class="file__name">cv-contoh.pdf</div><div class="file__meta">Siap dibaca</div></div>
-          <button class="iconbtn" type="button" aria-label="Hapus cv-contoh.pdf"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
-        </div>
-      </section>
-      <section class="card panel" aria-labelledby="lowongan">
-        <div class="panel__head"><h2 id="lowongan">Lowongan</h2></div>
-        <fieldset class="seg">
-          <legend>Cara memasukkan lowongan</legend>
-          <input type="radio" name="mode" id="mode-teks" value="teks" checked><label for="mode-teks"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pencil"/></svg>Tempel teks</label>
-          <input type="radio" name="mode" id="mode-gambar" value="gambar"><label for="mode-gambar"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg>Unggah gambar</label>
-        </fieldset>
-        <div data-mode="teks">
-          <label class="visually-hidden" for="teks-lowongan">Teks lowongan</label>
-          <textarea class="textarea" id="teks-lowongan" rows="11">LOWONGAN: Junior Data Analyst
-PT Contoh Analitika, Surabaya
-
-Tugas
-- Menyiapkan data penjualan untuk laporan mingguan
-- Membuat dashboard untuk tim pemasaran
-
-Syarat
-- Menguasai Python
-- Menguasai SQL
-- Terbiasa memakai Pandas
-- Mampu membuat dashboard dengan Tableau
-- Terbuka untuk lulusan baru</textarea>
-          <p class="counter">296 karakter</p>
-        </div>
-        <div data-mode="gambar" hidden>
-          <div class="drop">
-            <svg class="icon icon--24" aria-hidden="true" focusable="false"><use href="#i-scan-text"/></svg>
-            <div><strong>Tarik gambar lowongan ke sini</strong> atau <button class="btn btn--text" type="button">pilih gambar</button></div>
-            <p class="drop__hint">Foto atau tangkapan layar. Teksnya dibaca dengan OCR.</p>
-          </div>
-        </div>
-      </section>
-    </div>
-    <div class="submit">
-      <p class="privacy-line"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>CV kamu diproses lalu dihapus setelah sesi selesai.</p>
-      <a class="btn" href="proses.html">Cocokkan</a>
-    </div>
+    <ol class="progress" aria-label="Matching steps"><li class="is-done"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>Reading your CV</span><span class="state">Done</span></li><li class="is-done"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>Reading the job post</span><span class="state">Done</span></li><li class="is-running"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-loader-circle"/></svg><span>Matching skills</span><span class="state">Running</span></li><li class="is-waiting"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-circle"/></svg><span>Working out your chance</span><span class="state">Waiting</span></li><li class="is-waiting"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-circle"/></svg><span>Building the learning path</span><span class="state">Waiting</span></li></ol>
+    <p class="visually-hidden" role="status">Step 3 of 5, matching skills.</p>
   </div>
 </div>
 </main>
 <footer class="footer">
   <div class="container footer__inner">
-    <div>
-      <a class="wordmark" href="index.html"><svg class="mark" viewBox="0 0 28 20" aria-hidden="true" focusable="false"><path d="M4 14 C 12 14, 16 6, 24 6"/><circle cx="4" cy="14" r="3"/><circle cx="24" cy="6" r="3"/></svg>Jodoh Kerja</a>
-      <p>Proyek mata kuliah Artificial Intelligence di Universitas Ciputra Surabaya, untuk SDG 8 dan SDG 4.</p>
-    </div>
+    <a class="wordmark" href="index.html"><svg class="mark" viewBox="0 0 28 20" aria-hidden="true" focusable="false"><path d="M4 14 C 12 14, 16 6, 24 6"/><circle cx="4" cy="14" r="3"/><circle cx="24" cy="6" r="3"/></svg>Jodoh Kerja</a>
     <ul>
-      <li><a class="navlink" href="cara-kerja.html">Cara kerja</a></li>
-      <li><a class="navlink" href="privasi.html">Privasi</a></li>
-      <li><a class="navlink" href="komponen.html">Komponen</a></li>
-      <li><a class="navlink" href="https://github.com/rei-soemanto/Jodoh_Kerja">Kode di GitHub</a></li>
+      <li><a class="navlink" href="how-it-works.html">How it works</a></li>
+      <li><a class="navlink" href="privacy.html">Privacy</a></li>
+      <li><a class="navlink" href="components.html">Components</a></li>
     </ul>
   </div>
 </footer>

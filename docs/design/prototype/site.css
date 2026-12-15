@@ -151,8 +151,7 @@ body { font-variant-numeric: tabular-nums; }
 .band .actions { grid-column: 2; margin-top: 0; }
 
 .footer { padding-block: var(--space-3xl) var(--space-2xl); border-top: 1px solid var(--color-border-default); }
-.footer__inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); }
-.footer p { max-width: 46ch; margin-top: var(--space-md); color: var(--color-ink-secondary); font-size: var(--text-sm); }
+.footer__inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: center; }
 .footer ul { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: start; gap: var(--space-xs) var(--space-xl); margin: 0; padding: 0; list-style: none; }
 
 .app { padding-block: var(--space-2xl) var(--space-3xl); }
