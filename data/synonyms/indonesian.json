@@ -1,0 +1,36 @@
+{
+  "skills": {
+    "python": ["python programming", "scripting python", "bahasa pemrograman python"],
+    "java": ["java programming", "java native", "bahasa pemrograman java"],
+    "javascript": ["vanilla javascript", "vanilla js", "ecmascript", "bahasa pemrograman javascript"],
+    "php": ["php native", "php programming", "bahasa pemrograman php"],
+    "golang": ["go programming", "bahasa pemrograman go"],
+    "react": ["react hooks", "react framework"],
+    "laravel": ["laravel framework"],
+    "android": ["android studio", "android native", "pengembangan android", "aplikasi mobile android", "pemrograman android"],
+    "rest-api": ["restful apis", "rest apis", "api development", "pengembangan api", "integrasi api", "api integration", "web service", "web services", "restful web service"],
+    "sql": ["basis data", "database", "pangkalan data", "query", "kueri", "manajemen basis data", "database management", "dbms", "rdbms", "stored procedure", "perancangan basis data", "desain database"],
+    "postgresql": ["postgre sql", "postgresql database"],
+    "mysql": ["mysql database", "database mysql"],
+    "excel": ["microsoft office excel", "spreadsheet", "pivot table", "vlookup", "hlookup", "vba", "macro excel", "rumus excel", "formula excel"],
+    "pandas": ["pandas dataframe", "dataframe"],
+    "machine-learning": ["pemodelan prediktif", "predictive modeling", "predictive modelling", "model prediksi"],
+    "git": ["sistem versi kode", "versioning kode", "alat versioning kode", "bitbucket", "git version control"],
+    "docker": ["docker compose", "dockerfile", "container", "kontainer", "containerisasi"],
+    "ci-cd": ["github actions", "gitlab ci", "ci/cd pipeline", "continuous integration/continuous deployment", "continuous integration/continuous delivery"],
+    "aws": ["amazon ec2", "aws ec2", "ec2", "amazon s3", "aws lambda"],
+    "linux": ["debian", "red hat", "redhat", "rhel", "linux administration", "administrasi server linux"],
+    "computer-networking": ["jaringan", "routing", "switching", "router", "routers", "vpn", "nat", "subnetting", "topologi jaringan", "instalasi jaringan", "pemasangan jaringan", "konfigurasi jaringan", "network administration", "administrasi jaringan", "wifi", "wi-fi", "wireless", "fiber optik", "fiber optic", "ip address"],
+    "cisco-networking": ["ccnp", "cisco ios", "router cisco", "switch cisco"],
+    "cybersecurity": ["keamanan sistem", "firewall", "firewalls", "penetration testing", "pentest", "pentesting", "vulnerability assessment", "hardening server", "server hardening", "endpoint security", "ngfw", "next generation firewall", "siem", "serangan siber", "ethical hacking", "keamanan data"],
+    "it-support": ["service desk", "it helpdesk", "teknisi komputer", "teknisi it", "troubleshooting hardware dan software", "troubleshooting software", "instalasi os", "instalasi sistem operasi", "instal ulang", "perbaikan hardware", "perawatan hardware", "pemeliharaan perangkat komputer", "desktop support", "end user support", "dukungan ti", "dukungan it"],
+    "ui-ux-design": ["desain antarmuka", "user experience design", "ux research", "wireframe", "wireframing", "prototyping", "desain ui", "desain ux"],
+    "seo": ["optimasi seo"],
+    "software-testing": ["unit test", "unit tests", "integration testing", "integration test", "functional testing", "regression testing", "manual testing", "automation testing", "test automation", "automated testing", "api testing", "uat", "user acceptance testing", "user acceptance test", "system testing", "uji coba", "pengujian sistem", "pengujian aplikasi", "pengujian manual", "pengujian otomatis", "test case", "test cases", "test scenario", "bug reporting", "black box testing", "white box testing"],
+    "agile": ["kanban", "sprint planning", "agile methodology", "metodologi agile"]
+  },
+  "ignoredWords": [
+    "dan", "atau", "serta", "dengan", "untuk", "yang", "di", "ke", "dari", "pada", "dalam", "seperti", "termasuk", "dll", "lainnya", "sejenis", "sejenisnya", "maupun", "baik", "mampu", "memiliki", "menguasai", "memahami", "pemahaman", "pengetahuan", "kemampuan", "pengalaman", "berpengalaman", "terbiasa", "mahir", "dasar", "minimal", "tahun", "bulan", "alat",
+    "and", "or", "with", "for", "the", "a", "an", "of", "in", "on", "to", "such", "as", "e.g", "i.e", "etc", "including", "other", "similar", "experience", "experienced", "knowledge", "understanding", "skills", "skill", "ability", "proficiency", "proficient", "familiar", "familiarity", "strong", "good", "basic", "advanced", "years", "year", "using", "use", "tools", "tool"
+  ]
+}
