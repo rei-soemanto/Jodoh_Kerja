@@ -119,7 +119,7 @@ Modules call each other only through these functions. `SkillResult`, `Experience
 |---|---|
 | `Extraction` | `phrases`, `experience_years` (found in a CV, required by a posting, or `None`), `warnings` |
 | `Phrase` | `text`, `label` (`skill` or `knowledge`), `confidence`, `source` (`cv` or `posting`), `ocr_confidence` (1 for text), `must_have` |
-| `SkillMention` | `skill_id`, `text`, `confidence`, `ocr_confidence`, `must_have`, `matched_by` (`synonym`, `embedding` or `None`) |
+| `SkillMention` | `skill_id` (or `unknown`), `text`, `confidence`, `ocr_confidence`, `must_have`, `matched_by` (`synonym`, `spelling`, `embedding` or `None`), `similarity` (the cosine similarity for an `embedding` match, otherwise `None`) |
 
 `equivalent(t, s)` is read in one direction: having `t` covers a requirement for `s`. The skill graph lists both directions when both are true.
 
@@ -152,6 +152,34 @@ Years come from our own rules, not from a model.
 
 Measured on a development laptop with the CPU only: loading the models takes about 15 s once they are downloaded (about 2.5 minutes on the first run, download included). A text CV or a text posting takes 0.1 to 0.2 s, and an image posting 3.5 to 6.5 s, most of it OCR. The three models were trained on English data, so on the Indonesian fixtures they miss some skills and mark some ordinary words (for example "dengan"); Evaluation 1 measures this.
 
+## Normalisation
+
+`normalise(phrases)` turns perception phrases into `SkillMention`s. The code is in `services/api/app/normalise/`. Each phrase goes through these steps, and the first step that finds a skill wins:
+
+| Step | How | `matched_by` |
+|---|---|---|
+| Tidy | Collapse spaces, strip bullets and edge punctuation. A phrase made only of common words or numbers ("dengan", "pengalaman 3 tahun") is not a skill and is left out | |
+| Whole phrase | Look the phrase up, ignoring case and hyphens, among the skill IDs, names and aliases in `data/skills/skills.json` and the Indonesian dictionary in `data/synonyms/indonesian.json`. A version number at the end is ignored ("Laravel 10", "Vue3") | `synonym` |
+| Names inside | Find every known name of at least three letters that stands alone inside the phrase, longest first: "CI/CD pipeline" gives `ci-cd`, "Python dan SQL" gives `python` and `sql` | `synonym` |
+| Pieces | Split the rest at "/", ",", "(", "dan", "atau", "and", "or" and similar, and drop common words at the edges of each piece. Each piece is looked up whole, which is the only way a one- or two-letter name such as "Go" is matched | `synonym` |
+| Spelling | A piece one typo away from exactly one skill's name: two neighbouring letters swapped, one letter extra or one missing ("Pyhton", "Postgress", "Exel"). A changed letter does not count, so "NestJS" never becomes Next.js | `spelling` |
+| Embedding | A piece of at least `minimumEmbeddingWords` words is compared with every skill name and alias by the cosine similarity of `LazarusNLP/all-indo-e5-small-v3` sentence embeddings (mean pooling). It takes the closest skill when the similarity is at least `similarityThreshold` ("Amazon Cloud" → `aws`) | `embedding` |
+| Unknown | Anything else keeps its text with `skill_id` `unknown`, so the report can show it as unknown (PR-06) | `None` |
+
+Every mention keeps the `confidence`, `ocr_confidence` and `must_have` of its phrase; normalisation never drops a skill for a low confidence (PR-07). Mentions of the same skill become one, with the highest confidence and OCR confidence, `must_have` if any of them is, and the text of the most confident one. A dictionary or spelling match wins over an embedding match. Unknown mentions are merged only when their text is the same.
+
+The skill names are embedded once, when `shared_index()` first runs at start-up (about 12 s with the model load). After that, a posting's phrases take about 0.1 to 0.2 s, because only the pieces that reach the embedding step are embedded, in one batch. `load_embedder()` in `app/perception/models.py` is the only place the embedding model is loaded, so the tests pass a fake embedder.
+
+### Choosing the threshold
+
+The threshold is set with `uv run python -m app.normalise.calibrate`, from `services/api`, on the hand-written phrases in `data/synonyms/calibration.json` (36 that should map to a skill and 46 that should stay unknown). None of them comes from `data/postings/`, which is kept for Evaluation 1. The command tries thresholds from 0.70 to 0.99 and keeps those that match no phrase to a wrong skill, because a wrong skill can say a requirement is met when it is not, while unknown is shown honestly. Of those, it takes the ones with the most correct answers, and their middle value.
+
+Result with the real model: thresholds from 0.82 to 0.90 make no wrong match, so the threshold is 0.86. The whole list then scores 64 of 82: all 15 typos are corrected by the spelling step, and only 3 of the 18 multi-word paraphrases reach the threshold. Calling everything unknown would score 46. Single words are never embedded, because single unknown names landed on a wrong skill ("Express.js" → Vue, "Apps" → Android) and the only correct single-word case was a version number, which the lookup now handles. The model's similarities are spread widely: an unrelated tool such as "Ruby on Rails" reaches 0.81 against Node.js.
+
+Checked against the gold skill phrases of the 30 labelled postings (a check only, nothing was tuned on it): 283 of 304 distinct phrases get the gold skill or `unknown`. Seven get a wrong skill, all from a known name inside a longer one ("Tailwind CSS" → `css`, "Microsoft SQL Server" → `sql`).
+
+The posting models also return many duty phrases ("works closely with developers", "reviews"). They match no skill, so they come out as `unknown`.
+
 ## Search heuristic
 
 Learning one skill can cover several requirements through `implies` and `equivalent`, so adding up the hours of every missing skill can overestimate the remaining cost. A* uses a shared cost instead:
@@ -166,6 +194,7 @@ Here k(a) is the number of missing must-haves that `a` covers. Each skill's hour
 |---|---|
 | `shared/config.json` | `uncertainThreshold`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `ocrResizeFactor`, `perceptionCacheEntries` |
 | `shared/bayes.json` | The probability table for passing the screening, and the prior for `expMatch` |
+| `shared/normalise.json` | `similarityThreshold` for embedding matches, and `minimumEmbeddingWords` |
 
 The probabilities and the prior of 0.5 are our own estimates, not learned from screening data.
 

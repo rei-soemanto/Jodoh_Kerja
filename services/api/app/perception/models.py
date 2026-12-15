@@ -11,9 +11,13 @@ from app.perception.results import OcrPiece, TokenPrediction
 CV_MODEL = "Yousef-Awad/cv-parser-roberta-v2"
 SKILL_MODEL = "jjzha/jobbert_skill_extraction"
 KNOWLEDGE_MODEL = "jjzha/jobbert_knowledge_extraction"
+EMBEDDING_MODEL = "LazarusNLP/all-indo-e5-small-v3"
+EMBEDDING_MAX_TOKENS = 128
+EMBEDDING_BATCH = 64
 OCR_LANGUAGES = ["id", "en"]
 
 Tagger = Callable[[list[str]], list[list[TokenPrediction]]]
+Embedder = Callable[[list[str]], np.ndarray]
 
 
 @dataclass(frozen=True)
@@ -69,6 +73,42 @@ def ocr_reader() -> OcrReader:
         return [piece_from(box, text, confidence) for box, text, confidence in results]
 
     return read
+
+
+def sentence_embedder(name: str) -> Embedder:
+    import torch
+    from transformers import AutoModel, AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(name)
+    model = AutoModel.from_pretrained(name)
+    model.eval()
+    width = int(model.config.hidden_size)
+
+    def embed(texts: list[str]) -> np.ndarray:
+        if not texts:
+            return np.zeros((0, width), dtype=np.float32)
+        rows: list[np.ndarray] = []
+        for start in range(0, len(texts), EMBEDDING_BATCH):
+            batch = tokenizer(
+                texts[start : start + EMBEDDING_BATCH],
+                padding=True,
+                truncation=True,
+                max_length=EMBEDDING_MAX_TOKENS,
+                return_tensors="pt",
+            )
+            with torch.inference_mode():
+                hidden = model(**batch).last_hidden_state
+            mask = batch["attention_mask"].unsqueeze(-1).to(hidden.dtype)
+            pooled = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
+            rows.append(pooled.numpy())
+        return np.concatenate(rows).astype(np.float32)
+
+    return embed
+
+
+@cache
+def load_embedder() -> Embedder:
+    return sentence_embedder(EMBEDDING_MODEL)
 
 
 @cache
