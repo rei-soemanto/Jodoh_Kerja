@@ -3,5 +3,6 @@
   "minimumCvSkills": 3,
   "searchNodeLimit": 20000,
   "sessionLifetimeMinutes": 30,
-  "ocrResizeFactor": 2
+  "ocrResizeFactor": 2,
+  "perceptionCacheEntries": 64
 }

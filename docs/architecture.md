@@ -105,6 +105,7 @@ Modules call each other only through these functions. `SkillResult`, `Experience
 | `perception` | `extract_cv(source)` | `Extraction` |
 | `perception` | `extract_posting(source)` | `Extraction` |
 | `perception` | `match_experience(cv, posting)` | `Experience` |
+| `perception` | `experience_warnings(experience)` | `list[ReportWarning]` |
 | `normalise` | `normalise(phrases)` | `list[SkillMention]` |
 | `knowledge` | `build_facts(cv_mentions, posting_mentions, graph)` | `FactBase` |
 | `knowledge` | `forward_chain(facts)` | `FactBase` |
@@ -117,12 +118,39 @@ Modules call each other only through these functions. `SkillResult`, `Experience
 | Type | Fields |
 |---|---|
 | `Extraction` | `phrases`, `experience_years` (found in a CV, required by a posting, or `None`), `warnings` |
-| `Phrase` | `text`, `label`, `confidence`, `source`, `ocr_confidence` (1 for text), `must_have` |
+| `Phrase` | `text`, `label` (`skill` or `knowledge`), `confidence`, `source` (`cv` or `posting`), `ocr_confidence` (1 for text), `must_have` |
 | `SkillMention` | `skill_id`, `text`, `confidence`, `ocr_confidence`, `must_have`, `matched_by` (`synonym`, `embedding` or `None`) |
 
-The posting model only marks skill phrases. Perception sets `must_have` to `false` when the phrase is in a section or sentence with words such as "nilai plus", "diutamakan", "preferred" or "nice to have".
-
 `equivalent(t, s)` is read in one direction: having `t` covers a requirement for `s`. The skill graph lists both directions when both are true.
+
+## Perception
+
+`extract_cv(source)` takes the bytes of a PDF or pasted text. `extract_posting(source)` takes the bytes of an image or pasted text. The code is in `services/api/app/perception/`.
+
+| Step | How |
+|---|---|
+| PDF | pdfplumber reads the text. A PDF with no readable text gives `scanned_pdf`. A PDF CV with fewer than `minimumCvSkills` skills gives `few_skills_found` |
+| Image | Enlarged by `ocrResizeFactor`, made grayscale, then read by EasyOCR in Indonesian and English. The pieces are put in reading order, line by line |
+| CV skills | `Yousef-Awad/cv-parser-roberta-v2`. Only `SKILL` spans are kept, so job titles and schools never leave perception |
+| Posting skills | `jjzha/jobbert_skill_extraction` and `jjzha/jobbert_knowledge_extraction`. Overlapping spans from the two become one phrase with the higher confidence and that model's label (`skill` or `knowledge`) |
+| Phrases | The text goes to the models in pieces of at most 100 words, split at line ends. Sub-word tokens join their word, and our own code merges the BIO tags into phrases. A phrase's `confidence` is the mean score of its words |
+| OCR confidence | The lowest confidence among the OCR pieces under the phrase; 1 for text. A phrase below `uncertainThreshold` gives `low_ocr_confidence` |
+| Preferred skills | `must_have` is `false` when the phrase's sentence or section has "nilai plus", "diutamakan", "preferred" or "nice to have". A section starts at a heading (a line ending in ":", or a line of up to four words followed by a bullet) and runs to the next heading |
+| Repeats | A phrase found twice is kept once, with the higher confidence. It is a must-have when any of its places is |
+
+### Experience
+
+Years come from our own rules, not from a model.
+
+- **CV:** date ranges such as "Januari 2024 - Desember 2025", "06/2023 - sekarang" or "2022 - 2023" under an experience heading (Pengalaman, Pengalaman Kerja, Riwayat Pekerjaan, Experience, Work Experience, Employment). A range with years only runs from January to December. Overlapping jobs count once. Dates under education, organisation, training and other headings are ignored. With no dates, a line such as "berpengalaman 3 tahun" is used; otherwise the years are `None`.
+- **Posting:** the first number of years or months in a line that mentions pengalaman or experience, skipping a clause about age ("usia maksimal 30 tahun"). "1-2 tahun" counts as 1 and "6 bulan" as 0.5. No such line means no years are asked.
+- `match_experience(cv, posting)` follows the experience table above. `experience_warnings(experience)` gives `experience_unclear` when `source` is `unknown`.
+
+### Models and cache
+
+`load_models()` loads the three models and EasyOCR on the CPU once and keeps them; the backend calls it at start-up. It is the only function that imports `transformers` or `easyocr`, so the tests pass fake models instead. Results are cached per document, keyed by the SHA-256 of the file or text, for `sessionLifetimeMinutes` and for at most `perceptionCacheEntries` documents. `forget(key)` removes a document when its session ends. The cache holds the extracted phrases and years, never the CV text.
+
+Measured on a development laptop with the CPU only: loading the models takes about 15 s once they are downloaded (about 2.5 minutes on the first run, download included). A text CV or a text posting takes 0.1 to 0.2 s, and an image posting 3.5 to 6.5 s, most of it OCR. The three models were trained on English data, so on the Indonesian fixtures they miss some skills and mark some ordinary words (for example "dengan"); Evaluation 1 measures this.
 
 ## Search heuristic
 
@@ -136,7 +164,7 @@ Here k(a) is the number of missing must-haves that `a` covers. Each skill's hour
 
 | File | Values |
 |---|---|
-| `shared/config.json` | `uncertainThreshold`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `ocrResizeFactor` |
+| `shared/config.json` | `uncertainThreshold`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `ocrResizeFactor`, `perceptionCacheEntries` |
 | `shared/bayes.json` | The probability table for passing the screening, and the prior for `expMatch` |
 
 The probabilities and the prior of 0.5 are our own estimates, not learned from screening data.
