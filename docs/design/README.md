@@ -9,7 +9,7 @@ The design system for Jodoh Kerja, and a clickable prototype of every screen. Th
 | `prototype/index.html` | Home, the landing page |
 | `prototype/upload.html` | Upload: the CV and the job post on one screen |
 | `prototype/processing.html` | Processing: the five steps while the match runs |
-| `prototype/report.html` | Report: the verdict, the skills and their rule traces, the learning path, the probability and the experience |
+| `prototype/report.html` | Report: the verdict, the skills and their rule traces, the learning suggestions, the probability and the experience |
 | `prototype/how-it-works.html` | How it works: the five steps, and which ones are our own code |
 | `prototype/privacy.html` | Privacy: what is processed, where, for how long, and what never happens |
 | `prototype/components.html` | Every component in every state |
@@ -33,7 +33,7 @@ A patient mentor who shows their working. Off-white cloth, dark ink, one indigo 
 
 - In the home page hero, a thread runs from Python in the CV to the Python requirement. SQL, Pandas and Tableau hang loose: they are what is missing.
 - On the report, a thread runs down the left of every rule trace.
-- The learning path is a thread with a knot for every skill, in the order A* found.
+- The learning suggestions are a thread with a knot for every skill, in the order A* found.
 
 The home page opens on a deep indigo field with the match drawn on it. The privacy band at the end of the page uses the same field. Everything else stays calm on paper, with indigo only for actions, links and the thread.
 
@@ -46,7 +46,7 @@ The home page opens on a deep indigo field with the match drawn on it. The priva
 | Display size 48 px | A fluid display scale up to 84 px for the home page, and a separate, smaller app scale for the working screens | Big type carries the landing page; the app screens stay compact |
 | Badges with `radius-sm` | Pill badges | Badges read as marks next to square skill rows and buttons |
 | Weights 400, 500, 600 and 700 | 400 and 700 only, JetBrains Mono 400 | Fewer font files; the contrast between weights is clearer |
-| Report in one column, at most 960 px | Main column (verdict, skills, learning path) with a side column (probability, experience) at 1200 px; one column on phones in the same order | The numbers sit next to the reasons on a laptop; on a phone it still reads top to bottom |
+| Report in one column, at most 960 px | Main column (verdict, skills, learning suggestions) with a side column (probability, experience) at 1200 px; one column on phones in the same order | The numbers sit next to the reasons on a laptop; on a phone it still reads top to bottom |
 | Spacing up to 80 px | Spacing up to 144 px for sections of the home page and the document pages | Room between sections on the landing page |
 | Mobile below 1024 px | Mobile below 960 px, phone layout below 640 px | Matches the breakpoints in `base.css` |
 | UI text in Indonesian | UI text in English: Matched, Missing, Uncertain, Unknown; Qualified, Not qualified yet, Not certain yet | Team decision; CVs and job posts can still be in Indonesian or English |
@@ -115,7 +115,7 @@ Numbers use tabular figures.
 | Status badge | Matched, Missing, Uncertain, Unknown; always an icon and a word |
 | Verdict banner | Qualified, Not qualified yet, Not certain yet |
 | Skill row with rule trace | Closed and open; a plain sentence first, then the formal steps, each with its rule |
-| Learning path | Done, normal and uncertain knots; "Not certain, skip it if you know it" |
+| Learning suggestions | Done, normal and uncertain knots; "Not certain, skip it if you know it" |
 | Drop zone | Empty, dragging, error, file chosen |
 | Text input | Normal, disabled |
 | Alert | Uncertain reading, unreadable posting, too few skills in the CV |
@@ -128,7 +128,7 @@ Numbers use tabular figures.
 - **Logo.** A wordmark: two knots joined by a thread, then "Jodoh Kerja". It reads as tying two things together, not as a heart.
 - **Home page illustration.** None. The hero shows the product itself: the match of a real (invented) CV and posting, drawn as threads, labelled for screen readers.
 - **How much rule trace to show.** The plain sentence and the formal steps together, closed by default. On the report, the first missing skill is open so the reader sees what a trace looks like.
-- **Prerequisites on the learning path.** Every skill the user has to learn is a knot, prerequisites included, in the order A* found. The caption says prerequisites are counted. A skill the user already has is shown as a filled knot on the home page to show where the path starts.
+- **Prerequisites in the learning suggestions.** Every skill the user has to learn is a knot, prerequisites included, in the order A* found. The caption says prerequisites are counted. A skill the user already has is shown as a filled knot on the home page to show where the path starts.
 
 ## Words
 
