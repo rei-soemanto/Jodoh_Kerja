@@ -87,7 +87,7 @@
     "mustHaveAll": 0.88464,
     "expMatch": 1
   },
-  "learningPath": {
+  "learningSuggestions": {
     "steps": [],
     "totalHours": 0,
     "algorithm": "astar",

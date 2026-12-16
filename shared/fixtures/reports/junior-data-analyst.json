@@ -95,7 +95,7 @@
     "mustHaveAll": 0.0,
     "expMatch": 1
   },
-  "learningPath": {
+  "learningSuggestions": {
     "steps": [
       {
         "skillId": "sql",

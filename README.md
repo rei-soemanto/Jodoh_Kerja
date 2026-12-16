@@ -73,7 +73,7 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 | Design system and screen designs | Done |
 | Rule engine with explanations | Not started |
 | Chance of passing screening | Not started |
-| Learning path with A* | Not started |
+| Learning suggestions with A* | Not started |
 | Upload and report pages | Not started |
 | Evaluation | Not started |
 
@@ -82,6 +82,7 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 - The repository, the starting web page, the backend health check and the automatic checks on every pull request are in place.
 - The match report format is fixed, with invented example CVs, postings and reports. See [docs/architecture.md](docs/architecture.md).
 - The report has no clarifying question: an uncertain skill is shown with its confidence and the rules behind it.
+- The report gives learning suggestions: the skills to learn next, in the order A* finds, each with its study hours.
 - The backend reads skills and years of experience from a CV (PDF or text) and from a posting (text or image), with a confidence for every skill and a mark for skills the posting only prefers.
 - The skill knowledge graph has 43 IT skills chosen from Indonesian IT job advertisements, each with Indonesian and English names, the study hours of a public course with its link, and the links between skills. See [data/skills/README.md](data/skills/README.md).
 - 30 real IT job postings, 15 in English and 15 in Indonesian, are labelled with the skills they ask for, and a script turns the Indonesian ones into image flyers, for measuring how well skills are read. See [data/postings/README.md](data/postings/README.md).

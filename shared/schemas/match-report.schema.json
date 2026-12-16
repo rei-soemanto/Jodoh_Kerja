@@ -54,7 +54,7 @@
       ],
       "type": "object"
     },
-    "LearningPath": {
+    "LearningSuggestions": {
       "additionalProperties": false,
       "properties": {
         "steps": {
@@ -303,8 +303,8 @@
     "probability": {
       "$ref": "#/$defs/Probability"
     },
-    "learningPath": {
-      "$ref": "#/$defs/LearningPath"
+    "learningSuggestions": {
+      "$ref": "#/$defs/LearningSuggestions"
     },
     "warnings": {
       "items": {
@@ -320,7 +320,7 @@
     "skills",
     "experience",
     "probability",
-    "learningPath",
+    "learningSuggestions",
     "warnings"
   ],
   "type": "object"

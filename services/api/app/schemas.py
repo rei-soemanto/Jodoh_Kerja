@@ -70,7 +70,7 @@ class PathStep(Contract):
     hours: Positive
 
 
-class LearningPath(Contract):
+class LearningSuggestions(Contract):
     steps: list[PathStep]
     total_hours: NonNegative
     algorithm: Algorithm
@@ -90,5 +90,5 @@ class MatchReport(Contract):
     skills: list[SkillResult]
     experience: Experience
     probability: Probability
-    learning_path: LearningPath
+    learning_suggestions: LearningSuggestions
     warnings: list[ReportWarning]

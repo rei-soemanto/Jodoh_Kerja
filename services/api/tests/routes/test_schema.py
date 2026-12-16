@@ -81,8 +81,8 @@ def test_fixture_report_is_consistent(path: Path) -> None:
     assert probability.pass_screening == pytest.approx(
         chance_of_passing(must_have_all, probability.exp_match), abs=1e-5
     )
-    assert report.learning_path.total_hours == sum(
-        step.hours for step in report.learning_path.steps
+    assert report.learning_suggestions.total_hours == sum(
+        step.hours for step in report.learning_suggestions.steps
     )
 
 
@@ -106,8 +106,8 @@ def test_fixtures_hold_the_proposal_examples(
     report = MatchReport.model_validate(read_json(SHARED / "fixtures" / "reports" / f"{name}.json"))
     assert report.verdict == verdict
     assert report.probability.pass_screening == pytest.approx(chance, abs=0.001)
-    assert [step.skill_id for step in report.learning_path.steps] == path
-    assert report.learning_path.total_hours == hours
+    assert [step.skill_id for step in report.learning_suggestions.steps] == path
+    assert report.learning_suggestions.total_hours == hours
 
 
 def test_every_case_has_a_cv_and_a_posting() -> None:
