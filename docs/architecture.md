@@ -10,9 +10,9 @@ How the parts of Jodoh Kerja fit together, and the contracts between them. The r
 2. **Normalisation** maps each phrase to a skill ID or to `unknown`.
 3. **Knowledge** builds the facts, applies the rules and explains each requirement.
 4. **Uncertainty** computes the chance of passing the first screening.
-5. **Search** plans the learning path to the missing must-have skills.
+5. **Search** builds the learning suggestions: the skills to learn next, in order, to cover the missing must-have skills.
 
-Correcting the experience repeats step 4 only, because the verdict and the learning path depend on skills alone. Perception does not run again.
+Correcting the experience repeats step 4 only, because the verdict and the learning suggestions depend on skills alone. Perception does not run again.
 
 ## Endpoints
 
@@ -39,7 +39,7 @@ The verdict looks only at must-have skills. The first row that applies wins.
 | `undetermined` | None is missing, but at least one is `uncertain` or `unknown` |
 | `qualified` | Every must-have skill is `matched` |
 
-`rulesUsed` lists the rules behind the verdict. R5 is used only by the learning path, so it does not appear there.
+`rulesUsed` lists the rules behind the verdict. R5 is used only by the learning suggestions, so it does not appear there.
 
 ### Skills
 
@@ -79,9 +79,9 @@ A skill is `uncertain` when `confidence` is above 0 but below `uncertainThreshol
 
 Values are not rounded for display; the frontend does that.
 
-### Learning path
+### Learning suggestions
 
-The path covers must-have skills that are `missing`. An uncertain skill does not count as covered when it is a prerequisite.
+`learningSuggestions` holds the path A* found. Each step is one suggestion: a skill to learn next, with its hours. The path covers must-have skills that are `missing`. An uncertain skill does not count as covered when it is a prerequisite.
 
 `nodesExpanded` counts the states whose successors were generated, so the goal state is not counted. `algorithm` is `greedy` and `optimal` is `false` when the search reached `searchNodeLimit`. With nothing to learn, `steps` is empty and both numbers are 0.
 
@@ -98,7 +98,7 @@ The path covers must-have skills that are `missing`. An uncertain skill does not
 
 ## Functions between modules
 
-Modules call each other only through these functions. `SkillResult`, `Experience`, `Probability`, `LearningPath` and `ReportWarning` are in `services/api/app/schemas.py`. The other types belong to the module that returns them.
+Modules call each other only through these functions. `SkillResult`, `Experience`, `Probability`, `LearningSuggestions` and `ReportWarning` are in `services/api/app/schemas.py`. The other types belong to the module that returns them.
 
 | Module | Function | Returns |
 |---|---|---|
@@ -113,7 +113,7 @@ Modules call each other only through these functions. `SkillResult`, `Experience
 | `knowledge` | `decide(skill_results)` | Verdict and rules used |
 | `knowledge` | `learnable(facts, skill_id)` | `bool` |
 | `uncertainty` | `pass_probability(skill_results, experience)` | `Probability` |
-| `search` | `plan_path(facts, targets, graph, algorithm="astar")` | `LearningPath` |
+| `search` | `plan_path(facts, targets, graph, algorithm="astar")` | `LearningSuggestions` |
 
 | Type | Fields |
 |---|---|
