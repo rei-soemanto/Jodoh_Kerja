@@ -13,7 +13,7 @@
 | `hoursSource` | The link to that course |
 | `implies` | Knowing this skill means knowing those skills too (R1). Django implies Python |
 | `equivalent` | Having this skill covers a requirement for those skills (R2), in this direction only. PostgreSQL covers SQL |
-| `prereq` | Skills to learn before this one. The learning path plans them first. They never form a cycle |
+| `prereq` | Skills to learn before this one. The learning suggestions put them first. They never form a cycle |
 
 `services/api/tests/knowledge/test_graph.py` checks the fields, that every link points to a known skill, that no name or alias belongs to two skills and that `prereq` has no cycle.
 
