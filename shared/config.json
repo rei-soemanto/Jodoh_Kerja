@@ -4,5 +4,6 @@
   "searchNodeLimit": 20000,
   "sessionLifetimeMinutes": 30,
   "ocrResizeFactor": 2,
-  "perceptionCacheEntries": 64
+  "perceptionCacheEntries": 64,
+  "maxUploadMegabytes": 10
 }

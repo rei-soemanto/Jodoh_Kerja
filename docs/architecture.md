@@ -23,7 +23,13 @@ Correcting the experience repeats step 4 only, because the verdict and the learn
 | `DELETE /match/{id}` | None | Nothing; the session and its files are deleted |
 | `GET /health` | None | `{ "status": "ok" }` |
 
-Only `GET /health` exists so far.
+`POST /match` needs exactly one CV (a PDF file or text) and exactly one posting (text, or a PNG or JPEG image); otherwise it answers 422. A file larger than `maxUploadMegabytes` gets 413, and a file whose first bytes are not a PDF, PNG or JPEG gets 415. The two `/match/{id}` endpoints answer 404 once the session has ended. The correction sets `experience.source` to `user`, recomputes only `probability` and removes the `experience_unclear` warning; the skills, verdict and suggestions stay the same.
+
+The browser may call the API from the origins in the `WEB_ORIGINS` environment variable, comma-separated (default `http://localhost:3000`).
+
+### Sessions
+
+A session holds the report and the cache keys of its two documents, in memory only. It ends when the user calls `DELETE /match/{id}` or `sessionLifetimeMinutes` after it started. When it ends, its documents are removed from the perception cache unless another live session uses the same document. Uploaded files are read into memory and never written to disk. The session ID is 16 random bytes in URL-safe base64. Restarting the backend ends every session.
 
 ## Match report
 
@@ -241,7 +247,7 @@ The code is in `services/api/app/search/`. `problem.py` defines the problem: a s
 
 | File | Values |
 |---|---|
-| `shared/config.json` | `uncertainThreshold`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `ocrResizeFactor`, `perceptionCacheEntries` |
+| `shared/config.json` | `uncertainThreshold`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `ocrResizeFactor`, `perceptionCacheEntries`, `maxUploadMegabytes` |
 | `shared/bayes.json` | The probability table for passing the screening, and the prior for `expMatch` |
 | `shared/normalise.json` | `similarityThreshold` for embedding matches, and `minimumEmbeddingWords` |
 
