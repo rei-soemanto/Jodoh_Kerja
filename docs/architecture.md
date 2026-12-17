@@ -210,6 +210,16 @@ The rule engine is our own code in `services/api/app/knowledge/`: `graph.py` loa
 
 The 20 hand-made CV and posting pairs with known verdicts for Evaluation 2 are in `services/api/tests/knowledge/test_verdict_pairs.py`.
 
+## Uncertainty
+
+`pass_probability(skill_results, experience)` in `services/api/app/uncertainty/bayes.py` is our own code. The network has two parents, MustHaveAll and ExpMatch, and one child, PassScreening.
+
+- P(MustHaveAll) is the product, over the must-have skills that are not `unknown`, of 1 − `requirementConfidence` × (1 − `confidence`), treating skills as extracted independently. A missing skill with a text posting makes it 0.
+- P(ExpMatch) is 1 or 0 from `experience.match`, or the prior in `shared/bayes.json` when `match` is `null`.
+- P(PassScreening) is exact enumeration over the four combinations of the parents with the table in `shared/bayes.json`. Loading a table that lacks a combination is an error.
+
+Correcting the experience calls the same function again with the new `experience`; the skills do not change.
+
 ## Search heuristic
 
 Learning one skill can cover several requirements through `implies` and `equivalent`, so adding up the hours of every missing skill can overestimate the remaining cost. A* uses a shared cost instead:
