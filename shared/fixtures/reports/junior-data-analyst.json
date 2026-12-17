@@ -15,7 +15,7 @@
       "mustHave": true,
       "confidence": 0.98,
       "requirementConfidence": 1,
-      "explanation": "Python tertulis di CV kamu.",
+      "explanation": "Python is written in your CV.",
       "trace": [
         {
           "step": "has(user, python) → covered(user, python)",
@@ -31,34 +31,34 @@
       "mustHave": true,
       "confidence": 0,
       "requirementConfidence": 1,
-      "explanation": "Lowongan meminta SQL, tetapi SQL belum terlihat di CV kamu.",
+      "explanation": "The job asks for SQL, but SQL does not appear in your CV yet.",
       "trace": [
         {
           "step": "¬has(user, sql) ∧ ¬∃t (has(user, t) ∧ equivalent(t, sql)) → ¬covered(user, sql)",
           "rule": "R2"
         },
         {
-          "step": "mustHave(job, sql) ∧ ¬covered(user, sql) → missing(user, job, sql)",
+          "step": "mustHave(job, sql) ∧ known(sql) ∧ ¬covered(user, sql) ∧ ¬uncertain(user, job, sql) → missing(user, job, sql)",
           "rule": "R4"
         }
       ]
     },
     {
       "id": "pandas",
-      "name": "Pandas",
+      "name": "pandas",
       "status": "missing",
       "source": "posting",
       "mustHave": true,
       "confidence": 0,
       "requirementConfidence": 1,
-      "explanation": "Lowongan meminta Pandas, tetapi Pandas belum terlihat di CV kamu.",
+      "explanation": "The job asks for pandas, but pandas does not appear in your CV yet.",
       "trace": [
         {
           "step": "¬has(user, pandas) ∧ ¬∃t (has(user, t) ∧ equivalent(t, pandas)) → ¬covered(user, pandas)",
           "rule": "R2"
         },
         {
-          "step": "mustHave(job, pandas) ∧ ¬covered(user, pandas) → missing(user, job, pandas)",
+          "step": "mustHave(job, pandas) ∧ known(pandas) ∧ ¬covered(user, pandas) ∧ ¬uncertain(user, job, pandas) → missing(user, job, pandas)",
           "rule": "R4"
         }
       ]
@@ -71,14 +71,14 @@
       "mustHave": true,
       "confidence": 0,
       "requirementConfidence": 1,
-      "explanation": "Lowongan meminta Tableau, tetapi Tableau belum terlihat di CV kamu.",
+      "explanation": "The job asks for Tableau, but Tableau does not appear in your CV yet.",
       "trace": [
         {
           "step": "¬has(user, tableau) ∧ ¬∃t (has(user, t) ∧ equivalent(t, tableau)) → ¬covered(user, tableau)",
           "rule": "R2"
         },
         {
-          "step": "mustHave(job, tableau) ∧ ¬covered(user, tableau) → missing(user, job, tableau)",
+          "step": "mustHave(job, tableau) ∧ known(tableau) ∧ ¬covered(user, tableau) ∧ ¬uncertain(user, job, tableau) → missing(user, job, tableau)",
           "rule": "R4"
         }
       ]
@@ -92,7 +92,7 @@
   },
   "probability": {
     "pass": 0.1,
-    "mustHaveAll": 0.0,
+    "mustHaveAll": 0,
     "expMatch": 1
   },
   "learningSuggestions": {

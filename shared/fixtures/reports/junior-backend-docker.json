@@ -3,7 +3,8 @@
   "verdict": "undetermined",
   "rulesUsed": [
     "R2",
-    "R3"
+    "R3",
+    "R6"
   ],
   "skills": [
     {
@@ -14,7 +15,7 @@
       "mustHave": true,
       "confidence": 0.98,
       "requirementConfidence": 1,
-      "explanation": "Python tertulis di CV kamu.",
+      "explanation": "Python is written in your CV.",
       "trace": [
         {
           "step": "has(user, python) → covered(user, python)",
@@ -30,7 +31,7 @@
       "mustHave": true,
       "confidence": 0.95,
       "requirementConfidence": 1,
-      "explanation": "SQL tertulis di CV kamu.",
+      "explanation": "SQL is written in your CV.",
       "trace": [
         {
           "step": "has(user, sql) → covered(user, sql)",
@@ -46,11 +47,15 @@
       "mustHave": true,
       "confidence": 0.62,
       "requirementConfidence": 1,
-      "explanation": "Docker terbaca di CV kamu, tetapi sistem baru 62% yakin.",
+      "explanation": "Docker was read in your CV, but the system is only 62% sure.",
       "trace": [
         {
-          "step": "has(user, docker) → covered(user, docker)",
+          "step": "¬has(user, docker) ∧ ¬∃t (has(user, t) ∧ equivalent(t, docker)) → ¬covered(user, docker)",
           "rule": "R2"
+        },
+        {
+          "step": "mustHave(job, docker) ∧ known(docker) ∧ ¬covered(user, docker) ∧ possible(user, docker) → uncertain(user, job, docker)",
+          "rule": "R6"
         }
       ]
     }

@@ -53,10 +53,10 @@ The verdict looks only at must-have skills. The first row that applies wins.
 | `mustHave` | `false` for a preferred skill, which never affects the verdict or the chance |
 | `confidence` | P(covered): how sure we are that the user has the skill. 0 when missing, `null` when unknown. A derived skill takes the confidence of the skill it came from |
 | `requirementConfidence` | P(mustHave): how sure we are that the posting asks for it. 1 for a text posting, the OCR confidence for an image |
-| `explanation` | One plain Indonesian sentence shown above the trace |
-| `trace` | The proof, one step per entry, each with its rule. Empty only for `unknown` |
+| `explanation` | One plain English sentence shown above the trace |
+| `trace` | The proof, one step per entry, each with its rule. Never empty: an `unknown` skill has one R7 step |
 
-A skill is `uncertain` when `confidence` is above 0 but below `uncertainThreshold`, or when `requirementConfidence` is below it.
+A skill is `uncertain` when the CV does not cover it and either the CV shows it only below `uncertainThreshold` (`confidence` above 0 but below the threshold) or the posting's word for it was read below the threshold (`requirementConfidence` below it, `confidence` 0). A requirement the CV covers is `matched` even when its OCR confidence is low.
 
 ### Experience
 
@@ -179,6 +179,36 @@ Result with the real model: thresholds from 0.82 to 0.90 make no wrong match, so
 Checked against the gold skill phrases of the 30 labelled postings (a check only, nothing was tuned on it): 283 of 304 distinct phrases get the gold skill or `unknown`. Seven get a wrong skill, all from a known name inside a longer one ("Tailwind CSS" → `css`, "Microsoft SQL Server" → `sql`).
 
 The posting models also return many duty phrases ("works closely with developers", "reviews"). They match no skill, so they come out as `unknown`.
+
+## Knowledge
+
+The rule engine is our own code in `services/api/app/knowledge/`: `graph.py` loads `data/skills/skills.json`, `facts.py` builds the facts and runs forward chaining, and `chaining.py` runs backward chaining and writes the traces.
+
+| Fact | Comes from |
+|---|---|
+| `has(user, s)` | A CV skill with confidence at or above `uncertainThreshold`, or derived by R1 |
+| `possible(user, s)` | A CV skill below the threshold, or derived from one by R1. A skill that is `has` is never also `possible` |
+| `mustHave(job, s)`, `preferred(job, s)` | A posting phrase, from its `must_have` |
+| `unsureReq(job, s)` | A posting phrase whose OCR confidence is below the threshold |
+| `known(s)` | `s` is in the skill graph |
+| `implies`, `equivalent`, `prereq` | The links in the skill graph |
+
+| Rule | First-order logic |
+|---|---|
+| R1 Implication | ∀x ∀s ∀t (has(x, s) ∧ implies(s, t) → has(x, t)) |
+| R2 Coverage | ∀x ∀s (covered(x, s) ⇔ has(x, s) ∨ ∃t (has(x, t) ∧ equivalent(t, s))) |
+| R3 Qualification | ∀x ∀j (qualifies(x, j) ⇔ ∀s (mustHave(j, s) → covered(x, s))) |
+| R4 Missing | ∀x ∀j ∀s (mustHave(j, s) ∧ known(s) ∧ ¬covered(x, s) ∧ ¬uncertain(x, j, s) → missing(x, j, s)) |
+| R5 Learnable | ∀x ∀s (learnable(x, s) ⇔ ∀p (prereq(p, s) → covered(x, p))) |
+| R6 Uncertain | ∀x ∀j ∀s (mustHave(j, s) ∧ known(s) ∧ ¬covered(x, s) ∧ (possible(x, s) ∨ unsureReq(j, s)) → uncertain(x, j, s)) |
+| R7 Unknown | ∀j ∀s (mustHave(j, s) ∧ ¬known(s) → unknown(j, s)) |
+
+- `forward_chain(facts)` applies R1 to `has` facts until nothing new appears, then to `possible` facts in the same way. A derived fact takes the confidence of the fact it came from and remembers it, so the trace can show the chain. A skill written in the CV keeps its own confidence even when another skill implies it.
+- `explain(facts)` works backwards from each requirement: it tries to prove `covered` by R2 (the skill itself or an equivalent skill, taking the one with the highest confidence). If that fails, it tries R6 through `possible` (with R1 and R2 applied to it) or `unsureReq`. If that fails too, R4 marks the skill missing by negation as failure. A requirement not in the graph goes straight to R7. Preferred skills get the same steps with `preferred` in place of `mustHave`, but never count for the verdict.
+- `qualifies(facts)` proves R3; `decide(skill_results)` gives the verdict from the table above, and `rulesUsed` is R3 plus every rule in the must-have traces.
+- `learnable(facts, skill_id)` is R5, used by the search.
+
+The 20 hand-made CV and posting pairs with known verdicts for Evaluation 2 are in `services/api/tests/knowledge/test_verdict_pairs.py`.
 
 ## Search heuristic
 
