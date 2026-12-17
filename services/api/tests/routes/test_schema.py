@@ -97,7 +97,7 @@ def test_fixture_report_is_consistent(path: Path) -> None:
             24,
         ),
         ("backend-developer", "qualified", 0.542, [], 0),
-        ("junior-backend-docker", "undetermined", 0.389, [], 0),
+        ("junior-backend-docker", "undetermined", 0.389, ["docker"], 10),
     ],
 )
 def test_fixtures_hold_the_proposal_examples(

@@ -10,7 +10,7 @@ How the parts of Jodoh Kerja fit together, and the contracts between them. The r
 2. **Normalisation** maps each phrase to a skill ID or to `unknown`.
 3. **Knowledge** builds the facts, applies the rules and explains each requirement.
 4. **Uncertainty** computes the chance of passing the first screening.
-5. **Search** builds the learning suggestions: the skills to learn next, in order, to cover the missing must-have skills.
+5. **Search** builds the learning suggestions: the skills to learn next, in order, to cover the missing and uncertain must-have skills.
 
 Correcting the experience repeats step 4 only, because the verdict and the learning suggestions depend on skills alone. Perception does not run again.
 
@@ -81,7 +81,14 @@ Values are not rounded for display; the frontend does that.
 
 ### Learning suggestions
 
-`learningSuggestions` holds the path A* found. Each step is one suggestion: a skill to learn next, with its hours. The path covers must-have skills that are `missing`. An uncertain skill does not count as covered when it is a prerequisite.
+`learningSuggestions` holds the path A* found. Each step is one suggestion: a skill to learn next. The path covers every must-have skill that is `missing` or `uncertain`; `unknown` and preferred skills are left out. An uncertain skill does not count as covered when it is a prerequisite.
+
+| Step field | Meaning |
+|---|---|
+| `skillId`, `name`, `hours` | The skill to learn and its study hours from the skill graph |
+| `covers` | The required skills this step covers for the first time, in the posting's order. Empty for a prerequisite the job does not ask for |
+| `uncertain` | `true` when every skill it covers is `uncertain`, so the user can skip it if they already have the skill and only need to write it clearly in the CV |
+| `trace` | R5 for why the skill can be learned now, then R1 and R2 for each skill it covers |
 
 `nodesExpanded` counts the states whose successors were generated, so the goal state is not counted. `algorithm` is `greedy` and `optimal` is `false` when the search reached `searchNodeLimit`. With nothing to learn, `steps` is empty and both numbers are 0.
 
@@ -224,9 +231,11 @@ Correcting the experience calls the same function again with the new `experience
 
 Learning one skill can cover several requirements through `implies` and `equivalent`, so adding up the hours of every missing skill can overestimate the remaining cost. A* uses a shared cost instead:
 
-h(n) = Σ over each missing must-have m of the minimum, over each skill a that covers m, of hours(a) ÷ k(a)
+h(n) = Σ over each target m still uncovered in n of the minimum, over each skill a that would cover m, of hours(a) ÷ k(a)
 
-Here k(a) is the number of missing must-haves that `a` covers. Each skill's hours are split across the requirements it covers, so h never exceeds the true cost. When no skill covers more than one requirement and there is no cheaper equivalent, h is the plain sum, which is 24 hours in the Junior Data Analyst example.
+Here k(a) is the number of uncovered targets that `a` covers, and a skill that lists m as a prerequisite does not count as covering m, because m must already be covered before it can be learned (Oracle Database covers SQL but needs SQL first). Each skill's hours are split across the targets it covers, so h never exceeds the true cost, and learning `a` lowers h by at most hours(a), so h is also consistent. When no skill covers more than one target and there is no cheaper equivalent, h is the plain sum, which is 24 hours in the Junior Data Analyst example.
+
+The code is in `services/api/app/search/`. `problem.py` defines the problem: a state is the set of skills the user has, an action learns one skill that R5 allows, and the result adds the skill and everything it implies. Only relevant skills are tried: those that cover a target or a prerequisite of a relevant skill, found to a fixed point; an optimal plan never needs any other skill. `astar.py` runs A* with a priority queue and a closed set. Ties on f go to the deeper state first, then to the target that comes first in the posting. When `nodesExpanded` reaches `searchNodeLimit`, the search starts again as greedy best-first search on h alone, with `algorithm` `greedy`, `optimal` `false` and a `path_not_optimal` warning. `suggest(facts)` takes the targets from `explain(facts)` and calls `plan_path`. The tests compare A* with a brute-force search over every set of skills on a small graph, and check that h is consistent on random problems from the real skill graph.
 
 ## Settings
 
@@ -246,7 +255,7 @@ All people and companies in `shared/fixtures/` are invented. A CV, a posting and
 |---|---|
 | `junior-data-analyst` | Not qualified; SQL, Pandas and Tableau missing; a 24-hour path |
 | `backend-developer` | Qualified; Python derived from Django, SQL covered by PostgreSQL, a preferred skill missing |
-| `junior-backend-docker` | Undetermined; Docker at 0.62, shown as uncertain; a 0.389 chance |
+| `junior-backend-docker` | Undetermined; Docker at 0.62, shown as uncertain; a 0.389 chance; a 10-hour Docker suggestion marked uncertain |
 
 ## Changing the report
 

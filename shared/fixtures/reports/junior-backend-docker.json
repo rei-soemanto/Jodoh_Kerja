@@ -72,10 +72,30 @@
     "expMatch": 1
   },
   "learningSuggestions": {
-    "steps": [],
-    "totalHours": 0,
+    "steps": [
+      {
+        "skillId": "docker",
+        "name": "Docker",
+        "hours": 10,
+        "covers": [
+          "docker"
+        ],
+        "uncertain": true,
+        "trace": [
+          {
+            "step": "¬∃p prereq(p, docker) → learnable(user, docker)",
+            "rule": "R5"
+          },
+          {
+            "step": "has(user, docker) → covered(user, docker)",
+            "rule": "R2"
+          }
+        ]
+      }
+    ],
+    "totalHours": 10,
     "algorithm": "astar",
-    "nodesExpanded": 0,
+    "nodesExpanded": 1,
     "optimal": true
   },
   "warnings": []

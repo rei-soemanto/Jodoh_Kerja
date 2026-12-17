@@ -73,7 +73,7 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 | Design system and screen designs | Done |
 | Rule engine with explanations | Done |
 | Chance of passing screening | Done |
-| Learning suggestions with A* | Not started |
+| Learning suggestions with A* | Done |
 | Upload and report pages | Not started |
 | Evaluation | Not started |
 
@@ -90,9 +90,10 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 - The design system is set: colours, type, spacing and every component in every state, with a clickable prototype of the landing, upload, progress, report, how-it-works and privacy screens at desktop and phone sizes. See [docs/design/README.md](docs/design/README.md).
 - The rule engine decides whether a CV meets every requirement of a posting with first-order logic rules, forward and backward chaining, and explains each skill as matched, missing, uncertain or unknown with the chain of rules behind it.
 - A small Bayesian network estimates the chance of passing the first CV screening from how sure the system is about each required skill and whether the experience matches, showing the numbers it came from.
+- A* search suggests which skills to learn next, in the order with the fewest study hours, with the prerequisites, the requirement each skill covers and the rules behind it; a skill the system is unsure about is marked so the user can skip it.
 
 ## Contributors
 
 | Name | What they built |
 |---|---|
-| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request; defined the match report format and wrote the example CVs, postings and reports; built the reading of CVs and postings: PDF text, OCR for posting images, skill extraction with three pretrained models, years of experience and the cache; built the skill knowledge graph of 43 IT skills with course-based study hours; collected and labelled 30 real job postings in English and Indonesian, with a script that turns the Indonesian ones into image flyers; built skill normalisation with an Indonesian synonym dictionary, typo correction and a sentence-embedding match with a calibrated threshold; designed the look of Jodoh Kerja, with its colours, type and components, and a clickable prototype of every screen; built the rule engine that decides whether a CV meets a posting and explains every skill with its chain of rules; built the Bayesian network that estimates the chance of passing the first screening |
+| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request; defined the match report format and wrote the example CVs, postings and reports; built the reading of CVs and postings: PDF text, OCR for posting images, skill extraction with three pretrained models, years of experience and the cache; built the skill knowledge graph of 43 IT skills with course-based study hours; collected and labelled 30 real job postings in English and Indonesian, with a script that turns the Indonesian ones into image flyers; built skill normalisation with an Indonesian synonym dictionary, typo correction and a sentence-embedding match with a calibrated threshold; designed the look of Jodoh Kerja, with its colours, type and components, and a clickable prototype of every screen; built the rule engine that decides whether a CV meets a posting and explains every skill with its chain of rules; built the Bayesian network that estimates the chance of passing the first screening; built the A* search that suggests what to learn next with the fewest study hours |

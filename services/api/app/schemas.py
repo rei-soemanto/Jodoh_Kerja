@@ -68,6 +68,9 @@ class PathStep(Contract):
     skill_id: SkillId
     name: Text
     hours: Positive
+    covers: list[SkillId]
+    uncertain: bool
+    trace: list[TraceStep]
 
 
 class LearningSuggestions(Contract):

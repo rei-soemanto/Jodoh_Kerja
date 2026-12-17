@@ -100,17 +100,59 @@
       {
         "skillId": "sql",
         "name": "SQL",
-        "hours": 11
+        "hours": 11,
+        "covers": [
+          "sql"
+        ],
+        "uncertain": false,
+        "trace": [
+          {
+            "step": "¬∃p prereq(p, sql) → learnable(user, sql)",
+            "rule": "R5"
+          },
+          {
+            "step": "has(user, sql) → covered(user, sql)",
+            "rule": "R2"
+          }
+        ]
       },
       {
         "skillId": "pandas",
-        "name": "Pandas",
-        "hours": 6
+        "name": "pandas",
+        "hours": 6,
+        "covers": [
+          "pandas"
+        ],
+        "uncertain": false,
+        "trace": [
+          {
+            "step": "covered(user, python) → learnable(user, pandas)",
+            "rule": "R5"
+          },
+          {
+            "step": "has(user, pandas) → covered(user, pandas)",
+            "rule": "R2"
+          }
+        ]
       },
       {
         "skillId": "tableau",
         "name": "Tableau",
-        "hours": 7
+        "hours": 7,
+        "covers": [
+          "tableau"
+        ],
+        "uncertain": false,
+        "trace": [
+          {
+            "step": "¬∃p prereq(p, tableau) → learnable(user, tableau)",
+            "rule": "R5"
+          },
+          {
+            "step": "has(user, tableau) → covered(user, tableau)",
+            "rule": "R2"
+          }
+        ]
       }
     ],
     "totalHours": 24,

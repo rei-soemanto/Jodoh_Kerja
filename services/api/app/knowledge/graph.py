@@ -1,6 +1,6 @@
 import json
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, cached_property
 from pathlib import Path
 
 from app.normalise.config import SKILLS_FILE
@@ -32,12 +32,19 @@ class SkillGraph:
     def name(self, skill_id: str) -> str:
         return self.skills[skill_id].name
 
-    def substitutes(self, skill_id: str) -> list[str]:
-        return [
-            other.id
-            for other in self.skills.values()
-            if other.id != skill_id and skill_id in other.equivalent
-        ]
+    @cached_property
+    def substitute_map(self) -> dict[str, tuple[str, ...]]:
+        return {
+            skill_id: tuple(
+                other.id
+                for other in self.skills.values()
+                if other.id != skill_id and skill_id in other.equivalent
+            )
+            for skill_id in self.skills
+        }
+
+    def substitutes(self, skill_id: str) -> tuple[str, ...]:
+        return self.substitute_map.get(skill_id, ())
 
 
 def graph_from(data: dict) -> SkillGraph:
