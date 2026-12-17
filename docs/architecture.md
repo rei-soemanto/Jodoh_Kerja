@@ -10,7 +10,7 @@ How the parts of Jodoh Kerja fit together, and the contracts between them. The r
 2. **Normalisation** maps each phrase to a skill ID or to `unknown`.
 3. **Knowledge** builds the facts, applies the rules and explains each requirement.
 4. **Uncertainty** computes the chance of passing the first screening.
-5. **Search** builds the learning suggestions: the skills to learn next, in order, to cover the missing must-have skills.
+5. **Search** builds the learning suggestions: the skills to learn next, in order, to cover the missing and uncertain must-have skills.
 
 Correcting the experience repeats step 4 only, because the verdict and the learning suggestions depend on skills alone. Perception does not run again.
 
@@ -23,7 +23,13 @@ Correcting the experience repeats step 4 only, because the verdict and the learn
 | `DELETE /match/{id}` | None | Nothing; the session and its files are deleted |
 | `GET /health` | None | `{ "status": "ok" }` |
 
-Only `GET /health` exists so far.
+`POST /match` needs exactly one CV (a PDF file or text) and exactly one posting (text, or a PNG or JPEG image); otherwise it answers 422. A file larger than `maxUploadMegabytes` gets 413, and a file whose first bytes are not a PDF, PNG or JPEG gets 415. The two `/match/{id}` endpoints answer 404 once the session has ended. The correction sets `experience.source` to `user`, recomputes only `probability` and removes the `experience_unclear` warning; the skills, verdict and suggestions stay the same.
+
+The browser may call the API from the origins in the `WEB_ORIGINS` environment variable, comma-separated (default `http://localhost:3000`).
+
+### Sessions
+
+A session holds the report and the cache keys of its two documents, in memory only. It ends when the user calls `DELETE /match/{id}` or `sessionLifetimeMinutes` after it started. When it ends, its documents are removed from the perception cache unless another live session uses the same document. Uploaded files are read into memory and never written to disk. The session ID is 16 random bytes in URL-safe base64. Restarting the backend ends every session.
 
 ## Match report
 
@@ -53,10 +59,10 @@ The verdict looks only at must-have skills. The first row that applies wins.
 | `mustHave` | `false` for a preferred skill, which never affects the verdict or the chance |
 | `confidence` | P(covered): how sure we are that the user has the skill. 0 when missing, `null` when unknown. A derived skill takes the confidence of the skill it came from |
 | `requirementConfidence` | P(mustHave): how sure we are that the posting asks for it. 1 for a text posting, the OCR confidence for an image |
-| `explanation` | One plain Indonesian sentence shown above the trace |
-| `trace` | The proof, one step per entry, each with its rule. Empty only for `unknown` |
+| `explanation` | One plain English sentence shown above the trace |
+| `trace` | The proof, one step per entry, each with its rule. Never empty: an `unknown` skill has one R7 step |
 
-A skill is `uncertain` when `confidence` is above 0 but below `uncertainThreshold`, or when `requirementConfidence` is below it.
+A skill is `uncertain` when the CV does not cover it and either the CV shows it only below `uncertainThreshold` (`confidence` above 0 but below the threshold) or the posting's word for it was read below the threshold (`requirementConfidence` below it, `confidence` 0). A requirement the CV covers is `matched` even when its OCR confidence is low.
 
 ### Experience
 
@@ -81,7 +87,14 @@ Values are not rounded for display; the frontend does that.
 
 ### Learning suggestions
 
-`learningSuggestions` holds the path A* found. Each step is one suggestion: a skill to learn next, with its hours. The path covers must-have skills that are `missing`. An uncertain skill does not count as covered when it is a prerequisite.
+`learningSuggestions` holds the path A* found. Each step is one suggestion: a skill to learn next. The path covers every must-have skill that is `missing` or `uncertain`; `unknown` and preferred skills are left out. An uncertain skill does not count as covered when it is a prerequisite.
+
+| Step field | Meaning |
+|---|---|
+| `skillId`, `name`, `hours` | The skill to learn and its study hours from the skill graph |
+| `covers` | The required skills this step covers for the first time, in the posting's order. Empty for a prerequisite the job does not ask for |
+| `uncertain` | `true` when every skill it covers is `uncertain`, so the user can skip it if they already have the skill and only need to write it clearly in the CV |
+| `trace` | R5 for why the skill can be learned now, then R1 and R2 for each skill it covers |
 
 `nodesExpanded` counts the states whose successors were generated, so the goal state is not counted. `algorithm` is `greedy` and `optimal` is `false` when the search reached `searchNodeLimit`. With nothing to learn, `steps` is empty and both numbers are 0.
 
@@ -180,19 +193,61 @@ Checked against the gold skill phrases of the 30 labelled postings (a check only
 
 The posting models also return many duty phrases ("works closely with developers", "reviews"). They match no skill, so they come out as `unknown`.
 
+## Knowledge
+
+The rule engine is our own code in `services/api/app/knowledge/`: `graph.py` loads `data/skills/skills.json`, `facts.py` builds the facts and runs forward chaining, and `chaining.py` runs backward chaining and writes the traces.
+
+| Fact | Comes from |
+|---|---|
+| `has(user, s)` | A CV skill with confidence at or above `uncertainThreshold`, or derived by R1 |
+| `possible(user, s)` | A CV skill below the threshold, or derived from one by R1. A skill that is `has` is never also `possible` |
+| `mustHave(job, s)`, `preferred(job, s)` | A posting phrase, from its `must_have` |
+| `unsureReq(job, s)` | A posting phrase whose OCR confidence is below the threshold |
+| `known(s)` | `s` is in the skill graph |
+| `implies`, `equivalent`, `prereq` | The links in the skill graph |
+
+| Rule | First-order logic |
+|---|---|
+| R1 Implication | ∀x ∀s ∀t (has(x, s) ∧ implies(s, t) → has(x, t)) |
+| R2 Coverage | ∀x ∀s (covered(x, s) ⇔ has(x, s) ∨ ∃t (has(x, t) ∧ equivalent(t, s))) |
+| R3 Qualification | ∀x ∀j (qualifies(x, j) ⇔ ∀s (mustHave(j, s) → covered(x, s))) |
+| R4 Missing | ∀x ∀j ∀s (mustHave(j, s) ∧ known(s) ∧ ¬covered(x, s) ∧ ¬uncertain(x, j, s) → missing(x, j, s)) |
+| R5 Learnable | ∀x ∀s (learnable(x, s) ⇔ ∀p (prereq(p, s) → covered(x, p))) |
+| R6 Uncertain | ∀x ∀j ∀s (mustHave(j, s) ∧ known(s) ∧ ¬covered(x, s) ∧ (possible(x, s) ∨ unsureReq(j, s)) → uncertain(x, j, s)) |
+| R7 Unknown | ∀j ∀s (mustHave(j, s) ∧ ¬known(s) → unknown(j, s)) |
+
+- `forward_chain(facts)` applies R1 to `has` facts until nothing new appears, then to `possible` facts in the same way. A derived fact takes the confidence of the fact it came from and remembers it, so the trace can show the chain. A skill written in the CV keeps its own confidence even when another skill implies it.
+- `explain(facts)` works backwards from each requirement: it tries to prove `covered` by R2 (the skill itself or an equivalent skill, taking the one with the highest confidence). If that fails, it tries R6 through `possible` (with R1 and R2 applied to it) or `unsureReq`. If that fails too, R4 marks the skill missing by negation as failure. A requirement not in the graph goes straight to R7. Preferred skills get the same steps with `preferred` in place of `mustHave`, but never count for the verdict.
+- `qualifies(facts)` proves R3; `decide(skill_results)` gives the verdict from the table above, and `rulesUsed` is R3 plus every rule in the must-have traces.
+- `learnable(facts, skill_id)` is R5, used by the search.
+
+The 20 hand-made CV and posting pairs with known verdicts for Evaluation 2 are in `services/api/tests/knowledge/test_verdict_pairs.py`.
+
+## Uncertainty
+
+`pass_probability(skill_results, experience)` in `services/api/app/uncertainty/bayes.py` is our own code. The network has two parents, MustHaveAll and ExpMatch, and one child, PassScreening.
+
+- P(MustHaveAll) is the product, over the must-have skills that are not `unknown`, of 1 − `requirementConfidence` × (1 − `confidence`), treating skills as extracted independently. A missing skill with a text posting makes it 0.
+- P(ExpMatch) is 1 or 0 from `experience.match`, or the prior in `shared/bayes.json` when `match` is `null`.
+- P(PassScreening) is exact enumeration over the four combinations of the parents with the table in `shared/bayes.json`. Loading a table that lacks a combination is an error.
+
+Correcting the experience calls the same function again with the new `experience`; the skills do not change.
+
 ## Search heuristic
 
 Learning one skill can cover several requirements through `implies` and `equivalent`, so adding up the hours of every missing skill can overestimate the remaining cost. A* uses a shared cost instead:
 
-h(n) = Σ over each missing must-have m of the minimum, over each skill a that covers m, of hours(a) ÷ k(a)
+h(n) = Σ over each target m still uncovered in n of the minimum, over each skill a that would cover m, of hours(a) ÷ k(a)
 
-Here k(a) is the number of missing must-haves that `a` covers. Each skill's hours are split across the requirements it covers, so h never exceeds the true cost. When no skill covers more than one requirement and there is no cheaper equivalent, h is the plain sum, which is 24 hours in the Junior Data Analyst example.
+Here k(a) is the number of uncovered targets that `a` covers, and a skill that lists m as a prerequisite does not count as covering m, because m must already be covered before it can be learned (Oracle Database covers SQL but needs SQL first). Each skill's hours are split across the targets it covers, so h never exceeds the true cost, and learning `a` lowers h by at most hours(a), so h is also consistent. When no skill covers more than one target and there is no cheaper equivalent, h is the plain sum, which is 24 hours in the Junior Data Analyst example.
+
+The code is in `services/api/app/search/`. `problem.py` defines the problem: a state is the set of skills the user has, an action learns one skill that R5 allows, and the result adds the skill and everything it implies. Only relevant skills are tried: those that cover a target or a prerequisite of a relevant skill, found to a fixed point; an optimal plan never needs any other skill. `astar.py` runs A* with a priority queue and a closed set. Ties on f go to the deeper state first, then to the target that comes first in the posting. When `nodesExpanded` reaches `searchNodeLimit`, the search starts again as greedy best-first search on h alone, with `algorithm` `greedy`, `optimal` `false` and a `path_not_optimal` warning. `suggest(facts)` takes the targets from `explain(facts)` and calls `plan_path`. The tests compare A* with a brute-force search over every set of skills on a small graph, and check that h is consistent on random problems from the real skill graph.
 
 ## Settings
 
 | File | Values |
 |---|---|
-| `shared/config.json` | `uncertainThreshold`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `ocrResizeFactor`, `perceptionCacheEntries` |
+| `shared/config.json` | `uncertainThreshold`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `ocrResizeFactor`, `perceptionCacheEntries`, `maxUploadMegabytes` |
 | `shared/bayes.json` | The probability table for passing the screening, and the prior for `expMatch` |
 | `shared/normalise.json` | `similarityThreshold` for embedding matches, and `minimumEmbeddingWords` |
 
@@ -206,7 +261,7 @@ All people and companies in `shared/fixtures/` are invented. A CV, a posting and
 |---|---|
 | `junior-data-analyst` | Not qualified; SQL, Pandas and Tableau missing; a 24-hour path |
 | `backend-developer` | Qualified; Python derived from Django, SQL covered by PostgreSQL, a preferred skill missing |
-| `junior-backend-docker` | Undetermined; Docker at 0.62, shown as uncertain; a 0.389 chance |
+| `junior-backend-docker` | Undetermined; Docker at 0.62, shown as uncertain; a 0.389 chance; a 10-hour Docker suggestion marked uncertain |
 
 ## Changing the report
 

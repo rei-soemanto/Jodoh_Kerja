@@ -7,7 +7,7 @@ Verdict = Literal["qualified", "not_qualified", "undetermined"]
 SkillStatus = Literal["matched", "missing", "uncertain", "unknown"]
 SkillSource = Literal["cv", "posting", "derived"]
 ExperienceSource = Literal["extracted", "user", "unknown"]
-RuleId = Literal["R1", "R2", "R3", "R4", "R5"]
+RuleId = Literal["R1", "R2", "R3", "R4", "R5", "R6", "R7"]
 Algorithm = Literal["astar", "ucs", "bfs", "greedy"]
 WarningCode = Literal[
     "scanned_pdf",
@@ -68,6 +68,9 @@ class PathStep(Contract):
     skill_id: SkillId
     name: Text
     hours: Positive
+    covers: list[SkillId]
+    uncertain: bool
+    trace: list[TraceStep]
 
 
 class LearningSuggestions(Contract):

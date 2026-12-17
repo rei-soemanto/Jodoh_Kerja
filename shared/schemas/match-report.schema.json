@@ -107,12 +107,31 @@
         "hours": {
           "exclusiveMinimum": 0,
           "type": "number"
+        },
+        "covers": {
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "uncertain": {
+          "type": "boolean"
+        },
+        "trace": {
+          "items": {
+            "$ref": "#/$defs/TraceStep"
+          },
+          "type": "array"
         }
       },
       "required": [
         "skillId",
         "name",
-        "hours"
+        "hours",
+        "covers",
+        "uncertain",
+        "trace"
       ],
       "type": "object"
     },
@@ -252,7 +271,9 @@
             "R2",
             "R3",
             "R4",
-            "R5"
+            "R5",
+            "R6",
+            "R7"
           ],
           "type": "string"
         }
@@ -285,7 +306,9 @@
           "R2",
           "R3",
           "R4",
-          "R5"
+          "R5",
+          "R6",
+          "R7"
         ],
         "type": "string"
       },

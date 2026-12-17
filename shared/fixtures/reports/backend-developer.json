@@ -15,7 +15,7 @@
       "mustHave": true,
       "confidence": 0.97,
       "requirementConfidence": 1,
-      "explanation": "Python dianggap ada karena CV kamu menyebut Django.",
+      "explanation": "Python counts as covered because your CV mentions Django.",
       "trace": [
         {
           "step": "has(user, django) ∧ implies(django, python) → has(user, python)",
@@ -35,7 +35,7 @@
       "mustHave": true,
       "confidence": 0.96,
       "requirementConfidence": 1,
-      "explanation": "Syarat SQL terpenuhi karena CV kamu menyebut PostgreSQL.",
+      "explanation": "The SQL requirement is met because your CV mentions PostgreSQL.",
       "trace": [
         {
           "step": "has(user, postgresql) ∧ equivalent(postgresql, sql) → covered(user, sql)",
@@ -51,7 +51,7 @@
       "mustHave": true,
       "confidence": 0.95,
       "requirementConfidence": 1,
-      "explanation": "Git tertulis di CV kamu.",
+      "explanation": "Git is written in your CV.",
       "trace": [
         {
           "step": "has(user, git) → covered(user, git)",
@@ -67,11 +67,15 @@
       "mustHave": false,
       "confidence": 0,
       "requirementConfidence": 1,
-      "explanation": "Docker adalah nilai tambah di lowongan ini dan belum terlihat di CV kamu.",
+      "explanation": "Docker is a plus for this job and does not appear in your CV yet.",
       "trace": [
         {
           "step": "¬has(user, docker) ∧ ¬∃t (has(user, t) ∧ equivalent(t, docker)) → ¬covered(user, docker)",
           "rule": "R2"
+        },
+        {
+          "step": "preferred(job, docker) ∧ known(docker) ∧ ¬covered(user, docker) ∧ ¬uncertain(user, job, docker) → missing(user, job, docker)",
+          "rule": "R4"
         }
       ]
     }
