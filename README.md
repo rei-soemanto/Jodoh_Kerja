@@ -52,6 +52,8 @@ The web and backend checks run on every pull request. Run them locally before yo
 ```bash
 cd apps/web
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm exec playwright install chromium     # once, for the browser tests
+pnpm test:e2e                             # the whole flow in a browser, with sample answers
 
 cd services/api
 uv run ruff check && uv run ruff format --check && uv run pytest
@@ -77,7 +79,7 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 | Rule engine with explanations | Done |
 | Chance of passing screening | Done |
 | Learning suggestions with A* | Done |
-| Upload and report pages | Not started |
+| Upload and report pages | Done |
 | Evaluation | In progress |
 
 ## Progress so far
@@ -97,9 +99,10 @@ Model weights, the Hugging Face cache, real CVs, flyer images, uploaded files an
 - The backend answers a match request with the full report, lets the user correct whether their experience matches, and keeps each match only in memory until the user ends it or it expires.
 - A benchmark runs A*, uniform-cost search and breadth-first search on 50 random learning problems: A* always finds the same study hours as uniform-cost search and expands fewer states. See [eval/README.md](eval/README.md).
 - The evaluation scripts are ready: skill extraction against a keyword baseline, the effect of reading a posting from an image, and the chance of passing checked by hand and with pgmpy. See [eval/README.md](eval/README.md).
+- The web app has its pages: a landing page with a sample result, upload (PDF, image or pasted text), progress, the report with the reason behind every skill, how it works and privacy, for laptops and phones.
 
 ## Contributors
 
 | Name | What they built |
 |---|---|
-| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request; defined the match report format and wrote the example CVs, postings and reports; built the reading of CVs and postings: PDF text, OCR for posting images, skill extraction with three pretrained models, years of experience and the cache; built the skill knowledge graph of 43 IT skills with course-based study hours; collected and labelled 30 real job postings in English and Indonesian, with a script that turns the Indonesian ones into image flyers; built skill normalisation with an Indonesian synonym dictionary, typo correction and a sentence-embedding match with a calibrated threshold; designed the look of Jodoh Kerja, with its colours, type and components, and a clickable prototype of every screen; built the rule engine that decides whether a CV meets a posting and explains every skill with its chain of rules; built the Bayesian network that estimates the chance of passing the first screening; built the A* search that suggests what to learn next with the fewest study hours; built the match endpoints, which turn an uploaded CV and posting into a full report, take the user's experience correction and keep each session only in memory until it ends; built uniform-cost and breadth-first search and the benchmark that compares them with A*; wrote the evaluation scripts for skill extraction, image reading and the chance of passing |
+| Rei Putra Soemanto | Set up the repository, the starting web page, the backend health check and the automatic checks that run on every pull request; defined the match report format and wrote the example CVs, postings and reports; built the reading of CVs and postings: PDF text, OCR for posting images, skill extraction with three pretrained models, years of experience and the cache; built the skill knowledge graph of 43 IT skills with course-based study hours; collected and labelled 30 real job postings in English and Indonesian, with a script that turns the Indonesian ones into image flyers; built skill normalisation with an Indonesian synonym dictionary, typo correction and a sentence-embedding match with a calibrated threshold; designed the look of Jodoh Kerja, with its colours, type and components, and a clickable prototype of every screen; built the rule engine that decides whether a CV meets a posting and explains every skill with its chain of rules; built the Bayesian network that estimates the chance of passing the first screening; built the A* search that suggests what to learn next with the fewest study hours; built the match endpoints, which turn an uploaded CV and posting into a full report, take the user's experience correction and keep each session only in memory until it ends; built uniform-cost and breadth-first search and the benchmark that compares them with A*; wrote the evaluation scripts for skill extraction, image reading and the chance of passing; built the web pages, where a job seeker adds a CV and a job post, sees the verdict with the reason for every skill, the learning suggestions and the chance of passing, corrects their experience and ends the session |
