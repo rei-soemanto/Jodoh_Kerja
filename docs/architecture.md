@@ -12,24 +12,29 @@ How the parts of Jodoh Kerja fit together, and the contracts between them. The r
 4. **Uncertainty** computes the chance of passing the first screening.
 5. **Search** builds the learning suggestions: the skills to learn next, in order, to cover the missing and uncertain must-have skills.
 
+The matching runs in a worker thread, so the server still answers other requests while a match is running. Steps 1 and 2 use the models, and one match at a time may use them; another match waits for its turn.
+
 Correcting the experience repeats step 4 only, because the verdict and the learning suggestions depend on skills alone. Perception does not run again.
 
 ## Endpoints
 
 | Endpoint | Input | Returns |
 |---|---|---|
-| `POST /match` | Multipart: `cv` (file) or `cvText`, and `postingText` or `postingImage` | Match report |
+| `POST /match` | Multipart: `cv` (file) or `cvText`, and `postingText` or `postingImage`; optional `progressKey` | Match report |
+| `GET /match/progress/{key}` | None | `{ "step": … }`, the step a running match has reached |
 | `POST /match/{id}/experience` | `match` (true or false) | Updated match report |
 | `DELETE /match/{id}` | None | Nothing; the session and its files are deleted |
 | `GET /health` | None | `{ "status": "ok" }` |
 
-`POST /match` needs exactly one CV (a PDF file or text) and exactly one posting (text, or a PNG or JPEG image); otherwise it answers 422. A file larger than `maxUploadMegabytes` gets 413, and a file whose first bytes are not a PDF, PNG or JPEG gets 415. The two `/match/{id}` endpoints answer 404 once the session has ended. The correction sets `experience.source` to `user`, recomputes only `probability` and removes the `experience_unclear` warning; the skills, verdict and suggestions stay the same.
+`POST /match` needs exactly one CV (a PDF file or text) and exactly one posting (text, or a PNG or JPEG image); otherwise it answers 422. A file larger than `maxUploadMegabytes` gets 413, and a file whose first bytes are not a PDF, PNG or JPEG, or an image that cannot be opened, gets 415. A damaged or locked PDF is treated as a PDF without text, so the report comes back with a `scanned_pdf` warning. The two `/match/{id}` endpoints answer 404 once the session has ended. The correction sets `experience.source` to `user`, recomputes only `probability` and removes the `experience_unclear` warning; the skills, verdict and suggestions stay the same.
+
+`progressKey` is 32 random hexadecimal characters chosen by the browser. While the match runs, `GET /match/progress/{key}` returns `reading_cv`, `reading_posting`, `matching`, `chance` or `suggestions`. It returns `null` for a key that is not running, and the key is dropped as soon as the match ends. No part of the CV or the posting is in it.
 
 The browser may call the API from the origins in the `WEB_ORIGINS` environment variable, comma-separated (default `http://localhost:3000`).
 
 ### Sessions
 
-A session holds the report and the cache keys of its two documents, in memory only. It ends when the user calls `DELETE /match/{id}` or `sessionLifetimeMinutes` after it started. When it ends, its documents are removed from the perception cache unless another live session uses the same document. Uploaded files are read into memory and never written to disk. The session ID is 16 random bytes in URL-safe base64. Restarting the backend ends every session.
+A session holds the report and the cache keys of its two documents, in memory only. It ends when the user calls `DELETE /match/{id}` or `sessionLifetimeMinutes` after it started. When it ends, its documents are removed from the perception cache unless another live session uses the same document. A background task removes ended sessions and old cache entries every `sessionSweepSeconds`, so they go even when no new request arrives. The app keeps uploaded files in memory. The web framework puts a file above 1 MB in a temporary file while the request runs, and that file is deleted with the request. The session ID is 16 random bytes in URL-safe base64. Restarting the backend ends every session.
 
 ## Match report
 
@@ -241,13 +246,13 @@ h(n) = Σ over each target m still uncovered in n of the minimum, over each skil
 
 Here k(a) is the number of uncovered targets that `a` covers, and a skill that lists m as a prerequisite does not count as covering m, because m must already be covered before it can be learned (Oracle Database covers SQL but needs SQL first). Each skill's hours are split across the targets it covers, so h never exceeds the true cost, and learning `a` lowers h by at most hours(a), so h is also consistent. When no skill covers more than one target and there is no cheaper equivalent, h is the plain sum, which is 24 hours in the Junior Data Analyst example.
 
-The code is in `services/api/app/search/`. `problem.py` defines the problem: a state is the set of skills the user has, an action learns one skill that R5 allows, and the result adds the skill and everything it implies. Only relevant skills are tried: those that cover a target or a prerequisite of a relevant skill, found to a fixed point; an optimal plan never needs any other skill. `astar.py` runs A* with a priority queue and a closed set. Ties on f go to the deeper state first, then to the target that comes first in the posting. When `nodesExpanded` reaches `searchNodeLimit`, the search starts again as greedy best-first search on h alone, with `algorithm` `greedy`, `optimal` `false` and a `path_not_optimal` warning. `suggest(facts)` takes the targets from `explain(facts)` and calls `plan_path`. The tests compare A* with a brute-force search over every set of skills on a small graph, and check that h is consistent on random problems from the real skill graph.
+The code is in `services/api/app/search/`. `problem.py` defines the problem: a state is the set of skills the user has, an action learns one skill that R5 allows, and the result adds the skill and everything it implies. Only relevant skills are tried: those that cover a target or a prerequisite of a relevant skill, found to a fixed point; an optimal plan never needs any other skill. `astar.py` runs A* with a priority queue and a closed set. Ties on f go to the deeper state first, then to the target that comes first in the posting. When `nodesExpanded` reaches `searchNodeLimit`, the search starts again as greedy best-first search on h alone, with `algorithm` `greedy`, `optimal` `false` and a `path_not_optimal` warning. `suggest(facts)` takes the targets from `explain(facts)` and calls `plan_path`. `search(problem, algorithm)` also runs the two baselines of Evaluation 3 on the same problem: UCS orders the queue by the cost so far, and BFS (`breadth.py`) takes states first in, first out, so it finds the fewest steps and not always the fewest hours. All of them test the goal when a state leaves the queue and count nodes in the same way. The app always uses A*. The tests compare A* and UCS with a brute-force search over every set of skills on a small graph, and check that h is consistent on random problems from the real skill graph.
 
 ## Settings
 
 | File | Values |
 |---|---|
-| `shared/config.json` | `uncertainThreshold`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `ocrResizeFactor`, `perceptionCacheEntries`, `maxUploadMegabytes` |
+| `shared/config.json` | `uncertainThreshold`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `sessionSweepSeconds`, `ocrResizeFactor`, `perceptionCacheEntries`, `maxUploadMegabytes` |
 | `shared/bayes.json` | The probability table for passing the screening, and the prior for `expMatch` |
 | `shared/normalise.json` | `similarityThreshold` for embedding matches, and `minimumEmbeddingWords` |
 
@@ -262,6 +267,29 @@ All people and companies in `shared/fixtures/` are invented. A CV, a posting and
 | `junior-data-analyst` | Not qualified; SQL, Pandas and Tableau missing; a 24-hour path |
 | `backend-developer` | Qualified; Python derived from Django, SQL covered by PostgreSQL, a preferred skill missing |
 | `junior-backend-docker` | Undetermined; Docker at 0.62, shown as uncertain; a 0.389 chance; a 10-hour Docker suggestion marked uncertain |
+
+The fixture reports start from fixed confidences. With the real models, the same CVs and postings go through the whole app without errors, but the result differs, because the models are trained on English and miss some skills in Indonesian text:
+
+| Case, posting as text | Fixture verdict | With the real models |
+|---|---|---|
+| `junior-data-analyst` | Not qualified, 1 of 4 matched | Not qualified, 0 of 3: no skill is found in the CV, and SQL and Tableau are not read from the posting |
+| `backend-developer` | Qualified | Not qualified: "Build and maintain APIs" is read as a REST API requirement, and two place or company words become unknown |
+| `junior-backend-docker` | Not certain yet, Docker uncertain | Not certain yet, Docker uncertain; only Docker is read from the posting |
+
+## Web app
+
+The pages are in `apps/web/app/` and the components in `apps/web/components/`.
+
+| Part | What it does |
+|---|---|
+| `components/match/match-provider.tsx` | Holds the CV, the job post, the report and the session ID for all pages, in memory only. Reloading the page clears them |
+| `lib/api/client.ts` | The calls to the backend, and the message shown for each kind of failure |
+| `lib/api/schema.ts` | Types generated from the backend's `/openapi.json` with `pnpm api:types` while the backend runs. Never edited by hand |
+| `lib/report/summary.ts` | The words and numbers of the report: groups, verdict text, units and rounding |
+
+- A new match deletes the session of the previous one. A report that arrives after Cancel is deleted at once and never shown.
+- "Try another job" keeps the CV. "End session" clears everything in the browser and calls `DELETE /match/{id}`.
+- A posting with no required skill is shown as "No required skills found", without a chance, although the rules call it `qualified` because no requirement is left open.
 
 ## Changing the report
 

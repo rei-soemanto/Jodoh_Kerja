@@ -3,14 +3,30 @@ name = "jodoh-kerja-eval"
 version = "0.1.0"
 description = "Jodoh Kerja evaluation scripts"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "jodoh-kerja-api",
+    "matplotlib>=3.11.2",
+    "networkx>=3.7",
+    "pandas>=3.1.2",
+    "pgmpy>=1.1.2",
+]
 
 [tool.uv]
 package = false
+constraint-dependencies = ["torch==2.15.0"]
+
+[tool.uv.sources]
+jodoh-kerja-api = { path = "../services/api", package = false }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "../services/api"]
+addopts = "--import-mode=importlib"
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+src = [".", "../services/api"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ANN"]

@@ -15,7 +15,8 @@ The design system for Jodoh Kerja, and a clickable prototype of every screen. Th
 | `prototype/components.html` | Every component in every state |
 | `prototype/tokens.css` | The tokens: colour, type, spacing, radius, motion |
 | `prototype/base.css`, `prototype/site.css` | Base rules and the component styles |
-| `screens/` | Full-page screenshots of each screen at 1440 px and 390 px wide |
+| `screens/` | Full-page screenshots of each prototype screen at 1440 px and 390 px wide |
+| `app/` | Full-page screenshots of the finished app at the same widths, with the invented sample |
 
 Open `prototype/index.html` in a browser; every page links to the next one in the flow. The prototype uses the invented sample from `shared/fixtures/` (the Junior Data Analyst posting and its report, with the posting text shown in English), so every number on the screens comes from a fixture, `shared/config.json`, `shared/bayes.json` or `data/skills/skills.json`.
 
@@ -50,7 +51,10 @@ The home page opens on a deep indigo field with the match drawn on it. The priva
 | Spacing up to 80 px | Spacing up to 144 px for sections of the home page and the document pages | Room between sections on the landing page |
 | Mobile below 1024 px | Mobile below 960 px, phone layout below 640 px | Matches the breakpoints in `base.css` |
 | UI text in Indonesian | UI text in English: Matched, Missing, Uncertain, Unknown; Qualified, Not qualified yet, Not certain yet | Team decision; CVs and job posts can still be in Indonesian or English |
-| Footer with the course line and a code link | Footer with the wordmark and three links only | Keeps the product page about the job seeker |
+| Footer with the course line and a code link | Footer with the wordmark and links to How it works and Privacy | Keeps the product page about the job seeker |
+| CV by PDF only | The CV can be pasted as text too, with the same switch as the job post | Scanned PDFs have no text to read, and the warning tells the user to paste it |
+| Report title from the job post | "Match result", with the first line of the job post or the image name below it | The job title is not extracted, so the page does not guess one |
+| `prototype/components.html` linked in the footer | No components page in the app | It is a reference for building, not a page for job seekers |
 
 Dark mode is not designed yet. The draft dark values stay in `DESIGN.md` until it is.
 

@@ -5,7 +5,7 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageOps
 
-from app.perception.results import OcrPiece
+from app.perception.results import OcrPiece, UnreadableDocument
 
 OcrReader = Callable[[np.ndarray], list[OcrPiece]]
 
@@ -30,8 +30,11 @@ class OcrText:
 
 
 def prepare_image(data: bytes, factor: float) -> Image.Image:
-    with Image.open(BytesIO(data)) as original:
-        gray = ImageOps.exif_transpose(original).convert("L")
+    try:
+        with Image.open(BytesIO(data)) as original:
+            gray = ImageOps.exif_transpose(original).convert("L")
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+        raise UnreadableDocument from error
     width, height = gray.size
     size = (max(1, round(width * factor)), max(1, round(height * factor)))
     return gray.resize(size, Image.Resampling.LANCZOS)

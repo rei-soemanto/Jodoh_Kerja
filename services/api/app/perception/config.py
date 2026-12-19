@@ -13,6 +13,7 @@ class PerceptionSettings:
     ocr_resize_factor: float
     session_lifetime_minutes: float
     cache_entries: int
+    sweep_seconds: float
 
 
 @cache
@@ -24,4 +25,5 @@ def load_settings() -> PerceptionSettings:
         ocr_resize_factor=data["ocrResizeFactor"],
         session_lifetime_minutes=data["sessionLifetimeMinutes"],
         cache_entries=data["perceptionCacheEntries"],
+        sweep_seconds=data["sessionSweepSeconds"],
     )

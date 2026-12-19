@@ -1,0 +1,241 @@
+{
+  "tolerance": 0.001,
+  "cases": [
+    {
+      "name": "Two skills matched, experience matches",
+      "skills": [
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.97
+        },
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.95
+        }
+      ],
+      "experience": true,
+      "working": "0.97 × 0.95 = 0.9215; 0.9215 × 0.6 + 0.0785 × 0.1 = 0.5529 + 0.00785",
+      "hand": {
+        "mustHaveAll": 0.9215,
+        "pass": 0.56075
+      }
+    },
+    {
+      "name": "One skill missing, experience matches",
+      "skills": [
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.97
+        },
+        {
+          "status": "missing",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0
+        }
+      ],
+      "experience": true,
+      "working": "0.97 × 0 = 0; 0 × 0.6 + 1 × 0.1",
+      "hand": {
+        "mustHaveAll": 0,
+        "pass": 0.1
+      }
+    },
+    {
+      "name": "One skill missing, experience does not match",
+      "skills": [
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.97
+        },
+        {
+          "status": "missing",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0
+        }
+      ],
+      "experience": false,
+      "working": "0.97 × 0 = 0; 0 × 0.35 + 1 × 0.03",
+      "hand": {
+        "mustHaveAll": 0,
+        "pass": 0.03
+      }
+    },
+    {
+      "name": "One uncertain skill, experience matches",
+      "skills": [
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.98
+        },
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.95
+        },
+        {
+          "status": "uncertain",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.62
+        }
+      ],
+      "experience": true,
+      "working": "0.98 × 0.95 × 0.62 = 0.57722; 0.57722 × 0.6 + 0.42278 × 0.1 = 0.346332 + 0.042278",
+      "hand": {
+        "mustHaveAll": 0.57722,
+        "pass": 0.38861
+      }
+    },
+    {
+      "name": "One uncertain skill, experience does not match",
+      "skills": [
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.98
+        },
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.95
+        },
+        {
+          "status": "uncertain",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.62
+        }
+      ],
+      "experience": false,
+      "working": "0.98 × 0.95 × 0.62 = 0.57722; 0.57722 × 0.35 + 0.42278 × 0.03 = 0.202027 + 0.0126834",
+      "hand": {
+        "mustHaveAll": 0.57722,
+        "pass": 0.2147104
+      }
+    },
+    {
+      "name": "One uncertain skill, experience unclear",
+      "skills": [
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.98
+        },
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.95
+        },
+        {
+          "status": "uncertain",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.62
+        }
+      ],
+      "experience": null,
+      "working": "0.98 × 0.95 × 0.62 = 0.57722; 0.5 × 0.38861 + 0.5 × 0.2147104",
+      "hand": {
+        "mustHaveAll": 0.57722,
+        "pass": 0.3016602
+      }
+    },
+    {
+      "name": "Image posting, one clear and one missing skill, experience matches",
+      "skills": [
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 0.9,
+          "confidence": 0.9
+        },
+        {
+          "status": "missing",
+          "mustHave": true,
+          "requirementConfidence": 0.8,
+          "confidence": 0
+        }
+      ],
+      "experience": true,
+      "working": "(1 − 0.9 × 0.1) × (1 − 0.8 × 1) = 0.91 × 0.2 = 0.182; 0.182 × 0.6 + 0.818 × 0.1 = 0.1092 + 0.0818",
+      "hand": {
+        "mustHaveAll": 0.182,
+        "pass": 0.191
+      }
+    },
+    {
+      "name": "Image posting with one unclear requirement, experience unclear",
+      "skills": [
+        {
+          "status": "uncertain",
+          "mustHave": true,
+          "requirementConfidence": 0.6,
+          "confidence": 0
+        }
+      ],
+      "experience": null,
+      "working": "1 − 0.6 × 1 = 0.4; with experience 0.4 × 0.6 + 0.6 × 0.1 = 0.3; without 0.4 × 0.35 + 0.6 × 0.03 = 0.158; 0.5 × 0.3 + 0.5 × 0.158",
+      "hand": {
+        "mustHaveAll": 0.4,
+        "pass": 0.229
+      }
+    },
+    {
+      "name": "Only a preferred skill, experience matches",
+      "skills": [
+        {
+          "status": "missing",
+          "mustHave": false,
+          "requirementConfidence": 1,
+          "confidence": 0
+        }
+      ],
+      "experience": true,
+      "working": "No must-have skill, so 1; 1 × 0.6 + 0 × 0.1",
+      "hand": {
+        "mustHaveAll": 1,
+        "pass": 0.6
+      }
+    },
+    {
+      "name": "One matched and one unknown skill, experience does not match",
+      "skills": [
+        {
+          "status": "matched",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": 0.9
+        },
+        {
+          "status": "unknown",
+          "mustHave": true,
+          "requirementConfidence": 1,
+          "confidence": null
+        }
+      ],
+      "experience": false,
+      "working": "The unknown skill is left out, so 0.9; 0.9 × 0.35 + 0.1 × 0.03 = 0.315 + 0.003",
+      "hand": {
+        "mustHaveAll": 0.9,
+        "pass": 0.318
+      }
+    }
+  ]
+}
