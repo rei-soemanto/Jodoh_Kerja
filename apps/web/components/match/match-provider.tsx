@@ -14,10 +14,12 @@ import {
   correctExperience,
   createMatch,
   deleteMatch,
+  matchStep,
+  newProgressKey,
   type Problem,
   problemFrom,
 } from "@/lib/api/client";
-import type { MatchReport } from "@/lib/api/types";
+import type { MatchReport, MatchStep } from "@/lib/api/types";
 import { postingLabel } from "@/lib/report/summary";
 import { sessionLifetimeMinutes } from "@/lib/settings";
 import { Toast } from "@/components/ui/toast";
@@ -41,6 +43,7 @@ interface MatchState {
   cv: DocumentInput;
   posting: DocumentInput;
   status: MatchStatus;
+  step: MatchStep | null;
   report: MatchReport | null;
   label: string;
   fromImage: boolean;
@@ -57,6 +60,7 @@ interface MatchState {
 }
 
 const TOAST_MILLISECONDS = 6000;
+const POLL_MILLISECONDS = 400;
 const EMPTY_CV: DocumentInput = {
   mode: "file",
   file: null,
@@ -94,6 +98,8 @@ export function MatchProvider({ children }: { children: ReactNode }) {
   const [cv, updateCv] = useState(EMPTY_CV);
   const [posting, updatePosting] = useState(EMPTY_POSTING);
   const [status, setStatus] = useState<MatchStatus>("idle");
+  const [progressKey, setProgressKey] = useState("");
+  const [step, setStep] = useState<MatchStep | null>(null);
   const [report, setReport] = useState<MatchReport | null>(null);
   const [label, setLabel] = useState("");
   const [fromImage, setFromImage] = useState(false);
@@ -110,6 +116,23 @@ export function MatchProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => {
+    if (status !== "running" || !progressKey) return;
+    let listening = true;
+    const timer = setInterval(() => {
+      matchStep(progressKey).then(
+        (reached) => {
+          if (listening && reached) setStep(reached);
+        },
+        () => undefined,
+      );
+    }, POLL_MILLISECONDS);
+    return () => {
+      listening = false;
+      clearInterval(timer);
+    };
+  }, [status, progressKey]);
+
   const setCv = useCallback(
     (change: Partial<DocumentInput>) => updateCv(changed(cv, change)),
     [cv],
@@ -124,11 +147,14 @@ export function MatchProvider({ children }: { children: ReactNode }) {
     const postingSource = sourceOf(posting);
     if (!cvSource || !postingSource) return false;
     const current = ++run.current;
+    const key = newProgressKey();
+    setProgressKey(key);
+    setStep(null);
     setStatus("running");
     setProblem(null);
     setLabel(postingLabel(postingSource));
     setFromImage(typeof postingSource !== "string");
-    createMatch(cvSource, postingSource).then(
+    createMatch(cvSource, postingSource, key).then(
       (result) => {
         if (current !== run.current) {
           deleteMatch(result.sessionId).catch(() => undefined);
@@ -219,6 +245,7 @@ export function MatchProvider({ children }: { children: ReactNode }) {
       cv,
       posting,
       status,
+      step,
       report,
       label,
       fromImage,
@@ -237,6 +264,7 @@ export function MatchProvider({ children }: { children: ReactNode }) {
       cv,
       posting,
       status,
+      step,
       report,
       label,
       fromImage,

@@ -1,4 +1,6 @@
+import asyncio
 import logging
+import threading
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
@@ -6,18 +8,20 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.knowledge.graph import load_graph
-from app.main import app
+from app.main import app, sweep_expired
 from app.normalise.normalise import UNKNOWN, SkillMention
 from app.perception.cache import document_key
 from app.perception.notices import report_warning
-from app.perception.results import Extraction, Phrase
+from app.perception.results import Extraction, Phrase, UnreadableDocument
 from app.routes import match as match_routes
 from app.routes.pipeline import Pipeline, Source
+from app.sessions.progress import ProgressBoard, Step
 from app.sessions.store import SessionStore
 from tests.knowledge.cases import CASES, FIXTURES, Case, fixture_report
 
 PDF = b"%PDF-1.7 invented cv"
 PNG = b"\x89PNG\r\n\x1a\n invented flyer"
+KEY = "0123456789abcdef" * 2
 
 
 def text_of(kind: str, name: str) -> str:
@@ -93,6 +97,7 @@ class World:
     forgotten: list[str]
     cv_reader: FakeReader
     posting_reader: FakeReader
+    board: ProgressBoard
 
 
 @pytest.fixture
@@ -112,8 +117,10 @@ def world() -> Iterator[World]:
     forgotten: list[str] = []
     store = SessionStore(lifetime_seconds=60, forget=forgotten.append, clock=clock)
     app.dependency_overrides[match_routes.get_pipeline] = lambda: pipeline
+    board = ProgressBoard()
     app.dependency_overrides[match_routes.get_store] = lambda: store
-    yield World(TestClient(app), store, clock, forgotten, cv_reader, posting_reader)
+    app.dependency_overrides[match_routes.get_board] = lambda: board
+    yield World(TestClient(app), store, clock, forgotten, cv_reader, posting_reader, board)
     app.dependency_overrides.clear()
 
 
@@ -289,3 +296,91 @@ def test_the_web_app_may_call_the_api(world: World) -> None:
 def test_an_unknown_session_is_not_found(world: World) -> None:
     response = world.client.post("/match/nope/experience", json={"match": True})
     assert response.status_code == 404
+
+
+def test_every_step_is_reported_in_order(world: World) -> None:
+    steps: list[Step] = []
+    pipeline = app.dependency_overrides[match_routes.get_pipeline]()
+    name = "junior-data-analyst"
+    pipeline.run("id", text_of("cvs", name), text_of("postings", name), steps.append)
+    assert steps == ["reading_cv", "reading_posting", "matching", "chance", "suggestions"]
+
+
+def test_the_progress_is_readable_while_a_match_runs(world: World) -> None:
+    reached = threading.Event()
+    release = threading.Event()
+    extraction = posting_extraction(CASES["junior-data-analyst"])
+
+    def slow_reader(_: Source) -> Extraction:
+        reached.set()
+        assert release.wait(10)
+        return extraction
+
+    pipeline = app.dependency_overrides[match_routes.get_pipeline]()
+    slow = Pipeline(pipeline.read_cv, slow_reader, pipeline.normalise, pipeline.graph)
+    app.dependency_overrides[match_routes.get_pipeline] = lambda: slow
+    cv = text_of("cvs", "junior-data-analyst")
+    codes: list[int] = []
+
+    def send(client: TestClient) -> None:
+        data = {"cvText": cv, "postingText": "slow", "progressKey": KEY}
+        codes.append(client.post("/match", data=data).status_code)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("app.main.warm_up", lambda: None)
+        with TestClient(app) as client:
+            sender = threading.Thread(target=send, args=(client,))
+            sender.start()
+            assert reached.wait(10)
+            during = client.get(f"/match/progress/{KEY}").json()
+            release.set()
+            sender.join(10)
+            after = client.get(f"/match/progress/{KEY}").json()
+    assert codes == [200]
+    assert during == {"step": "reading_posting"}
+    assert after == {"step": None}
+    assert len(world.board) == 0
+
+
+def test_a_short_progress_key_is_refused(world: World) -> None:
+    response = world.client.post(
+        "/match", data={"cvText": "x", "postingText": "x", "progressKey": "1"}
+    )
+    assert response.status_code == 422
+
+
+def test_an_image_that_cannot_be_opened_is_refused(world: World) -> None:
+    def broken_reader(_: Source) -> Extraction:
+        raise UnreadableDocument
+
+    pipeline = app.dependency_overrides[match_routes.get_pipeline]()
+    broken = Pipeline(pipeline.read_cv, broken_reader, pipeline.normalise, pipeline.graph)
+    app.dependency_overrides[match_routes.get_pipeline] = lambda: broken
+    response = world.client.post(
+        "/match",
+        data={"cvText": text_of("cvs", "junior-data-analyst"), "progressKey": KEY},
+        files={"postingImage": ("flyer.png", PNG, "image/png")},
+    )
+    assert response.status_code == 415
+    assert len(world.store) == 0
+    assert len(world.board) == 0
+
+
+def test_expired_sessions_are_removed_without_a_new_request(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    post_case(world.client, "junior-data-analyst")
+    world.clock.now = 61
+    waits: list[float] = []
+
+    async def one_sweep(seconds: float) -> None:
+        waits.append(seconds)
+        if len(waits) > 1:
+            raise asyncio.CancelledError
+
+    monkeypatch.setattr("app.main.asyncio.sleep", one_sweep)
+    monkeypatch.setattr("app.main.shared_store", lambda: world.store)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(sweep_expired())
+    assert waits[0] > 0
+    assert len(world.forgotten) == 2

@@ -51,6 +51,10 @@ class PerceptionCache:
         with self._lock:
             self._entries.pop(key, None)
 
+    def purge(self) -> None:
+        with self._lock:
+            self._drop_expired(self._clock())
+
     def clear(self) -> None:
         with self._lock:
             self._entries.clear()

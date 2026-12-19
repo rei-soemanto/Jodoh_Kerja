@@ -108,6 +108,21 @@ test("an unknown requirement is never listed as missing", () => {
   expect(screen.getByText(/not in the Jodoh Kerja skill list/)).toBeDefined();
 });
 
+test("several unknown requirements are listed one by one", () => {
+  const errors = vi.spyOn(console, "error");
+  show(
+    reportWith({
+      skills: ["Figma", "SAP"].map((name) =>
+        skill("unknown", "unknown", { name }),
+      ),
+    }),
+  );
+  expect(rowOf("Figma")).toBeDefined();
+  expect(rowOf("SAP")).toBeDefined();
+  expect(errors).not.toHaveBeenCalled();
+  errors.mockRestore();
+});
+
 test("a post without required skills never reads as qualified", () => {
   show(
     reportWith({

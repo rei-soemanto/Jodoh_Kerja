@@ -38,7 +38,7 @@ export function SkillGroups({ report, unknownNote }: SkillGroupsProps) {
             <ul className="rows">
               {skills.map((skill, index) => (
                 <SkillRow
-                  key={skill.id}
+                  key={`${skill.id} ${skill.name}`}
                   skill={skill}
                   startOpen={isOpenGroup && index === 0}
                 />

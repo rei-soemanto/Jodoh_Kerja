@@ -11,3 +11,4 @@ export type Probability = Schemas["Probability"];
 export type LearningSuggestions = Schemas["LearningSuggestions"];
 export type PathStep = Schemas["PathStep"];
 export type ReportWarning = Schemas["ReportWarning"];
+export type MatchStep = NonNullable<Schemas["MatchProgress"]["step"]>;

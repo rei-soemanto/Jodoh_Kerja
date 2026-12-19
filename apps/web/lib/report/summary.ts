@@ -133,6 +133,8 @@ export function skillSource(skill: SkillResult): string {
 export function probabilityWord(chance: number): string {
   if (chance === 1) return "Yes, 1";
   if (chance === 0) return "No, 0";
+  if (chance < 0.005) return "Below 0.01";
+  if (chance > 0.995) return "Above 0.99";
   return String(Math.round(chance * 100) / 100);
 }
 

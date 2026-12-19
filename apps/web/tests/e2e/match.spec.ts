@@ -27,6 +27,9 @@ async function serve(page: Page, status = 200) {
       return route.fulfill({ status: 204, headers: CORS });
     }
     const { pathname } = new URL(request.url());
+    if (pathname.startsWith("/match/progress/")) {
+      return route.fulfill({ headers: CORS, json: { step: "matching" } });
+    }
     calls.push(`${request.method()} ${pathname}`);
     if (request.method() === "DELETE") {
       return route.fulfill({ status: 204, headers: CORS });

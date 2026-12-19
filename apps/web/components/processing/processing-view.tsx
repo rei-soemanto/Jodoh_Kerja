@@ -8,11 +8,12 @@ import { useMatch } from "@/components/match/match-provider";
 import {
   ProgressSteps,
   STEP_COUNT,
+  stepNumber,
 } from "@/components/processing/progress-steps";
 
 export function ProcessingView() {
   const router = useRouter();
-  const { status, cancel, fromImage } = useMatch();
+  const { status, step, cancel, fromImage } = useMatch();
 
   useEffect(() => {
     if (status === "done") router.replace("/report");
@@ -57,7 +58,7 @@ export function ProcessingView() {
         </div>
       </div>
       <ProgressSteps
-        current={status === "done" ? STEP_COUNT : 0}
+        current={status === "done" ? STEP_COUNT : stepNumber(step)}
         fromImage={fromImage}
       />
     </>

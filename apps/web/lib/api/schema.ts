@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/match/progress/{progress_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Match Progress */
+        get: operations["match_progress_match_progress__progress_key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/match/{session_id}/experience": {
         parameters: {
             query?: never;
@@ -86,6 +103,8 @@ export interface components {
             postingText?: string | null;
             /** Postingimage */
             postingImage?: string | null;
+            /** Progresskey */
+            progressKey?: string | null;
         };
         /** Experience */
         Experience: {
@@ -131,6 +150,11 @@ export interface components {
             nodesExpanded: number;
             /** Optimal */
             optimal: boolean;
+        };
+        /** MatchProgress */
+        MatchProgress: {
+            /** Step */
+            step: ("reading_cv" | "reading_posting" | "matching" | "chance" | "suggestions") | null;
         };
         /** MatchReport */
         MatchReport: {
@@ -284,6 +308,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MatchReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    match_progress_match_progress__progress_key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                progress_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchProgress"];
                 };
             };
             /** @description Validation Error */

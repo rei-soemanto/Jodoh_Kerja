@@ -1,4 +1,4 @@
-import type { MatchReport } from "@/lib/api/types";
+import type { MatchReport, MatchStep } from "@/lib/api/types";
 import { maxUploadMegabytes } from "@/lib/settings";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -28,9 +28,16 @@ async function call(path: string, init: RequestInit): Promise<Response> {
   return response;
 }
 
+export function newProgressKey(): string {
+  return [...crypto.getRandomValues(new Uint8Array(16))]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 export async function createMatch(
   cv: MatchSource,
   posting: MatchSource,
+  progressKey: string,
 ): Promise<MatchReport> {
   const body = new FormData();
   body.append(typeof cv === "string" ? "cvText" : "cv", cv);
@@ -38,8 +45,15 @@ export async function createMatch(
     typeof posting === "string" ? "postingText" : "postingImage",
     posting,
   );
+  body.append("progressKey", progressKey);
   const response = await call("/match", { method: "POST", body });
   return response.json();
+}
+
+export async function matchStep(progressKey: string): Promise<MatchStep | null> {
+  const response = await call(`/match/progress/${progressKey}`, {});
+  const { step } = await response.json();
+  return step;
 }
 
 export async function correctExperience(

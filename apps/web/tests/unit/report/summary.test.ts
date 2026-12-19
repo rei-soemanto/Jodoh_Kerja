@@ -52,6 +52,8 @@ test("an uncertain skill says where the doubt comes from", () => {
 test("the table row is shown only when both inputs are certain", () => {
   expect(probabilityWord(1)).toBe("Yes, 1");
   expect(probabilityWord(0.5)).toBe("0.5");
+  expect(probabilityWord(0.0001)).toBe("Below 0.01");
+  expect(probabilityWord(0.9999)).toBe("Above 0.99");
   expect(tableRow({ pass: 0.1, mustHaveAll: 0, expMatch: 1 })).toBe("P = 0.10");
   expect(tableRow({ pass: 0.2, mustHaveAll: 0.4, expMatch: 1 })).toBeNull();
 });

@@ -15,7 +15,8 @@ The design system for Jodoh Kerja, and a clickable prototype of every screen. Th
 | `prototype/components.html` | Every component in every state |
 | `prototype/tokens.css` | The tokens: colour, type, spacing, radius, motion |
 | `prototype/base.css`, `prototype/site.css` | Base rules and the component styles |
-| `screens/` | Full-page screenshots of each screen at 1440 px and 390 px wide |
+| `screens/` | Full-page screenshots of each prototype screen at 1440 px and 390 px wide |
+| `app/` | Full-page screenshots of the finished app at the same widths, with the invented sample |
 
 Open `prototype/index.html` in a browser; every page links to the next one in the flow. The prototype uses the invented sample from `shared/fixtures/` (the Junior Data Analyst posting and its report, with the posting text shown in English), so every number on the screens comes from a fixture, `shared/config.json`, `shared/bayes.json` or `data/skills/skills.json`.
 

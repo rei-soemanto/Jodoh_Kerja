@@ -1,6 +1,7 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
+from threading import Lock
 
 from app.knowledge.chaining import decide, explain
 from app.knowledge.facts import build_facts, forward_chain
@@ -14,15 +15,21 @@ from app.perception.notices import report_warning
 from app.perception.results import Extraction, Phrase
 from app.schemas import Experience, MatchReport, ReportWarning
 from app.search.astar import suggest
+from app.sessions.progress import Step
 from app.uncertainty.bayes import pass_probability
 
 Source = bytes | str
+MODELS_IN_USE = Lock()
 
 
 @dataclass(frozen=True)
 class MatchResult:
     report: MatchReport
     documents: tuple[str, ...]
+
+
+def ignore_step(_: Step) -> None:
+    return None
 
 
 def unique_warnings(warnings: Sequence[ReportWarning]) -> list[ReportWarning]:
@@ -39,15 +46,28 @@ class Pipeline:
     normalise: Callable[[Sequence[Phrase]], list[SkillMention]]
     graph: Callable[[], SkillGraph]
 
-    def run(self, session_id: str, cv_source: Source, posting_source: Source) -> MatchResult:
-        cv = self.read_cv(cv_source)
-        posting = self.read_posting(posting_source)
-        facts = forward_chain(
-            build_facts(self.normalise(cv.phrases), self.normalise(posting.phrases), self.graph())
-        )
+    def run(
+        self,
+        session_id: str,
+        cv_source: Source,
+        posting_source: Source,
+        on_step: Callable[[Step], None] = ignore_step,
+    ) -> MatchResult:
+        on_step("reading_cv")
+        with MODELS_IN_USE:
+            cv = self.read_cv(cv_source)
+            on_step("reading_posting")
+            posting = self.read_posting(posting_source)
+            on_step("matching")
+            cv_mentions = self.normalise(cv.phrases)
+            posting_mentions = self.normalise(posting.phrases)
+        facts = forward_chain(build_facts(cv_mentions, posting_mentions, self.graph()))
         skills = explain(facts)
         decision = decide(skills)
+        on_step("chance")
         experience = match_experience(cv, posting)
+        probability = pass_probability(skills, experience)
+        on_step("suggestions")
         suggestions = suggest(facts)
         warnings = [*cv.warnings, *posting.warnings, *experience_warnings(experience)]
         if any(skill.status == "unknown" for skill in skills):
@@ -60,7 +80,7 @@ class Pipeline:
             rules_used=decision.rules_used,
             skills=skills,
             experience=experience,
-            probability=pass_probability(skills, experience),
+            probability=probability,
             learning_suggestions=suggestions,
             warnings=unique_warnings(warnings),
         )

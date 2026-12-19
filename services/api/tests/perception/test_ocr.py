@@ -2,10 +2,11 @@ from collections.abc import Callable
 from io import BytesIO
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from app.perception.ocr import arrange_lines, prepare_image, read_image
-from app.perception.results import OcrPiece
+from app.perception.results import OcrPiece, UnreadableDocument
 
 
 def piece(text: str, confidence: float, left: float, top: float) -> OcrPiece:
@@ -53,3 +54,10 @@ def test_reader_gets_the_prepared_image(make_png: Callable[..., bytes]) -> None:
     text = read_image(make_png(40, 20), reader, factor=3)
     assert seen == [(60, 120)]
     assert text.text == "Python"
+
+
+def test_a_damaged_image_is_reported(make_png: Callable[..., bytes]) -> None:
+    whole = make_png(40, 20)
+    for data in (whole[: len(whole) // 2], b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff nothing"):
+        with pytest.raises(UnreadableDocument):
+            prepare_image(data, factor=1)

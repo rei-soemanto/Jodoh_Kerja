@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from io import BytesIO
 
 import pdfplumber
-from pdfplumber.utils.exceptions import PdfminerException
 
 from app.perception.notices import report_warning
 from app.schemas import ReportWarning
@@ -18,7 +17,7 @@ def read_pdf(data: bytes) -> PdfText:
     try:
         with pdfplumber.open(BytesIO(data)) as document:
             pages = [page.extract_text() or "" for page in document.pages]
-    except PdfminerException:
+    except Exception:
         pages = []
     text = "\n".join(page for page in pages if page.strip())
     if not text.strip():

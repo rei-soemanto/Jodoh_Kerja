@@ -3,10 +3,14 @@ import {
   ApiError,
   correctExperience,
   createMatch,
+  matchStep,
+  newProgressKey,
   problemFrom,
 } from "@/lib/api/client";
 import { fileProblem, fileSize } from "@/lib/upload";
 import { analystReport } from "@/tests/unit/reports";
+
+const KEY = "0123456789abcdef".repeat(2);
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -21,14 +25,14 @@ function answer(response: Response | Error) {
 
 test("files and text are sent in their own form fields", async () => {
   const fetch = answer(Response.json(analystReport));
-  await createMatch(new File(["%PDF"], "cv.pdf"), "Python");
+  await createMatch(new File(["%PDF"], "cv.pdf"), "Python", KEY);
   const body = fetch.mock.calls[0][1].body as FormData;
-  expect([...body.keys()]).toEqual(["cv", "postingText"]);
+  expect([...body.keys()]).toEqual(["cv", "postingText", "progressKey"]);
 
   const again = answer(Response.json(analystReport));
-  await createMatch("Python", new File(["x"], "job.png"));
+  await createMatch("Python", new File(["x"], "job.png"), KEY);
   const second = again.mock.calls[0][1].body as FormData;
-  expect([...second.keys()]).toEqual(["cvText", "postingImage"]);
+  expect([...second.keys()]).toEqual(["cvText", "postingImage", "progressKey"]);
 });
 
 test("the experience answer goes to the session", async () => {
@@ -41,10 +45,10 @@ test("the experience answer goes to the session", async () => {
 
 test("a failed call becomes a problem the user can act on", async () => {
   answer(new Response(null, { status: 413 }));
-  const tooLarge = await createMatch("a", "b").catch(problemFrom);
+  const tooLarge = await createMatch("a", "b", KEY).catch(problemFrom);
   expect(tooLarge).toMatchObject({ title: "The file is too large" });
   answer(new TypeError("Failed to fetch"));
-  const offline = await createMatch("a", "b").catch(problemFrom);
+  const offline = await createMatch("a", "b", KEY).catch(problemFrom);
   expect(offline).toMatchObject({
     title: "The matching service cannot be reached",
   });
@@ -64,4 +68,12 @@ test("a wrong or oversized file is refused before it is sent", () => {
   expect(fileProblem(huge, "cv")).toContain("larger than");
   expect(fileProblem(pdf, "cv")).toBeNull();
   expect(fileSize(2048)).toBe("2 KB");
+});
+
+test("the progress of a match is read with its own key", async () => {
+  expect(newProgressKey()).toMatch(/^[0-9a-f]{32}$/);
+  expect(newProgressKey()).not.toBe(newProgressKey());
+  const fetch = answer(Response.json({ step: "matching" }));
+  expect(await matchStep(KEY)).toBe("matching");
+  expect(fetch.mock.calls[0][0]).toMatch(`/match/progress/${KEY}`);
 });

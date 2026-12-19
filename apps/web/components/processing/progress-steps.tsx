@@ -1,6 +1,19 @@
 import { Check, Circle, LoaderCircle } from "lucide-react";
+import type { MatchStep } from "@/lib/api/types";
 
-export const STEP_COUNT = 5;
+const STEPS: MatchStep[] = [
+  "reading_cv",
+  "reading_posting",
+  "matching",
+  "chance",
+  "suggestions",
+];
+
+export const STEP_COUNT = STEPS.length;
+
+export function stepNumber(step: MatchStep | null): number {
+  return step ? STEPS.indexOf(step) : 0;
+}
 
 export function stepNames(fromImage: boolean): string[] {
   return [

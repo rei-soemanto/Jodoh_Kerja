@@ -10,11 +10,13 @@ vi.mock("@/lib/api/client", async (original) => ({
   createMatch: vi.fn(),
   correctExperience: vi.fn(),
   deleteMatch: vi.fn(),
+  matchStep: vi.fn(),
 }));
 
 const createMatch = vi.mocked(client.createMatch);
 const correctExperience = vi.mocked(client.correctExperience);
 const deleteMatch = vi.mocked(client.deleteMatch);
+const matchStep = vi.mocked(client.matchStep);
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -71,6 +73,26 @@ test("a report that arrives after cancel is deleted, not shown", async () => {
   expect(match.current.report).toBeNull();
   expect(match.current.status).toBe("idle");
   expect(deleteMatch).toHaveBeenCalledExactlyOnceWith("late");
+});
+
+test("the running step follows the server", async () => {
+  vi.useFakeTimers();
+  try {
+    const match = open();
+    createMatch.mockReturnValueOnce(new Promise(() => undefined));
+    matchStep.mockResolvedValue("matching");
+    act(() => void match.current.start());
+    expect(match.current.step).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    expect(match.current.step).toBe("matching");
+    expect(matchStep).toHaveBeenCalledWith(createMatch.mock.calls[0][2]);
+    act(() => match.current.cancel());
+    matchStep.mockClear();
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(matchStep).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("a failed match keeps the input and explains the problem", async () => {
