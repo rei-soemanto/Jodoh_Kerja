@@ -2,7 +2,6 @@ import heapq
 import itertools
 import json
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
@@ -10,25 +9,19 @@ from app.knowledge.chaining import explain, learnable_from, step
 from app.knowledge.facts import USER, FactBase
 from app.knowledge.graph import SkillGraph
 from app.schemas import Algorithm, LearningSuggestions, PathStep, TraceStep
+from app.search.breadth import breadth_first
+from app.search.outcome import NodeLimitReached, Outcome, walk_back
 from app.search.problem import LearningProblem, State, problem_for
 
 CONFIG_FILE = Path(__file__).resolve().parents[4] / "shared" / "config.json"
 
-Priority = Callable[[float, float], float]
+Priority = Callable[[LearningProblem, float, State], float]
 PRIORITIES: dict[Algorithm, Priority] = {
-    "astar": lambda g, h: g + h,
-    "greedy": lambda g, h: h,
+    "astar": lambda problem, cost, state: cost + problem.heuristic(state),
+    "greedy": lambda problem, cost, state: problem.heuristic(state),
+    "ucs": lambda problem, cost, state: cost,
 }
-
-
-@dataclass(frozen=True)
-class Outcome:
-    path: list[str]
-    nodes_expanded: int
-
-
-class NodeLimitReached(Exception):
-    pass
+OPTIMAL: frozenset[Algorithm] = frozenset({"astar", "ucs"})
 
 
 @cache
@@ -40,7 +33,7 @@ def best_first(problem: LearningProblem, priority: Priority, limit: int | None) 
     counter = itertools.count()
     start = problem.start
     frontier: list[tuple[float, int, int, State]] = [
-        (priority(0.0, problem.heuristic(start)), 0, next(counter), start)
+        (priority(problem, 0.0, start), 0, next(counter), start)
     ]
     best_cost = {start: 0.0}
     parents: dict[State, tuple[State, str]] = {}
@@ -68,7 +61,7 @@ def best_first(problem: LearningProblem, priority: Priority, limit: int | None) 
             heapq.heappush(
                 frontier,
                 (
-                    priority(cost, problem.heuristic(child)),
+                    priority(problem, cost, child),
                     negative_depth - 1,
                     next(counter),
                     child,
@@ -77,12 +70,10 @@ def best_first(problem: LearningProblem, priority: Priority, limit: int | None) 
     raise ValueError("no plan covers every target")
 
 
-def walk_back(parents: dict[State, tuple[State, str]], state: State) -> list[str]:
-    path: list[str] = []
-    while state in parents:
-        state, skill_id = parents[state]
-        path.append(skill_id)
-    return path[::-1]
+def search(problem: LearningProblem, algorithm: Algorithm, limit: int | None = None) -> Outcome:
+    if algorithm == "bfs":
+        return breadth_first(problem, limit)
+    return best_first(problem, PRIORITIES[algorithm], limit)
 
 
 def learnable_step(graph: SkillGraph, skill_id: str) -> TraceStep:
@@ -184,12 +175,12 @@ def plan_path(
             raise ValueError(f"{target} cannot be learned")
     cap = node_limit() if limit is None else limit
     try:
-        outcome = best_first(problem, PRIORITIES[algorithm], cap)
+        outcome = search(problem, algorithm, cap)
         return suggestions_from(
-            problem, outcome, algorithm, algorithm == "astar", uncertain_targets
+            problem, outcome, algorithm, algorithm in OPTIMAL, uncertain_targets
         )
     except NodeLimitReached:
-        outcome = best_first(problem, PRIORITIES["greedy"], None)
+        outcome = search(problem, "greedy")
         return suggestions_from(problem, outcome, "greedy", False, uncertain_targets)
 
 
