@@ -1,0 +1,11 @@
+case,name,must_have_all,hand_must_have_all,ours,hand,pgmpy,difference_hand,difference_pgmpy,working
+1,"Two skills matched, experience matches",0.9215,0.9215,0.56075,0.56075,0.56075,0.0,0.0,0.97 × 0.95 = 0.9215; 0.9215 × 0.6 + 0.0785 × 0.1 = 0.5529 + 0.00785
+2,"One skill missing, experience matches",0.0,0.0,0.1,0.1,0.1,0.0,0.0,0.97 × 0 = 0; 0 × 0.6 + 1 × 0.1
+3,"One skill missing, experience does not match",0.0,0.0,0.03,0.03,0.03,0.0,0.0,0.97 × 0 = 0; 0 × 0.35 + 1 × 0.03
+4,"One uncertain skill, experience matches",0.57722,0.57722,0.38861,0.38861,0.38861,0.0,0.0,0.98 × 0.95 × 0.62 = 0.57722; 0.57722 × 0.6 + 0.42278 × 0.1 = 0.346332 + 0.042278
+5,"One uncertain skill, experience does not match",0.57722,0.57722,0.2147104,0.2147104,0.2147104,0.0,0.0,0.98 × 0.95 × 0.62 = 0.57722; 0.57722 × 0.35 + 0.42278 × 0.03 = 0.202027 + 0.0126834
+6,"One uncertain skill, experience unclear",0.57722,0.57722,0.3016602,0.3016602,0.3016602,0.0,0.0,0.98 × 0.95 × 0.62 = 0.57722; 0.5 × 0.38861 + 0.5 × 0.2147104
+7,"Image posting, one clear and one missing skill, experience matches",0.182,0.182,0.191,0.191,0.191,0.0,0.0,(1 − 0.9 × 0.1) × (1 − 0.8 × 1) = 0.91 × 0.2 = 0.182; 0.182 × 0.6 + 0.818 × 0.1 = 0.1092 + 0.0818
+8,"Image posting with one unclear requirement, experience unclear",0.4,0.4,0.229,0.229,0.229,0.0,0.0,1 − 0.6 × 1 = 0.4; with experience 0.4 × 0.6 + 0.6 × 0.1 = 0.3; without 0.4 × 0.35 + 0.6 × 0.03 = 0.158; 0.5 × 0.3 + 0.5 × 0.158
+9,"Only a preferred skill, experience matches",1.0,1.0,0.6,0.6,0.6,0.0,0.0,"No must-have skill, so 1; 1 × 0.6 + 0 × 0.1"
+10,"One matched and one unknown skill, experience does not match",0.9,0.9,0.318,0.318,0.318,0.0,0.0,"The unknown skill is left out, so 0.9; 0.9 × 0.35 + 0.1 × 0.03 = 0.315 + 0.003"
