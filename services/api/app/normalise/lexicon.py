@@ -25,6 +25,7 @@ class Lexicon:
     targets: list[tuple[str, str]]
     ignored: frozenset[str]
     scanner: re.Pattern[str] | None
+    short_scanner: re.Pattern[str] | None = None
 
 
 @dataclass(frozen=True)
@@ -74,12 +75,20 @@ def trim_filler(text: str, ignored: frozenset[str]) -> str:
     return text[start : words[-1].end()]
 
 
-def build_scanner(keys: dict[str, str]) -> re.Pattern[str] | None:
-    scannable = sorted((key for key in keys if len(key) >= MIN_SCAN_LENGTH), key=len, reverse=True)
-    if not scannable:
+def whole_words(names: list[str], joiners: str = "") -> re.Pattern[str] | None:
+    if not names:
         return None
-    choices = "|".join(re.escape(key) for key in scannable)
-    return re.compile(rf"(?<![\w.#+])(?:{choices})(?![\w#+]|\.\w)")
+    choices = "|".join(re.escape(name) for name in sorted(names, key=len, reverse=True))
+    return re.compile(rf"(?<![\w.#+{joiners}])(?:{choices})(?![\w#+{joiners}]|\.\w)")
+
+
+def build_scanner(keys: dict[str, str]) -> re.Pattern[str] | None:
+    return whole_words([key for key in keys if len(key) >= MIN_SCAN_LENGTH])
+
+
+def build_short_scanner(targets: list[tuple[str, str]]) -> re.Pattern[str] | None:
+    short = sorted({text for text, _ in targets if len(text.strip()) < MIN_SCAN_LENGTH})
+    return whole_words(short, joiners="\\-")
 
 
 def make_lexicon(
@@ -109,6 +118,7 @@ def make_lexicon(
         targets=targets,
         ignored=frozenset(word.lower() for word in ignored),
         scanner=build_scanner(keys),
+        short_scanner=build_short_scanner(targets),
     )
 
 
@@ -209,6 +219,12 @@ def split_phrase(lexicon: Lexicon, text: str) -> list[Piece]:
 
 
 def find_names(lexicon: Lexicon, text: str) -> list[tuple[int, int]]:
-    if lexicon.scanner is None:
-        return []
-    return [match.span() for match in lexicon.scanner.finditer(scan_form(text))]
+    names = [] if lexicon.scanner is None else list(lexicon.scanner.finditer(scan_form(text)))
+    spans = [match.span() for match in names]
+    if lexicon.short_scanner is not None:
+        spans += [
+            match.span()
+            for match in lexicon.short_scanner.finditer(text)
+            if not overlaps(match.start(), match.end(), spans)
+        ]
+    return sorted(spans)

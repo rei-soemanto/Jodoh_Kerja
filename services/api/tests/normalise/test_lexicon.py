@@ -5,6 +5,7 @@ import pytest
 from app.normalise.config import CALIBRATION_FILE, SHARED, SKILLS_FILE, SYNONYMS_FILE
 from app.normalise.lexicon import (
     Lexicon,
+    find_names,
     lexical_key,
     make_lexicon,
     one_typo_apart,
@@ -110,6 +111,16 @@ def test_a_known_name_must_stand_alone(lexicon: Lexicon) -> None:
 def test_short_names_count_only_as_a_whole_piece(lexicon: Lexicon) -> None:
     assert pieces(lexicon, "Python/Go") == [("Python", "python"), ("Go", "golang")]
     assert pieces(lexicon, "go live") == [("go live", None)]
+
+
+def test_short_names_in_running_text_must_be_written_as_in_the_graph(lexicon: Lexicon) -> None:
+    text = "scripting (Python/Bash/Go), tim QA, ML engineer. Siap go-live, Go-live, ux, go."
+    assert [text[start:end] for start, end in find_names(lexicon, text)] == [
+        "Python",
+        "Go",
+        "QA",
+        "ML",
+    ]
 
 
 def test_filler_words_are_not_skills(lexicon: Lexicon) -> None:

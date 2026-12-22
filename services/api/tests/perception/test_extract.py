@@ -264,6 +264,15 @@ def test_every_skills_heading_counts(
     assert phrases["SQL"].confidence == 0.6
 
 
+def test_short_skill_names_are_found_in_a_posting(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    text = "Syarat\n- Scripting (Python/Bash/Go)\n- Pernah ikut go-live aplikasi\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert set(phrases) == {"Python", "Go"}
+    assert phrases["Go"].must_have is True
+
+
 def test_a_model_phrase_wins_over_a_name_inside_it(
     make_models: Callable[..., Models],
     cache: PerceptionCache,
