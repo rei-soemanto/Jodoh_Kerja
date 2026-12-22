@@ -3,3 +3,7 @@ English postings,skill IDs,baseline,53,12,0,0.8154,1.0,0.8983
 English postings,skill IDs,jodoh-kerja,53,13,0,0.803,1.0,0.8908
 Indonesian postings,skill IDs,baseline,48,10,1,0.8276,0.9796,0.8972
 Indonesian postings,skill IDs,jodoh-kerja,49,11,0,0.8167,1.0,0.8991
+NERSkill.Id sentences,exact spans,baseline,4724,3086,11240,0.6049,0.2959,0.3974
+NERSkill.Id sentences,exact spans,jodoh-kerja,8730,25867,7234,0.2523,0.5469,0.3453
+NERSkill.Id sentences,overlapping spans,baseline,6384,1304,9580,0.8304,0.3999,0.5398
+NERSkill.Id sentences,overlapping spans,jodoh-kerja,12283,20117,3681,0.3791,0.7694,0.5079

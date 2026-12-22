@@ -71,6 +71,7 @@ Show `docs/eval/results.md` and the charts in `docs/eval/`.
 - Probability (Evaluation 4): on 10 cases our network gives exactly the same numbers as a hand calculation and as pgmpy.
 - OCR (Evaluation 5): reading the 15 Indonesian postings from images lowers F1 from 0.899 to 0.827, a drop of 0.072, within the 0.10 allowed.
 - Extraction (Evaluation 1), said plainly: Indonesian F1 is 0.899 against 0.897 for the keyword baseline, so the target is met; English is 0.891 against 0.898, one wrong skill short. The labelled skills are mostly written with their usual names, which suits a keyword match. Our method wins where the text is messy, such as a misspelt "Tableu", and loses where a phrase like "user interfaces" sounds like a skill the label does not count. The first run, before the skill-name search, was far lower in Indonesian (0.779), which is how we found the gap.
+- NERSkill.Id, 2,000 outside Indonesian sentences: below the baseline (overlapping spans 0.508 against 0.540). Jodoh Kerja finds almost twice as many of the real skills (recall 0.77 against 0.40) but also tags many words that are not skills; the keyword match is precise but only knows our 43 skills. In the app those extra words show as unknown, never as missing.
 
 ## End
 

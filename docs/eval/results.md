@@ -6,7 +6,8 @@ The five evaluations from the proposal, run on the final code. Each section give
 |---|---|---|---|
 | 1. Skill extraction, English postings | F1 above the keyword baseline | 0.891 against 0.898 | No |
 | 1. Skill extraction, Indonesian postings | F1 above the keyword baseline | 0.899 against 0.897 | Yes |
-| 1. Skill extraction, NERSkill.Id | F1 above the keyword baseline | Not run: the dataset file is not in place | Not measured |
+| 1. Skill extraction, NERSkill.Id, exact spans | F1 above the keyword baseline | 0.345 against 0.397 | No |
+| 1. Skill extraction, NERSkill.Id, overlapping spans | F1 above the keyword baseline | 0.508 against 0.540 | No |
 | 2. Rules | 100% of the rule tests and the 20 hand-made pairs pass | 44 of 44 rule and pair tests; 60 of 60 knowledge tests in all | Yes |
 | 3. Search | A* has the same cost as UCS and expands fewer nodes, on 50 problems | Same cost on 50 of 50; fewer nodes on 50 of 50 | Yes |
 | 4. Probability | Difference below 0.001 from a hand calculation and from pgmpy, on 10 cases | Largest difference 0 | Yes |
@@ -27,13 +28,30 @@ The 30 labelled postings (15 English, 15 Indonesian) are compared as sets of ski
 
 ![F1 of the keyword baseline and Jodoh Kerja](extraction.png)
 
-The target is met for Indonesian and missed for English by one wrong skill.
+On the labelled postings, the target is met for Indonesian and missed for English by one wrong skill.
 
 - The labelled skills in these postings are almost always written with their usual name, so the keyword baseline already finds every English one (recall 1.000). On this data our method can only match it on recall, and anything extra counts as wrong.
 - In English the extra wrong skill is UI/UX design, from phrases such as "Build user interfaces" (en-05) and "UI mockup" (en-07) that the labels do not count as a requirement. In en-15 our method avoids a wrong IT support match that the baseline makes.
 - In Indonesian our method finds Tableau in id-13, where the posting misspells it as "Tableu": the typo correction catches it and the keyword match cannot. It also reads "QA" in id-04 as software testing, like the baseline does, which the labels do not count.
 
-**NERSkill.Id** (Tentua et al., 2024), the outside dataset with labelled skill spans in Indonesian sentences, was not measured: its site needs a browser, and the file was not yet saved as `eval/.cache/NERSkill.Id.txt`. With the file in place, the same command adds its rows to the table and the chart.
+### NERSkill.Id
+
+NERSkill.Id (Tentua et al., 2024) is an outside dataset of Indonesian job-posting text with every hard skill and technology marked. A random sample of 2,000 of its sentences (seed 2026) is compared span by span: exact means the same start and end, overlapping means the found span and the labelled span share text. Spans that touch only a soft skill count for neither method.
+
+| Spans | Method | Right | Wrong | Missed | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|
+| Exact | Keyword baseline | 4,724 | 3,086 | 11,240 | 0.605 | 0.296 | 0.397 |
+| Exact | Jodoh Kerja | 8,730 | 25,867 | 7,234 | 0.252 | 0.547 | 0.345 |
+| Overlapping | Keyword baseline | 6,384 | 1,304 | 9,580 | 0.830 | 0.400 | 0.540 |
+| Overlapping | Jodoh Kerja | 12,283 | 20,117 | 3,681 | 0.379 | 0.769 | 0.508 |
+
+The target is not met on NERSkill.Id. The two methods fail in opposite ways:
+
+- Jodoh Kerja finds almost twice as many of the labelled skills (recall 0.769 against 0.400 with overlapping spans), because the models and the embeddings reach skills that are not in our 43-skill dictionary and phrases that are not written as a skill name.
+- It also returns many phrases that are not skills: 10 to 13 per sentence, depending on how spans are matched (the sentences are long, about 100 words on average). The posting models were trained on English postings, and on Indonesian text they also tag duty phrases and ordinary words. In the app these become unknown requirements: shown to the user, never counted as missing, but they make the verdict "Not certain yet" when they are marked as required.
+- The keyword baseline is precise but only knows our dictionary, so it misses most skills outside it.
+
+Jodoh Kerja's spans are the phrases the models return, split and trimmed in the same way the app's normalisation does (a phrase made only of words like "dan" is dropped, "Menguasai Python" becomes "Python", "Python/Go" becomes two pieces), then found in the sentence as whole words. The first NERSkill.Id run used the raw phrases and found them anywhere in the text, so a single "dan" tagged by a model counted at every "dan" in a sentence; that gave 0.265 (exact) and 0.392 (overlapping), which measures text the app never uses. The numbers above use the corrected method; unknown pieces still count against Jodoh Kerja.
 
 ### Changes made during the run
 
