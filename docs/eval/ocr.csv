@@ -1,9 +1,9 @@
 posting,language,method,right,wrong,missed,precision,recall,f1,found,gold
 id-01,Indonesian,text,8,1,0,0.8889,1.0,0.9412,cybersecurity git golang laravel mysql react-native rest-api software-testing sql,git golang laravel mysql react-native rest-api software-testing sql
-id-01,Indonesian,image,7,2,1,0.7778,0.875,0.8235,cybersecurity git golang laravel mysql react rest-api software-testing sql,git golang laravel mysql react-native rest-api software-testing sql
-id-02,Indonesian,text,0,4,0,0.0,0.0,0.0,android computer-networking sql ui-ux-design,
-id-02,Indonesian,image,0,4,0,0.0,0.0,0.0,android computer-networking sql ui-ux-design,
-id-03,Indonesian,text,9,0,0,1.0,1.0,1.0,computer-networking cybersecurity it-support javascript laravel linux nodejs php python,computer-networking cybersecurity it-support javascript laravel linux nodejs php python
+id-01,Indonesian,image,8,1,0,0.8889,1.0,0.9412,cybersecurity git golang laravel mysql react-native rest-api software-testing sql,git golang laravel mysql react-native rest-api software-testing sql
+id-02,Indonesian,text,0,5,0,0.0,0.0,0.0,android computer-networking sql ui-ux-design web-development,
+id-02,Indonesian,image,0,5,0,0.0,0.0,0.0,android computer-networking sql ui-ux-design web-development,
+id-03,Indonesian,text,9,1,0,0.9,1.0,0.9474,computer-networking cybersecurity it-support javascript laravel linux nodejs php python web-development,computer-networking cybersecurity it-support javascript laravel linux nodejs php python
 id-03,Indonesian,image,8,0,1,1.0,0.8889,0.9412,computer-networking cybersecurity it-support javascript linux nodejs php python,computer-networking cybersecurity it-support javascript laravel linux nodejs php python
 id-04,Indonesian,text,5,2,0,0.7143,1.0,0.8333,java mysql php postgresql python software-testing sql,java mysql php postgresql python
 id-04,Indonesian,image,5,2,0,0.7143,1.0,0.8333,java mysql php postgresql python software-testing sql,java mysql php postgresql python

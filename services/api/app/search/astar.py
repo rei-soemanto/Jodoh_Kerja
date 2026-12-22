@@ -189,7 +189,9 @@ def suggest(facts: FactBase, limit: int | None = None) -> LearningSuggestions:
     targets = [
         result.id
         for result in results
-        if result.must_have and result.status in {"missing", "uncertain"}
+        if result.must_have
+        and result.status in {"missing", "uncertain"}
+        and not facts.graph.is_soft(result.id)
     ]
     uncertain = frozenset(
         result.id for result in results if result.must_have and result.status == "uncertain"

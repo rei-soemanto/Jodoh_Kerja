@@ -1,0 +1,105 @@
+{
+  "skills": [
+    {
+      "id": "teamwork",
+      "name": "Teamwork",
+      "aliases": [
+        "team work",
+        "team player",
+        "collaboration",
+        "collaborative",
+        "kerja sama tim",
+        "kerja tim",
+        "kerjasama tim",
+        "bekerja sama",
+        "bekerjasama",
+        "bekerja dalam tim",
+        "kolaborasi",
+        "kolaboratif"
+      ]
+    },
+    {
+      "id": "willingness-to-learn",
+      "name": "Willingness to learn",
+      "aliases": [
+        "learning",
+        "eager to learn",
+        "willing to learn",
+        "fast learner",
+        "quick learner",
+        "continuous learning",
+        "mau belajar",
+        "kemauan belajar",
+        "senang belajar",
+        "cepat belajar",
+        "semangat belajar",
+        "belajar hal baru"
+      ]
+    },
+    {
+      "id": "communication",
+      "name": "Communication",
+      "aliases": [
+        "communication skills",
+        "komunikasi",
+        "berkomunikasi"
+      ]
+    },
+    {
+      "id": "problem-solving",
+      "name": "Problem solving",
+      "aliases": [
+        "problem-solving",
+        "problem solver",
+        "pemecahan masalah",
+        "memecahkan masalah",
+        "menyelesaikan masalah"
+      ]
+    },
+    {
+      "id": "adaptability",
+      "name": "Adaptability",
+      "aliases": [
+        "adaptable",
+        "adaptif",
+        "mudah beradaptasi",
+        "mampu beradaptasi"
+      ]
+    },
+    {
+      "id": "time-management",
+      "name": "Time management",
+      "aliases": [
+        "manajemen waktu",
+        "mengatur waktu"
+      ]
+    },
+    {
+      "id": "leadership",
+      "name": "Leadership",
+      "aliases": [
+        "kepemimpinan",
+        "jiwa kepemimpinan"
+      ]
+    },
+    {
+      "id": "attention-to-detail",
+      "name": "Attention to detail",
+      "aliases": [
+        "detail oriented",
+        "detail-oriented",
+        "teliti",
+        "ketelitian"
+      ]
+    },
+    {
+      "id": "critical-thinking",
+      "name": "Critical thinking",
+      "aliases": [
+        "analytical thinking",
+        "berpikir kritis",
+        "berpikir analitis"
+      ]
+    }
+  ]
+}

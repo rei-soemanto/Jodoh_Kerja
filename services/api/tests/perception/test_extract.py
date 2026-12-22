@@ -109,7 +109,8 @@ def test_cv_skills_come_with_confidence(
 ) -> None:
     extraction = extract_cv(read_fixture("cvs", "junior-backend-docker"), make_models(), cache)
     phrases = by_text(extraction.phrases)
-    assert set(phrases) == {"Python", "SQL", "docker", "kueri"}
+    assert set(phrases) == {"Python", "SQL", "docker", "kueri", "kueri SQL"}
+    assert phrases["kueri SQL"].confidence == 0.93
     assert phrases["docker"].confidence == 0.62
     assert phrases["kueri"].confidence == 0.6
     assert all(phrase.source == "cv" and phrase.label == "skill" for phrase in phrases.values())
@@ -161,7 +162,7 @@ def test_text_posting_marks_preferred_skills(
     assert phrases["SQL"].must_have is True
     assert phrases["Git"].must_have is True
     assert phrases["Docker"].must_have is False
-    assert phrases["Build and maintain APIs"].label == "skill"
+    assert "Build and maintain APIs" not in phrases
     assert phrases["Python"].label == "knowledge"
     assert all(phrase.ocr_confidence == 1.0 for phrase in phrases.values())
     assert extraction.experience_years == 1.0
@@ -257,6 +258,16 @@ def test_skill_names_the_models_miss_are_still_found(
     assert phrases["Tableau"].confidence == 0.6
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"), [("KEAHLIAN\nPython, Docker", 0.9), ("Docker", 0.62)]
+)
+def test_a_name_the_model_also_tags_keeps_the_higher_confidence(
+    make_models: Callable[..., Models], cache: PerceptionCache, text: str, expected: float
+) -> None:
+    phrases = by_text(extract_cv(text, make_models(), cache).phrases)
+    assert phrases["Docker"].confidence == expected
+
+
 @pytest.mark.parametrize("heading", ["Skills", "Technical Skills:", "Kemampuan", "Keterampilan"])
 def test_every_skills_heading_counts(
     make_models: Callable[..., Models], cache: PerceptionCache, heading: str
@@ -277,16 +288,54 @@ def test_short_skill_names_are_found_in_a_posting(
 
 
 def test_a_model_phrase_wins_over_a_name_inside_it(
-    make_models: Callable[..., Models],
-    cache: PerceptionCache,
-    read_fixture: Callable[[str, str], str],
+    make_models: Callable[..., Models], cache: PerceptionCache
 ) -> None:
-    extraction = extract_posting(
-        read_fixture("postings", "backend-developer"), make_models(), cache
-    )
-    texts = [phrase.text for phrase in extraction.phrases]
+    text = "Build and maintain APIs for our delivery platform\nStrong Python skills\n"
+    texts = [phrase.text for phrase in extract_posting(text, make_models(), cache).phrases]
     assert "Build and maintain APIs" in texts
     assert "APIs" not in texts
+
+
+def test_only_requirement_sections_are_read_when_the_post_has_them(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    text = (
+        "LOWONGAN Backend Developer\nTentang kami\nKami memakai Docker di Jakarta\n"
+        "Persyaratan:\n- Menguasai Python\nKeahlian teknis:\n- SQL\n"
+        "Benefit:\n- Belajar Kotlin gratis\n"
+    )
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert set(phrases) == {"Python", "SQL"}
+
+
+def test_a_post_without_requirement_headings_is_read_whole(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    text = "Kami mencari developer yang menguasai Python dan Docker."
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert set(phrases) == {"Python", "Docker"}
+
+
+def test_a_whole_name_replaces_model_fragments_inside_it(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    models = silent_models(make_models)
+    models.skill.vocabulary = {"sama": ("", 0.67), "dalam": ("", 0.7)}
+    text = "Kualifikasi\n- Mampu bekerja sama dalam tim\n- Menguasai PHP dan framework Laravel\n"
+    texts = [phrase.text for phrase in extract_posting(text, models, cache).phrases]
+    assert "bekerja sama" in texts
+    assert "sama" not in texts
+
+
+@pytest.mark.parametrize(
+    "line", ["- Sertifikasi preferred: AWS", "- Hands-on experience in testing:"]
+)
+def test_a_labelled_bullet_does_not_start_a_section(
+    make_models: Callable[..., Models], cache: PerceptionCache, line: str
+) -> None:
+    text = f"- Menguasai Python dan Docker\n{line}\n- SQL\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert {"Python", "Docker", "SQL"} <= set(phrases)
 
 
 def test_names_in_a_posting_keep_the_preference_and_ocr_confidence(

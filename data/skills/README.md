@@ -25,6 +25,7 @@ The skills come from the 801 requirement lines in Handayani (2026), *Job Skill R
 2. A technology named in at least two lines became a skill, if a public course with a stated length exists for it.
 3. Several narrow terms were folded into one broader skill: LAN, WAN, Wi-Fi, IP addressing, DNS and DHCP into Computer Networking; hardware installation, printers and troubleshooting into IT Support; GitHub, GitLab and SourceTree into Git.
 4. Microsoft Excel, Tableau and pandas are in the proposal's examples, so they are included although the dataset names them once or not at all. Dart is included because Flutter needs it first.
+5. Web development was added after testing with CVs and job posts that ask for it as a field rather than a named technology. React, Vue.js, Next.js, Node.js, Laravel, Django and Spring Boot imply it, so a CV with any of them covers it through R1.
 
 Named in at least two lines but left out, because no public course with a stated length was found: Windows Server (7 lines name Windows), MikroTik (4), Firebase (3), SQLite (3), Apache (3), CCTV (3), Symfony (2), WordPress (2), Redis (2) and Odoo (2). Named in one line only: CodeIgniter, Flask, Nginx, GraphQL, Google Cloud and .NET. A requirement for any of them is shown as unknown, never as missing.
 
@@ -49,6 +50,7 @@ A course's length is the provider's estimate for a learner new to the topic, not
 | `dart` | Dart | 0 | [Memulai Pemrograman dengan Dart (Dicoding)](https://www.dicoding.com/academies/191-memulai-pemrograman-dengan-dart) | 30 |
 | `html` | HTML | 5 | [Learn HTML (Codecademy)](https://www.codecademy.com/learn/learn-html) | 7 |
 | `css` | CSS | 4 | [Learn CSS (Codecademy)](https://www.codecademy.com/learn/learn-css) | 6 |
+| `web-development` | Web development | not counted | [Belajar Dasar Pemrograman Web (Dicoding)](https://www.dicoding.com/academies/123-belajar-dasar-pemrograman-web) | 45 |
 | `react` | React | 8 | [Belajar Membuat Aplikasi Web dengan React (Dicoding)](https://www.dicoding.com/academies/403-belajar-membuat-aplikasi-web-dengan-react) | 35 |
 | `vue` | Vue.js | 6 | [Learn Vue.js (Codecademy)](https://www.codecademy.com/learn/learn-vue-js) | 4 |
 | `nextjs` | Next.js | 3 | [Learn Next.js (Codecademy)](https://www.codecademy.com/learn/learn-next-js) | 12 |
@@ -82,3 +84,7 @@ A course's length is the provider's estimate for a learner new to the topic, not
 | `seo` | SEO | 6 | [Introduction to Google SEO (Coursera)](https://www.coursera.org/learn/search-engine-optimization) | 14 |
 | `software-testing` | Software Testing | 21 | [Introduction to Software Testing (Coursera)](https://www.coursera.org/learn/introduction-software-testing) | 30 |
 | `agile` | Agile | 3 | [Agile Project Management (Coursera)](https://www.coursera.org/learn/agile-project-management) | 20 |
+
+## Soft skills
+
+`soft-skills.json` lists the soft skills Jodoh Kerja recognises: teamwork, willingness to learn, communication, problem solving, adaptability, time management, leadership, attention to detail and critical thinking. Each has an ID, a name and English and Indonesian aliases ("collaborative", "kerja sama tim", "mau belajar"). They are not part of the graph: they have no study hours, no links and never appear in the learning suggestions. A soft skill the job asks for is covered when the CV names it, or by rule R8 when the CV has at least one job, internship or project entry. Their names and aliases must not repeat a name or alias in `skills.json`; building the lexicon fails if they do.

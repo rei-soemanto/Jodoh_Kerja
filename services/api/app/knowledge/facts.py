@@ -33,9 +33,11 @@ class FactBase:
     has: Mapping[str, Belief]
     possible: Mapping[str, Belief]
     requirements: tuple[Requirement, ...]
+    practice: str | None
+    practice_confidence: float
 
     def known(self, skill_id: str) -> bool:
-        return skill_id in self.graph
+        return self.graph.knows(skill_id)
 
 
 def stronger(current: Belief | None, candidate: Belief) -> bool:
@@ -52,7 +54,7 @@ def cv_beliefs(
     has: dict[str, Belief] = {}
     possible: dict[str, Belief] = {}
     for mention in mentions:
-        if mention.skill_id not in graph:
+        if not graph.knows(mention.skill_id):
             continue
         table = has if mention.confidence >= threshold else possible
         current = table.get(mention.skill_id)
@@ -66,7 +68,7 @@ def posting_requirements(
 ) -> tuple[Requirement, ...]:
     kept: dict[str, Requirement] = {}
     for mention in mentions:
-        known = mention.skill_id in graph
+        known = graph.knows(mention.skill_id)
         key = mention.skill_id if known else f"{UNKNOWN}:{mention.text.casefold()}"
         requirement = Requirement(
             skill_id=mention.skill_id if known else UNKNOWN,
@@ -93,8 +95,10 @@ def build_facts(
     posting_mentions: Sequence[SkillMention],
     graph: SkillGraph,
     threshold: float | None = None,
+    practice: str | None = None,
 ) -> FactBase:
-    limit = load_settings().uncertain_threshold if threshold is None else threshold
+    settings = load_settings()
+    limit = settings.uncertain_threshold if threshold is None else threshold
     has, possible = cv_beliefs(cv_mentions, graph, limit)
     return FactBase(
         graph=graph,
@@ -102,6 +106,8 @@ def build_facts(
         has=has,
         possible=possible,
         requirements=posting_requirements(posting_mentions, graph, limit),
+        practice=practice,
+        practice_confidence=settings.soft_skill_confidence,
     )
 
 
@@ -110,6 +116,8 @@ def implied_beliefs(
 ) -> bool:
     changed = False
     for skill_id, belief in list(table.items()):
+        if skill_id not in graph:
+            continue
         for target in graph[skill_id].implies:
             if target in blocked:
                 continue

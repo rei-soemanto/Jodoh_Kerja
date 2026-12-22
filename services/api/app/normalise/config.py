@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 SHARED = ROOT / "shared"
 SKILLS_FILE = ROOT / "data" / "skills" / "skills.json"
+SOFT_SKILLS_FILE = ROOT / "data" / "skills" / "soft-skills.json"
 SYNONYMS_FILE = ROOT / "data" / "synonyms" / "indonesian.json"
 CALIBRATION_FILE = ROOT / "data" / "synonyms" / "calibration.json"
 

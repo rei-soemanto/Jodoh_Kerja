@@ -143,6 +143,23 @@
       ]
     },
     {
+      "id": "web-development",
+      "name": "Web development",
+      "aliases": [
+        "web dev",
+        "webdev",
+        "web programming",
+        "website development",
+        "pengembangan web",
+        "pemrograman web"
+      ],
+      "hours": 45,
+      "hoursSource": "https://www.dicoding.com/academies/123-belajar-dasar-pemrograman-web",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
       "id": "react",
       "name": "React",
       "aliases": [
@@ -153,7 +170,8 @@
       "hours": 35,
       "hoursSource": "https://www.dicoding.com/academies/403-belajar-membuat-aplikasi-web-dengan-react",
       "implies": [
-        "javascript"
+        "javascript",
+        "web-development"
       ],
       "equivalent": [],
       "prereq": [
@@ -171,7 +189,8 @@
       "hours": 4,
       "hoursSource": "https://www.codecademy.com/learn/learn-vue-js",
       "implies": [
-        "javascript"
+        "javascript",
+        "web-development"
       ],
       "equivalent": [],
       "prereq": [
@@ -188,7 +207,8 @@
       "hours": 12,
       "hoursSource": "https://www.codecademy.com/learn/learn-next-js",
       "implies": [
-        "react"
+        "react",
+        "web-development"
       ],
       "equivalent": [],
       "prereq": [
@@ -205,7 +225,8 @@
       "hours": 5,
       "hoursSource": "https://www.codecademy.com/learn/learn-node-js",
       "implies": [
-        "javascript"
+        "javascript",
+        "web-development"
       ],
       "equivalent": [],
       "prereq": [
@@ -238,7 +259,8 @@
       "hours": 13,
       "hoursSource": "https://www.coursera.org/learn/laravel-framework-and-php",
       "implies": [
-        "php"
+        "php",
+        "web-development"
       ],
       "equivalent": [],
       "prereq": [
@@ -255,7 +277,8 @@
       "hours": 12,
       "hoursSource": "https://www.coursera.org/learn/django-database-web-apps",
       "implies": [
-        "python"
+        "python",
+        "web-development"
       ],
       "equivalent": [],
       "prereq": [
@@ -273,7 +296,8 @@
       "hours": 15,
       "hoursSource": "https://www.coursera.org/learn/java-spring-boot",
       "implies": [
-        "java"
+        "java",
+        "web-development"
       ],
       "equivalent": [],
       "prereq": [
@@ -463,7 +487,8 @@
         "ML",
         "pembelajaran mesin",
         "machine learning model",
-        "model ML"
+        "model ML",
+        "deep learning"
       ],
       "hours": 90,
       "hoursSource": "https://www.dicoding.com/academies/184-belajar-machine-learning-untuk-pemula",

@@ -8,6 +8,7 @@ from app.perception.experience import (
     experience_warnings,
     match_experience,
     posting_years,
+    practice_heading,
 )
 from app.perception.results import Extraction
 
@@ -107,3 +108,18 @@ def test_unclear_cv_needs_the_user() -> None:
     assert experience.source == "unknown"
     assert experience.required_years == 1
     assert [warning.code for warning in experience_warnings(experience)] == ["experience_unclear"]
+
+
+@pytest.mark.parametrize(
+    ("text", "heading"),
+    [
+        ("PENDIDIKAN\nS1 Informatika\n\nPROYEK\n- Aplikasi kasir dengan Laravel\n", "PROYEK"),
+        ("Work Experience\nJunior Developer, 2024 - 2025\n", "Work Experience"),
+        ("MAGANG\nIT Support, CV Contoh, 2025\n", "MAGANG"),
+        ("PENDIDIKAN\nS1 Informatika\n\nKEAHLIAN\nPython\n", None),
+        ("PROYEK\n\nKEAHLIAN\nPython\n", None),
+        ("PENGALAMAN ORGANISASI\nKetua himpunan, 2023\n", None),
+    ],
+)
+def test_practice_is_a_job_internship_or_project_entry(text: str, heading: str | None) -> None:
+    assert practice_heading(text) == heading

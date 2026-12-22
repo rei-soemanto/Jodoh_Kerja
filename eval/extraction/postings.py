@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 from api_path import ROOT
+from app.knowledge.graph import load_graph
 from app.normalise.normalise import UNKNOWN, normalise
 from app.perception.extract import extract_posting
 from extraction.baseline import keyword_skills
@@ -36,7 +37,8 @@ def load_postings() -> list[Posting]:
 
 def pipeline_skills(source: bytes | str) -> set[str]:
     mentions = normalise(extract_posting(source).phrases)
-    return {mention.skill_id for mention in mentions} - {UNKNOWN}
+    graph = load_graph()
+    return {mention.skill_id for mention in mentions if mention.skill_id in graph} - {UNKNOWN}
 
 
 def posting_row(posting: Posting, method: str, found: set[str]) -> dict[str, object]:

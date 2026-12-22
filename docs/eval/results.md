@@ -4,14 +4,14 @@ The five evaluations from the proposal, run on the final code. Each section give
 
 | Evaluation | Target | Result | Met |
 |---|---|---|---|
-| 1. Skill extraction, English postings | F1 above the keyword baseline | 0.891 against 0.898 | No |
-| 1. Skill extraction, Indonesian postings | F1 above the keyword baseline | 0.899 against 0.897 | Yes |
-| 1. Skill extraction, NERSkill.Id, exact spans | F1 above the keyword baseline | 0.345 against 0.397 | No |
-| 1. Skill extraction, NERSkill.Id, overlapping spans | F1 above the keyword baseline | 0.508 against 0.540 | No |
-| 2. Rules | 100% of the rule tests and the 20 hand-made pairs pass | 44 of 44 rule and pair tests; 60 of 60 knowledge tests in all | Yes |
+| 1. Skill extraction, English postings | F1 above the keyword baseline | 0.876 against 0.891 | No |
+| 1. Skill extraction, Indonesian postings | F1 above the keyword baseline | 0.883 against 0.881 | Yes |
+| 1. Skill extraction, NERSkill.Id, exact spans | F1 above the keyword baseline | 0.349 against 0.403 | No |
+| 1. Skill extraction, NERSkill.Id, overlapping spans | F1 above the keyword baseline | 0.510 against 0.546 | No |
+| 2. Rules | 100% of the rule tests and the 20 hand-made pairs pass | 51 of 51 rule and pair tests; 67 of 67 knowledge tests in all | Yes |
 | 3. Search | A* has the same cost as UCS and expands fewer nodes, on 50 problems | Same cost on 50 of 50; fewer nodes on 50 of 50 | Yes |
 | 4. Probability | Difference below 0.001 from a hand calculation and from pgmpy, on 10 cases | Largest difference 0 | Yes |
-| 5. OCR | F1 drops by at most 0.10 when the 15 Indonesian postings are read from images | Drop of 0.072 | Yes |
+| 5. OCR | F1 drops by at most 0.10 when the 15 Indonesian postings are read from images | Drop of 0.045 | Yes |
 
 ## 1. Skill extraction
 
@@ -21,17 +21,18 @@ The 30 labelled postings (15 English, 15 Indonesian) are compared as sets of ski
 
 | Postings | Method | Right | Wrong | Missed | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|---|
-| English | Keyword baseline | 53 | 12 | 0 | 0.815 | 1.000 | 0.898 |
-| English | Jodoh Kerja | 53 | 13 | 0 | 0.803 | 1.000 | 0.891 |
-| Indonesian | Keyword baseline | 48 | 10 | 1 | 0.828 | 0.980 | 0.897 |
-| Indonesian | Jodoh Kerja | 49 | 11 | 0 | 0.817 | 1.000 | 0.899 |
+| English | Keyword baseline | 53 | 13 | 0 | 0.803 | 1.000 | 0.891 |
+| English | Jodoh Kerja | 53 | 15 | 0 | 0.779 | 1.000 | 0.876 |
+| Indonesian | Keyword baseline | 48 | 12 | 1 | 0.800 | 0.980 | 0.881 |
+| Indonesian | Jodoh Kerja | 49 | 13 | 0 | 0.790 | 1.000 | 0.883 |
 
 ![F1 of the keyword baseline and Jodoh Kerja](extraction.png)
 
-On the labelled postings, the target is met for Indonesian and missed for English by one wrong skill.
+On the labelled postings, the target is met for Indonesian and missed for English by two wrong skills.
 
 - The labelled skills in these postings are almost always written with their usual name, so the keyword baseline already finds every English one (recall 1.000). On this data our method can only match it on recall, and anything extra counts as wrong.
-- In English the extra wrong skill is UI/UX design, from phrases such as "Build user interfaces" (en-05) and "UI mockup" (en-07) that the labels do not count as a requirement. In en-15 our method avoids a wrong IT support match that the baseline makes.
+- In English one extra wrong skill is UI/UX design, from phrases such as "Build user interfaces" (en-05) and "UI mockup" (en-07) that the labels do not count as a requirement. The other is IT support in en-15, from "Collaborate with Infrastructure, Security, Service Desk": "Service Desk" is a team there, not a skill. The baseline makes the same mistake. Our method used to miss it because the model tagged only part of the name; now a whole skill name wins over model pieces inside it, which fixes soft skills such as "bekerja sama" and costs this one match.
+- Web development was added to the skill graph after the postings were labelled, so the labels never list it. Both methods now find it where a posting names it (en-02, en-06, id-02, id-03), and each of these counts as wrong. This costs both methods about 0.01 F1 and is why both are lower than in the first full run (English 0.891 and 0.898, Indonesian 0.899 and 0.897).
 - In Indonesian our method finds Tableau in id-13, where the posting misspells it as "Tableu": the typo correction catches it and the keyword match cannot. It also reads "QA" in id-04 as software testing, like the baseline does, which the labels do not count.
 
 ### NERSkill.Id
@@ -40,14 +41,14 @@ NERSkill.Id (Tentua et al., 2024) is an outside dataset of Indonesian job-postin
 
 | Spans | Method | Right | Wrong | Missed | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|---|
-| Exact | Keyword baseline | 4,724 | 3,086 | 11,240 | 0.605 | 0.296 | 0.397 |
-| Exact | Jodoh Kerja | 8,730 | 25,867 | 7,234 | 0.252 | 0.547 | 0.345 |
-| Overlapping | Keyword baseline | 6,384 | 1,304 | 9,580 | 0.830 | 0.400 | 0.540 |
-| Overlapping | Jodoh Kerja | 12,283 | 20,117 | 3,681 | 0.379 | 0.769 | 0.508 |
+| Exact | Keyword baseline | 4,814 | 3,112 | 11,150 | 0.607 | 0.302 | 0.403 |
+| Exact | Jodoh Kerja | 8,783 | 25,577 | 7,181 | 0.256 | 0.550 | 0.349 |
+| Overlapping | Keyword baseline | 6,491 | 1,313 | 9,473 | 0.832 | 0.407 | 0.546 |
+| Overlapping | Jodoh Kerja | 12,314 | 20,020 | 3,650 | 0.381 | 0.771 | 0.510 |
 
 The target is not met on NERSkill.Id. The two methods fail in opposite ways:
 
-- Jodoh Kerja finds almost twice as many of the labelled skills (recall 0.769 against 0.400 with overlapping spans), because the models and the embeddings reach skills that are not in our 43-skill dictionary and phrases that are not written as a skill name.
+- Jodoh Kerja finds almost twice as many of the labelled skills (recall 0.771 against 0.407 with overlapping spans), because the models and the embeddings reach skills that are not in our 44-skill dictionary and phrases that are not written as a skill name.
 - It also returns many phrases that are not skills: 10 to 13 per sentence, depending on how spans are matched (the sentences are long, about 100 words on average). The posting models were trained on English postings, and on Indonesian text they also tag duty phrases and ordinary words. In the app these become unknown requirements: shown to the user, never counted as missing, but they make the verdict "Not certain yet" when they are marked as required.
 - The keyword baseline is precise but only knows our dictionary, so it misses most skills outside it.
 
@@ -55,23 +56,25 @@ Jodoh Kerja's spans are the phrases the models return, split and trimmed in the 
 
 ### Changes made during the run
 
-The first run showed two gaps, fixed before the numbers above were taken:
+The runs showed three gaps, fixed before the numbers above were taken:
 
 - The models miss many skills in Indonesian text, so extraction now also searches the text for every known skill name. In the first run Indonesian F1 was 0.779 against the baseline's 0.897.
 - Short names such as "Go" were not part of that search, so "Python/Bash/Go" lost Go (id-06). Names of one or two letters are now searched as written in the skill graph.
+- Reading only the requirement sections of a posting first cost Indonesian recall: id-06 lost 7 of its 8 skills, because the bullet "- Sertifikasi preferred: AWS" was taken for a heading and only the lines after it were read (F1 0.816). A section now starts only at a heading line of its own. Of the 30 labelled postings only en-03 and id-11 have requirement headings, so the filter changes little here; it is meant for posts pasted by users that open with a company introduction.
 
 ## 2. Rules
 
-`cd services/api && uv run pytest tests/knowledge`. 60 passed.
+`cd services/api && uv run pytest tests/knowledge`. 67 passed.
 
 | Test file | What it checks | Tests |
 |---|---|---|
 | `test_rules.py` | R1 to R7, forward chaining, backward chaining and the traces | 23 |
+| `test_soft_skills.py` | R8: a soft skill is covered by work or project experience and missing without it, its English and Indonesian phrases, and web development implied by the frameworks | 7 |
 | `test_verdict_pairs.py` | The 20 hand-made CV and posting pairs with known verdicts and skill statuses, and that there are 20 | 21 |
 | `test_postings.py` | The labelled postings are valid: 15 in each language, valid labels, skill IDs from the graph | 10 |
 | `test_graph.py` | The skill graph is valid: every link exists, no prerequisite cycle, positive hours | 6 |
 
-The 20 pairs include the three proposal examples, every rule, a requirement outside the graph, a low-confidence skill, an unclear image word with and without the CV covering it, and an empty CV. The whole backend suite has 434 tests, all passing.
+The 20 pairs include the three proposal examples, every rule, a requirement outside the graph, a low-confidence skill, an unclear image word with and without the CV covering it, and an empty CV. The whole backend suite has 454 tests, all passing.
 
 ## 3. Search
 
@@ -81,14 +84,14 @@ The 20 pairs include the three proposal examples, every rule, a requirement outs
 
 | Algorithm | Same hours as UCS | Median nodes | Total nodes |
 |---|---|---|---|
-| A* with the shared-cost heuristic | 50 of 50 | 34 | 7,707 |
-| Uniform-cost search | 50 of 50 | 178 | 39,406 |
-| Breadth-first search | 50 of 50 | 101.5 | 21,495 |
+| A* with the shared-cost heuristic | 50 of 50 | 39 | 8,366 |
+| Uniform-cost search | 50 of 50 | 233.5 | 48,501 |
+| Breadth-first search | 50 of 50 | 166 | 30,427 |
 
 ![Nodes expanded by A*, UCS and BFS](search-benchmark.png)
 
-- A* expands fewer nodes than UCS on every one of the 50 problems, and about a fifth of the nodes in total.
-- Two checks stand outside our search code: networkx Dijkstra on the full state graph gives the same hours on all 50 problems, and a brute-force search over every set of skills agrees on the 40 problems small enough to try.
+- A* expands fewer nodes than UCS on every one of the 50 problems, and about a sixth of the nodes in total.
+- Two checks stand outside our search code: networkx Dijkstra on the full state graph gives the same hours on all 50 problems, and a brute-force search over every set of skills agrees on the 37 problems small enough to try.
 - BFS also found the cheapest hours on these 50 problems, but it is not guaranteed to: it finds the fewest steps, not the fewest hours.
 
 ## 4. Probability
@@ -120,9 +123,9 @@ The 15 Indonesian postings are read from their text and from flyer images made f
 
 | Posting read as | Right | Wrong | Missed | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|
-| Text | 49 | 11 | 0 | 0.817 | 1.000 | 0.899 |
-| Image | 43 | 12 | 6 | 0.782 | 0.878 | 0.827 |
+| Text | 49 | 13 | 0 | 0.790 | 1.000 | 0.883 |
+| Image | 44 | 12 | 5 | 0.786 | 0.898 | 0.838 |
 
 ![F1 of each posting read as text and as an image](ocr.png)
 
-F1 drops by 0.072, within the 0.10 allowed. OCR mostly loses skills, not adds them: six skills are missed from the images, one each in id-01, id-03, id-06, id-09, id-10 and id-13. A requirement read with low OCR confidence is shown as uncertain in the app, never as missing, so a misread word does not turn into a wrong "missing".
+F1 drops by 0.045, within the 0.10 allowed. OCR mostly loses skills, not adds them: five skills are missed from the images, one each in id-03, id-06, id-09, id-10 and id-13. A requirement read with low OCR confidence is shown as uncertain in the app, never as missing, so a misread word does not turn into a wrong "missing".

@@ -180,7 +180,37 @@ def uncertain(facts: FactBase, requirement: Requirement, maybe: Support | None) 
     )
 
 
-def missing(requirement: Requirement) -> SkillResult:
+def practice_step(skill_id: str) -> TraceStep:
+    return step(
+        f"softSkill({skill_id}) ∧ hasExperience({USER}) → covered({USER}, {skill_id})", "R8"
+    )
+
+
+def shown_by_practice(facts: FactBase, requirement: Requirement) -> SkillResult:
+    name = requirement.name
+    explanation = (
+        f"{name} counts as shown because your CV lists work or project experience"
+        f" under {facts.practice}."
+    )
+    return result(
+        requirement,
+        "matched",
+        "derived",
+        facts.practice_confidence,
+        [practice_step(requirement.skill_id)],
+        explanation,
+    )
+
+
+def no_practice_step(skill_id: str) -> TraceStep:
+    return step(
+        f"softSkill({skill_id}) ∧ ¬hasExperience({USER}) ∧ ¬has({USER}, {skill_id})"
+        f" → ¬covered({USER}, {skill_id})",
+        "R8",
+    )
+
+
+def missing(requirement: Requirement, soft: bool = False) -> SkillResult:
     skill_id = requirement.skill_id
     name = requirement.name
     closing = step(
@@ -188,6 +218,20 @@ def missing(requirement: Requirement) -> SkillResult:
         f" → missing({USER}, {JOB}, {skill_id})",
         "R4",
     )
+    if soft:
+        ask = "The job asks for" if requirement.must_have else "The job would like"
+        explanation = (
+            f"{ask} {name}. Add a job, internship or project to your CV"
+            f" to show it, or write {name} in your skills."
+        )
+        return result(
+            requirement,
+            "missing",
+            "posting",
+            0.0,
+            [no_practice_step(skill_id), closing],
+            explanation,
+        )
     if requirement.must_have:
         explanation = f"The job asks for {name}, but {name} does not appear in your CV yet."
     else:
@@ -237,19 +281,27 @@ def explain_requirement(facts: FactBase, requirement: Requirement) -> SkillResul
     found = prove_covered(facts, requirement.skill_id)
     if found is not None:
         return matched(facts, requirement, found)
+    soft = facts.graph.is_soft(requirement.skill_id)
+    if covered_by_practice(facts, requirement.skill_id):
+        return shown_by_practice(facts, requirement)
     maybe = prove_possible(facts, requirement.skill_id)
     if maybe is not None or requirement.unsure:
         return uncertain(facts, requirement, maybe)
-    return missing(requirement)
+    return missing(requirement, soft)
 
 
 def explain(facts: FactBase) -> list[SkillResult]:
     return [explain_requirement(facts, requirement) for requirement in facts.requirements]
 
 
+def covered_by_practice(facts: FactBase, skill_id: str) -> bool:
+    return facts.graph.is_soft(skill_id) and facts.practice is not None
+
+
 def qualifies(facts: FactBase) -> bool:
     return all(
         prove_covered(facts, requirement.skill_id) is not None
+        or covered_by_practice(facts, requirement.skill_id)
         for requirement in facts.requirements
         if requirement.must_have
     )

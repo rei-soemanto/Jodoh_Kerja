@@ -61,7 +61,9 @@ class Pipeline:
             on_step("matching")
             cv_mentions = self.normalise(cv.phrases)
             posting_mentions = self.normalise(posting.phrases)
-        facts = forward_chain(build_facts(cv_mentions, posting_mentions, self.graph()))
+        facts = forward_chain(
+            build_facts(cv_mentions, posting_mentions, self.graph(), practice=cv.practice)
+        )
         skills = explain(facts)
         decision = decide(skills)
         on_step("chance")

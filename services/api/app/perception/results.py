@@ -38,6 +38,7 @@ class Extraction:
     phrases: list[Phrase]
     experience_years: float | None
     warnings: list[ReportWarning]
+    practice: str | None = None
 
 
 class UnreadableDocument(Exception):

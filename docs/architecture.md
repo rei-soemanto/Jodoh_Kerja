@@ -60,9 +60,9 @@ The verdict looks only at must-have skills. The first row that applies wins.
 |---|---|
 | `id` | Skill ID from the skill graph, or `unknown`. Several entries can be `unknown`, so use `name` to tell them apart |
 | `status` | `matched`, `missing`, `uncertain` or `unknown` |
-| `source` | `cv` (written in the CV), `derived` (covered through R1 or an equivalent skill), `posting` (seen only in the posting) |
+| `source` | `cv` (written in the CV), `derived` (covered through R1, an equivalent skill, or R8 for a soft skill), `posting` (seen only in the posting) |
 | `mustHave` | `false` for a preferred skill, which never affects the verdict or the chance |
-| `confidence` | P(covered): how sure we are that the user has the skill. 0 when missing, `null` when unknown. A derived skill takes the confidence of the skill it came from |
+| `confidence` | P(covered): how sure we are that the user has the skill. 0 when missing, `null` when unknown. A derived skill takes the confidence of the skill it came from; a soft skill shown by R8 takes `softSkillConfidence` |
 | `requirementConfidence` | P(mustHave): how sure we are that the posting asks for it. 1 for a text posting, the OCR confidence for an image |
 | `explanation` | One plain English sentence shown above the trace |
 | `trace` | The proof, one step per entry, each with its rule. Never empty: an `unknown` skill has one R7 step |
@@ -92,7 +92,7 @@ Values are not rounded for display; the frontend does that.
 
 ### Learning suggestions
 
-`learningSuggestions` holds the path A* found. Each step is one suggestion: a skill to learn next. The path covers every must-have skill that is `missing` or `uncertain`; `unknown` and preferred skills are left out. An uncertain skill does not count as covered when it is a prerequisite.
+`learningSuggestions` holds the path A* found. Each step is one suggestion: a skill to learn next. The path covers every must-have skill that is `missing` or `uncertain`; `unknown`, preferred and soft skills are left out, since a soft skill is shown by experience, not studied in hours. An uncertain skill does not count as covered when it is a prerequisite.
 
 | Step field | Meaning |
 |---|---|
@@ -154,8 +154,10 @@ Modules call each other only through these functions. `SkillResult`, `Experience
 | Phrases | The text goes to the models in pieces of at most 100 words, split at line ends. Sub-word tokens join their word, and our own code merges the BIO tags into phrases. A phrase's `confidence` is the mean score of its words |
 | OCR confidence | The lowest confidence among the OCR pieces under the phrase; 1 for text. A phrase below `uncertainThreshold` gives `low_ocr_confidence` |
 | Preferred skills | `must_have` is `false` when the phrase's sentence or section has "nilai plus", "diutamakan", "preferred" or "nice to have". A section starts at a heading (a line ending in ":", a line of up to four words followed by a bullet, or a line that is only a section name such as "Nice to have", "Nilai plus", "Requirements" or "Syarat", because OCR often drops the bullets) and runs to the next heading |
-| Skill names | The models miss many skills in Indonesian text, so the text is also searched for every skill name, alias and Indonesian synonym, as whole words, ignoring case. Names of one or two letters (Go, JS, ML, QA, TS, UX) count only when written exactly so and not joined to another word by a hyphen, so "go-live" is not Go. A name inside a phrase the models already found is left to that phrase. In a CV, a name under a skills heading (Keahlian, Kemampuan, Keterampilan, Kompetensi, Skills, Technical Skills) gets `nameMatchConfidence`, so it counts as written in the CV; a name anywhere else gets `nameMentionConfidence`, below `uncertainThreshold`, so a skill mentioned only in passing is `uncertain`. In a posting a name gets `nameMatchConfidence`, with the OCR confidence and the must-have mark of its place |
-| Repeats | A phrase found twice is kept once, with the higher confidence. It is a must-have when any of its places is |
+| Skill names | The models miss many skills in Indonesian text, so the text is also searched for every skill name, alias and Indonesian synonym, as whole words, ignoring case. Names of one or two letters (Go, JS, ML, QA, TS, UX) count only when written exactly so and not joined to another word by a hyphen, so "go-live" is not Go. A name inside a longer phrase the models already found is left to that phrase. When the models found only part of a name, or exactly the name, the name replaces those pieces and keeps the higher confidence, so "sama" tagged inside "bekerja sama" becomes the soft skill, and MySQL tagged at 0.55 under a skills heading still gets `nameMatchConfidence`. In a CV, a name under a skills heading (Keahlian, Kemampuan, Keterampilan, Kompetensi, Skills, Technical Skills) gets `nameMatchConfidence`, so it counts as written in the CV; a name anywhere else gets `nameMentionConfidence`, below `uncertainThreshold`, so a skill mentioned only in passing is `uncertain`. In a posting a name gets `nameMatchConfidence`, with the OCR confidence and the must-have mark of its place |
+| Requirement sections | When a posting has a requirement heading (Syarat, Persyaratan, Kualifikasi, Kriteria, Requirements, Qualifications, What we're looking for, Who you are, Nice to have, Nilai plus, or a skills, experience or education heading), only phrases in those sections are read: the title line, the company introduction, the duties, the benefits and the location are left out. The heading must be a line of its own, as in "Preferred skills" above: a bullet such as "- Sertifikasi preferred: AWS" or "- Hands-on experience in testing:" is a requirement, not a heading. A section runs to the next heading. A posting with no requirement heading is read whole. Of the 30 labelled postings only en-03 and id-11 have such headings; the filter is meant for posts pasted by users, which often open with a company introduction |
+| Repeats | A phrase found twice is kept once, with the higher confidence. It is a must-have when any of its places is. After normalisation, phrases that name the same skill become one requirement |
+| Practice | `practice` is the first heading of a CV section about work, an internship or a project (Pengalaman, Pengalaman Kerja, Magang, Internship, Proyek, Projects, Portofolio and similar) that has at least one line under it, or `None`. Organisation and volunteer sections do not count. It becomes the fact `hasExperience(user)` |
 
 ### Experience
 
@@ -201,7 +203,7 @@ The posting models also return many duty phrases ("works closely with developers
 
 ## Knowledge
 
-The rule engine is our own code in `services/api/app/knowledge/`: `graph.py` loads `data/skills/skills.json`, `facts.py` builds the facts and runs forward chaining, and `chaining.py` runs backward chaining and writes the traces.
+The rule engine is our own code in `services/api/app/knowledge/`: `graph.py` loads `data/skills/skills.json` and the soft skills in `data/skills/soft-skills.json`, `facts.py` builds the facts and runs forward chaining, and `chaining.py` runs backward chaining and writes the traces.
 
 | Fact | Comes from |
 |---|---|
@@ -209,7 +211,9 @@ The rule engine is our own code in `services/api/app/knowledge/`: `graph.py` loa
 | `possible(user, s)` | A CV skill below the threshold, or derived from one by R1. A skill that is `has` is never also `possible` |
 | `mustHave(job, s)`, `preferred(job, s)` | A posting phrase, from its `must_have` |
 | `unsureReq(job, s)` | A posting phrase whose OCR confidence is below the threshold |
-| `known(s)` | `s` is in the skill graph |
+| `known(s)` | `s` is in the skill graph or the soft-skill list |
+| `softSkill(s)` | `s` is in `data/skills/soft-skills.json`: teamwork, willingness to learn, communication, problem solving, adaptability, time management, leadership, attention to detail and critical thinking, with English and Indonesian names |
+| `hasExperience(user)` | The CV has a work, internship or project section with at least one entry (`practice` above) |
 | `implies`, `equivalent`, `prereq` | The links in the skill graph |
 
 | Rule | First-order logic |
@@ -221,9 +225,10 @@ The rule engine is our own code in `services/api/app/knowledge/`: `graph.py` loa
 | R5 Learnable | ∀x ∀s (learnable(x, s) ⇔ ∀p (prereq(p, s) → covered(x, p))) |
 | R6 Uncertain | ∀x ∀j ∀s (mustHave(j, s) ∧ known(s) ∧ ¬covered(x, s) ∧ (possible(x, s) ∨ unsureReq(j, s)) → uncertain(x, j, s)) |
 | R7 Unknown | ∀j ∀s (mustHave(j, s) ∧ ¬known(s) → unknown(j, s)) |
+| R8 Soft skill from experience | ∀x ∀s (softSkill(s) ∧ hasExperience(x) → covered(x, s)) |
 
 - `forward_chain(facts)` applies R1 to `has` facts until nothing new appears, then to `possible` facts in the same way. A derived fact takes the confidence of the fact it came from and remembers it, so the trace can show the chain. A skill written in the CV keeps its own confidence even when another skill implies it.
-- `explain(facts)` works backwards from each requirement: it tries to prove `covered` by R2 (the skill itself or an equivalent skill, taking the one with the highest confidence). If that fails, it tries R6 through `possible` (with R1 and R2 applied to it) or `unsureReq`. If that fails too, R4 marks the skill missing by negation as failure. A requirement not in the graph goes straight to R7. Preferred skills get the same steps with `preferred` in place of `mustHave`, but never count for the verdict.
+- `explain(facts)` works backwards from each requirement: it tries to prove `covered` by R2 (the skill itself or an equivalent skill, taking the one with the highest confidence). If that fails, it tries R6 through `possible` (with R1 and R2 applied to it) or `unsureReq`. For a soft skill it then tries R8: with `hasExperience(user)` the skill is covered, with `softSkillConfidence` and the section heading in the explanation. If that fails too, R4 marks the skill missing by negation as failure; a missing soft skill's trace starts with the R8 step that failed and its explanation says to add a job, internship or project. A requirement not in the graph or the soft-skill list goes straight to R7. Preferred skills get the same steps with `preferred` in place of `mustHave`, but never count for the verdict.
 - `qualifies(facts)` proves R3; `decide(skill_results)` gives the verdict from the table above, and `rulesUsed` is R3 plus every rule in the must-have traces.
 - `learnable(facts, skill_id)` is R5, used by the search.
 
@@ -253,7 +258,7 @@ The code is in `services/api/app/search/`. `problem.py` defines the problem: a s
 
 | File | Values |
 |---|---|
-| `shared/config.json` | `uncertainThreshold`, `nameMatchConfidence`, `nameMentionConfidence`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `sessionSweepSeconds`, `ocrResizeFactor`, `perceptionCacheEntries`, `maxUploadMegabytes` |
+| `shared/config.json` | `uncertainThreshold`, `nameMatchConfidence`, `nameMentionConfidence`, `softSkillConfidence`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `sessionSweepSeconds`, `ocrResizeFactor`, `perceptionCacheEntries`, `maxUploadMegabytes` |
 | `shared/bayes.json` | The probability table for passing the screening, and the prior for `expMatch` |
 | `shared/normalise.json` | `similarityThreshold` for embedding matches, and `minimumEmbeddingWords` |
 
@@ -273,8 +278,8 @@ The fixture reports start from fixed confidences. With the real models and the s
 
 | Case, posting as text | Fixture verdict | With the real models |
 |---|---|---|
-| `junior-data-analyst` | Not qualified, 1 of 4 matched | Not qualified: the same four skills and the same 24-hour path; "Terbuka" from "Terbuka untuk lulusan baru" is added as unknown |
-| `backend-developer` | Qualified | Not certain yet: the CV mentions REST API only in a sentence, so it is uncertain; "Contoh", "Jakarta" and "Build" are added as unknown |
+| `junior-data-analyst` | Not qualified, 1 of 4 matched | Not qualified: the same four skills and the same 24-hour path, and nothing else. Only the Syarat section is read, and "Terbuka untuk lulusan baru" is made of ignored words |
+| `backend-developer` | Qualified | Qualified: Python, SQL and Git matched, Docker preferred and missing. Only the Requirements and Nice to have sections are read, so the duty "Build and maintain APIs" and the title and company lines add nothing |
 | `junior-backend-docker` | Not certain yet, Docker uncertain | Not certain yet, Docker uncertain, with the same 10-hour Docker suggestion |
 
 The models mark some ordinary words as skills. Each one becomes an unknown requirement, because no phrase is dropped without being shown (PR-06, PR-07).

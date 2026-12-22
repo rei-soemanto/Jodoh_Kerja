@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 from app.normalise.lexicon import skill_names_in
 from app.perception.cache import PerceptionCache, document_key, shared_cache
 from app.perception.config import load_settings
-from app.perception.experience import cv_years, posting_years
+from app.perception.experience import cv_years, posting_years, practice_heading
 from app.perception.models import Models, Tagger, load_models
 from app.perception.notices import report_warning
 from app.perception.ocr import OcrText, read_image
@@ -26,6 +26,46 @@ REQUIRED_CUES = (
     "qualifications",
     "must have",
 )
+REQUIREMENT_WORDS = (
+    "syarat",
+    "persyaratan",
+    "kualifikasi",
+    "requirements?",
+    "qualifications?",
+    "must have",
+    "what we(?:'re| are) looking for",
+    "who you are",
+    "kriteria",
+    "skills?",
+    "keahlian",
+    "kemampuan",
+    "kompetensi",
+    "experience",
+    "pengalaman",
+    "pendidikan",
+    "education",
+)
+OTHER_SECTIONS = (
+    "tugas",
+    "tugas dan tanggung jawab",
+    "tanggung jawab",
+    "deskripsi pekerjaan",
+    "job description",
+    "job descriptions",
+    "responsibilities",
+    "job responsibilities",
+    "what you will do",
+    "benefit",
+    "benefits",
+    "fasilitas",
+    "tentang kami",
+    "about us",
+    "about the role",
+    "penempatan",
+    "lokasi",
+    "cara melamar",
+    "how to apply",
+)
 
 
 def cue_pattern(cues: tuple[str, ...]) -> str:
@@ -33,7 +73,13 @@ def cue_pattern(cues: tuple[str, ...]) -> str:
 
 
 PREFERRED = re.compile(rf"\b(?:{cue_pattern(PREFERRED_CUES)})\b", re.I)
-SECTION_NAME = re.compile(rf"^(?:{cue_pattern(PREFERRED_CUES + REQUIRED_CUES)})\s*:?$", re.I)
+SECTION_NAME = re.compile(
+    rf"^(?:{cue_pattern(PREFERRED_CUES + REQUIRED_CUES + OTHER_SECTIONS)})\s*:?$", re.I
+)
+REQUIREMENT_SECTION = re.compile(
+    rf"\b(?:{cue_pattern(REQUIREMENT_WORDS + PREFERRED_CUES)})\b", re.I
+)
+MAX_HEADING_WORDS = 5
 BULLET = re.compile(r"^\s*(?:[-•*·▪●–]|\d+[.)])\s*")
 SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
 LEADING_NOISE = "([{\"'•*·-–"
@@ -198,16 +244,18 @@ def combine_spans(spans: list[Span]) -> list[Span]:
     return combined
 
 
-def name_spans(text: str, found: list[Span], confidence: Callable[[int], float]) -> list[Span]:
-    return [
-        Span(start, end, "skill", confidence(start))
-        for start, end in skill_names_in(text)
-        if all(end <= span.start or span.end <= start for span in found)
-    ]
-
-
 def with_names(text: str, found: list[Span], confidence: Callable[[int], float]) -> list[Span]:
-    return sorted([*found, *name_spans(text, found, confidence)], key=lambda span: span.start)
+    kept = list(found)
+    added: list[Span] = []
+    for start, end in skill_names_in(text):
+        touching = [span for span in kept if span.start < end and start < span.end]
+        if any(span.start < start or end < span.end for span in touching):
+            continue
+        kept = [span for span in kept if all(span is not other for other in touching)]
+        label = touching[0].label if touching else "skill"
+        best = max([confidence(start), *(span.confidence for span in touching)])
+        added.append(Span(start, end, label, best))
+    return sorted([*kept, *added], key=lambda span: span.start)
 
 
 def is_heading(line: str, next_line: str | None) -> bool:
@@ -240,6 +288,35 @@ def preference_units(text: str) -> list[Unit]:
             units.append(Unit(sentence_start, sentence_end, preferred))
             position = sentence_end
     return units
+
+
+def requirement_heading(line: str, next_line: str | None) -> bool:
+    label = line.strip().removesuffix(":")
+    return (
+        len(label.split()) <= MAX_HEADING_WORDS
+        and REQUIREMENT_SECTION.search(label) is not None
+        and is_heading(line, next_line)
+    )
+
+
+def requirement_ranges(text: str) -> list[tuple[int, int]] | None:
+    lines = [(start, end) for start, end in line_ranges(text) if text[start:end].strip()]
+    ranges: list[tuple[int, int]] = []
+    opened: int | None = None
+    for index, (start, end) in enumerate(lines):
+        line = text[start:end]
+        following = text[slice(*lines[index + 1])] if index + 1 < len(lines) else None
+        labelled = requirement_heading(line, following)
+        if not labelled and not is_heading(line, following):
+            continue
+        if opened is not None:
+            ranges.append((opened, start))
+            opened = None
+        if labelled:
+            opened = start
+    if opened is not None:
+        ranges.append((opened, len(text)))
+    return ranges or None
 
 
 def is_preferred(units: list[Unit], start: int) -> bool:
@@ -301,7 +378,12 @@ def read_cv(source: bytes | str, models: Models) -> Extraction:
         and len(phrases) < load_settings().minimum_cv_skills
     ):
         warnings.append(report_warning("few_skills_found"))
-    return Extraction(phrases=phrases, experience_years=cv_years(text), warnings=warnings)
+    return Extraction(
+        phrases=phrases,
+        experience_years=cv_years(text),
+        warnings=warnings,
+        practice=practice_heading(text),
+    )
 
 
 def read_posting(source: bytes | str, models: Models) -> Extraction:
@@ -321,6 +403,7 @@ def read_posting(source: bytes | str, models: Models) -> Extraction:
         lambda _: settings.name_match_confidence,
     )
     units = preference_units(text)
+    sections = requirement_ranges(text)
     phrases = unique_phrases(
         [
             Phrase(
@@ -332,6 +415,7 @@ def read_posting(source: bytes | str, models: Models) -> Extraction:
                 must_have=not is_preferred(units, span.start),
             )
             for span in spans
+            if sections is None or inside(sections, span.start)
         ]
     )
     warnings: list[ReportWarning] = []

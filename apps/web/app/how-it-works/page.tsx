@@ -24,7 +24,7 @@ const STAGES = [
   {
     name: "Matching",
     kind: "Our code",
-    detail: "Forward chaining over rules R1 to R7.",
+    detail: "Forward and backward chaining over rules R1 to R8.",
     by: "Our code",
   },
   {
