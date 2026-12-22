@@ -175,6 +175,9 @@ def test_text_posting_marks_preferred_skills(
         ("Menguasai Python. Docker diutamakan.", {"Python": False, "Docker": True}),
         ("Requirements\n- Python\n- Docker (nice-to-have)\n", {"Python": False, "Docker": True}),
         ("Preferred\n- Docker\nSyarat\n- Python\n", {"Python": False, "Docker": True}),
+        ("Requirements\nStrong Python\nNice to have\nDocker\n", {"Python": False, "Docker": True}),
+        ("Nilai plus\nDocker\nSyarat\nMenguasai Python\n", {"Python": False, "Docker": True}),
+        ("Diutamakan Docker\nMenguasai Python\n", {"Python": False, "Docker": True}),
     ],
 )
 def test_cue_words_mark_a_sentence_or_a_section(text: str, preferred: dict[str, bool]) -> None:

@@ -125,6 +125,9 @@ def test_short_names_in_running_text_must_be_written_as_in_the_graph(lexicon: Le
 
 def test_filler_words_are_not_skills(lexicon: Lexicon) -> None:
     assert pieces(lexicon, "dengan") == []
+    assert pieces(lexicon, "Syarat") == []
+    assert pieces(lexicon, "Requirements") == []
+    assert pieces(lexicon, "memakai Pandas") == [("Pandas", "pandas")]
     assert pieces(lexicon, "pengalaman 3 tahun") == []
     assert pieces(lexicon, "-") == []
     assert pieces(lexicon, "e.g. Fortigate, Cisco") == [

@@ -18,9 +18,22 @@ MAX_SEGMENT_WORDS = 100
 CV_SKILL_KINDS = frozenset({"SKILL"})
 POSTING_KINDS = frozenset({""})
 PREFERRED_CUES = ("nilai plus", "diutamakan", "preferred", "nice to have")
-PREFERRED = re.compile(
-    r"\b(?:" + "|".join(cue.replace(" ", r"[\s-]+") for cue in PREFERRED_CUES) + r")\b", re.I
+REQUIRED_CUES = (
+    "syarat",
+    "persyaratan",
+    "kualifikasi",
+    "requirements",
+    "qualifications",
+    "must have",
 )
+
+
+def cue_pattern(cues: tuple[str, ...]) -> str:
+    return "|".join(cue.replace(" ", r"[\s-]+") for cue in cues)
+
+
+PREFERRED = re.compile(rf"\b(?:{cue_pattern(PREFERRED_CUES)})\b", re.I)
+SECTION_NAME = re.compile(rf"^(?:{cue_pattern(PREFERRED_CUES + REQUIRED_CUES)})\s*:?$", re.I)
 BULLET = re.compile(r"^\s*(?:[-•*·▪●–]|\d+[.)])\s*")
 SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
 LEADING_NOISE = "([{\"'•*·-–"
@@ -201,7 +214,7 @@ def is_heading(line: str, next_line: str | None) -> bool:
     stripped = line.strip()
     if not stripped or BULLET.match(stripped):
         return False
-    if stripped.endswith(":"):
+    if stripped.endswith(":") or SECTION_NAME.match(stripped):
         return True
     return (
         len(stripped.split()) <= 4 and next_line is not None and BULLET.match(next_line) is not None
