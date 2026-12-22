@@ -33,7 +33,7 @@ A part whose file is missing is skipped with a message; the rest still runs.
 | Data | What is compared | How a skill counts as right |
 |---|---|---|
 | Labelled postings | The set of skill IDs found in a posting, after normalisation, with `mustHave` and `preferred` together | The ID is in the gold set. Unknown phrases are left out on both sides |
-| NERSkill.Id, exact spans | Hard skill and technology spans in the sentence | The same start and end |
+| NERSkill.Id, exact spans | Hard skill and technology spans in the sentence. For Jodoh Kerja, each phrase the models return is split and trimmed as normalisation does in the app, then found as whole words | The same start and end |
 | NERSkill.Id, overlapping spans | The same spans | The found span and the gold span share text |
 
 The baseline is an exact keyword match of every name, alias and Indonesian synonym in the skill dictionary, whole words only, ignoring case except for names of one or two letters. Jodoh Kerja does not look for soft skills, so a span that touches only a soft skill in NERSkill.Id counts neither for nor against either method. Precision, recall and F1 are computed over all postings or sentences together. `extraction/settings.json` holds how many NERSkill.Id sentences are used (a random sample with a fixed seed, 0 for all) and the F1 drop allowed in Evaluation 5.

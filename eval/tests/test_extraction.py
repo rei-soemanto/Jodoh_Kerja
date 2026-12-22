@@ -14,6 +14,7 @@ from extraction.nerskill import (
     partial,
     phrase_spans,
     sample,
+    skill_pieces,
 )
 from extraction.postings import (
     Posting,
@@ -102,6 +103,19 @@ def test_soft_skills_do_not_count_against_either_method() -> None:
 
 def test_every_occurrence_of_a_phrase_becomes_a_span() -> None:
     assert phrase_spans("sql dan sql", ["sql"]) == {(0, 3), (8, 11)}
+
+
+def test_a_phrase_is_found_only_as_whole_words() -> None:
+    assert phrase_spans("MySQL dan SQL", ["SQL"]) == {(10, 13)}
+
+
+def test_phrases_are_split_and_trimmed_as_the_app_does() -> None:
+    assert skill_pieces(["dan", "Menguasai Python", "Python/Go", "Memahami konsep"]) == [
+        "Python",
+        "Python",
+        "Go",
+        "konsep",
+    ]
 
 
 def test_the_sample_is_fixed_by_the_seed() -> None:

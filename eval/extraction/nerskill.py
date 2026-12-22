@@ -1,11 +1,13 @@
 import hashlib
 import random
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
 
 from api_path import ROOT
+from app.normalise.lexicon import shared_lexicon, split_phrase
 from app.perception.extract import extract_posting
 from extraction.baseline import keyword_matches
 from extraction.scores import Counts, compare_sets, score_row, total
@@ -106,17 +108,23 @@ def only_soft(span: TextSpan, sentence: Sentence) -> bool:
 
 
 def phrase_spans(text: str, phrases: list[str]) -> set[TextSpan]:
-    spans: set[TextSpan] = set()
-    for phrase in phrases:
-        start = text.find(phrase)
-        while start >= 0:
-            spans.add((start, start + len(phrase)))
-            start = text.find(phrase, start + 1)
-    return spans
+    return {
+        match.span()
+        for phrase in phrases
+        if phrase
+        for match in re.finditer(rf"(?<!\w){re.escape(phrase)}(?!\w)", text)
+    }
+
+
+def skill_pieces(phrases: list[str]) -> list[str]:
+    lexicon = shared_lexicon()
+    return [piece.text for phrase in phrases for piece in split_phrase(lexicon, phrase)]
 
 
 def pipeline_spans(text: str) -> set[TextSpan]:
-    return phrase_spans(text, [phrase.text for phrase in extract_posting(text).phrases])
+    return phrase_spans(
+        text, skill_pieces([phrase.text for phrase in extract_posting(text).phrases])
+    )
 
 
 def baseline_spans(text: str) -> set[TextSpan]:

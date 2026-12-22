@@ -46,7 +46,7 @@ No errors in the browser console during the runs. The server log holds only the 
 
 - The models still mark some ordinary words as skills ("Terbuka", "Jakarta", "Build"). Each one is shown as unknown and never counts against the user, because no phrase is dropped without being shown.
 - A CV that is a scanned PDF gives a report with every skill missing, with the warning at the top. The user has to paste the text.
-- English extraction is slightly below the keyword baseline. See [eval/results.md](eval/results.md).
+- Skill extraction is below the keyword baseline on the English postings and on NERSkill.Id, where the models tag many words that are not skills. See [eval/results.md](eval/results.md).
 
 ## Repository contents
 
