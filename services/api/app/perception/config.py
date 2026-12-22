@@ -16,6 +16,7 @@ class PerceptionSettings:
     sweep_seconds: float
     name_match_confidence: float
     name_mention_confidence: float
+    soft_skill_confidence: float
 
 
 @cache
@@ -30,4 +31,5 @@ def load_settings() -> PerceptionSettings:
         sweep_seconds=data["sessionSweepSeconds"],
         name_match_confidence=data["nameMatchConfidence"],
         name_mention_confidence=data["nameMentionConfidence"],
+        soft_skill_confidence=data["softSkillConfidence"],
     )

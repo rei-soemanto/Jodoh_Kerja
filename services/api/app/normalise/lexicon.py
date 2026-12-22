@@ -5,7 +5,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
-from app.normalise.config import SKILLS_FILE, SYNONYMS_FILE
+from app.normalise.config import SKILLS_FILE, SOFT_SKILLS_FILE, SYNONYMS_FILE
 
 LEADING_NOISE = " \t\r\n-–—•·*:;,!?\"'`)]}"
 TRAILING_NOISE = LEADING_NOISE + ".([{"
@@ -91,26 +91,36 @@ def build_short_scanner(targets: list[tuple[str, str]]) -> re.Pattern[str] | Non
     return whole_words(short, joiners="\\-")
 
 
-def make_lexicon(
-    skills: list[dict[str, Any]], synonyms: dict[str, list[str]], ignored: list[str]
-) -> Lexicon:
-    keys: dict[str, str] = {}
-    targets: list[tuple[str, str]] = []
-    known_ids = {str(skill["id"]) for skill in skills}
+def written_forms(skills: list[dict[str, Any]]) -> list[tuple[str, str]]:
     written: list[tuple[str, str]] = []
     for skill in skills:
         skill_id = str(skill["id"])
         written += [(skill_id, skill_id), (str(skill["name"]), skill_id)]
         written += [(str(alias), skill_id) for alias in skill["aliases"]]
+    return written
+
+
+def make_lexicon(
+    skills: list[dict[str, Any]],
+    synonyms: dict[str, list[str]],
+    ignored: list[str],
+    soft_skills: list[dict[str, Any]] | None = None,
+) -> Lexicon:
+    keys: dict[str, str] = {}
+    targets: list[tuple[str, str]] = []
+    known_ids = {str(skill["id"]) for skill in skills}
+    written = written_forms(skills)
     for skill_id, phrases in synonyms.items():
         if skill_id not in known_ids:
             raise ValueError(f"the synonym dictionary names an unknown skill: {skill_id}")
         written += [(phrase, skill_id) for phrase in phrases]
-    for text, skill_id in written:
+    soft_written = written_forms(soft_skills or [])
+    for text, skill_id in [*written, *soft_written]:
         key = lexical_key(text)
         owner = keys.setdefault(key, skill_id)
         if owner != skill_id:
             raise ValueError(f"{text!r} belongs to both {owner} and {skill_id}")
+    for text, skill_id in written:
         if (text, skill_id) not in targets:
             targets.append((text, skill_id))
     return Lexicon(
@@ -118,19 +128,26 @@ def make_lexicon(
         targets=targets,
         ignored=frozenset(word.lower() for word in ignored),
         scanner=build_scanner(keys),
-        short_scanner=build_short_scanner(targets),
+        short_scanner=build_short_scanner([*targets, *soft_written]),
     )
 
 
-def load_lexicon(skills_file: Path, synonyms_file: Path) -> Lexicon:
+def load_lexicon(
+    skills_file: Path, synonyms_file: Path, soft_skills_file: Path | None = None
+) -> Lexicon:
     skills = json.loads(skills_file.read_text(encoding="utf-8"))["skills"]
     dictionary = json.loads(synonyms_file.read_text(encoding="utf-8"))
-    return make_lexicon(skills, dictionary["skills"], dictionary["ignoredWords"])
+    soft_skills = (
+        json.loads(soft_skills_file.read_text(encoding="utf-8"))["skills"]
+        if soft_skills_file is not None
+        else []
+    )
+    return make_lexicon(skills, dictionary["skills"], dictionary["ignoredWords"], soft_skills)
 
 
 @cache
 def shared_lexicon() -> Lexicon:
-    return load_lexicon(SKILLS_FILE, SYNONYMS_FILE)
+    return load_lexicon(SKILLS_FILE, SYNONYMS_FILE, SOFT_SKILLS_FILE)
 
 
 def skill_names_in(text: str) -> list[tuple[int, int]]:

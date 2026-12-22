@@ -87,8 +87,13 @@ EXPERIENCE_WORD = re.compile(r"pengalaman|berpengalaman|experience|experienced",
 AGE_WORD = re.compile(r"\b(?:usia|umur|age|aged)\b", re.I)
 BULLET = re.compile(r"^\s*(?:[-•*·▪●–]|\d+[.)])\s*")
 EXPERIENCE_HEADING = re.compile(
-    r"(?:pengalaman(?: kerja| profesional)?|riwayat (?:pekerjaan|kerja)"
-    r"|(?:work |professional )?experience|employment(?: history)?)",
+    r"(?:pengalaman(?: kerja| profesional| magang)?|riwayat (?:pekerjaan|kerja)|magang"
+    r"|(?:work |professional |internship )?experience|employment(?: history)?|internships?)",
+    re.I,
+)
+PROJECT_HEADING = re.compile(
+    r"(?:proyek|projects?|portofolio|portfolio|pengalaman proyek|project experience"
+    r"|(?:personal |academic )?projects)",
     re.I,
 )
 SECTION_HEADING = re.compile(
@@ -133,8 +138,27 @@ def heading_text(line: str) -> str | None:
     if len(words) > 4:
         return None
     candidate = " ".join(words)
-    if EXPERIENCE_HEADING.fullmatch(candidate) or SECTION_HEADING.fullmatch(candidate):
+    if any(
+        pattern.fullmatch(candidate)
+        for pattern in (EXPERIENCE_HEADING, PROJECT_HEADING, SECTION_HEADING)
+    ):
         return candidate
+    return None
+
+
+def is_practice(heading: str) -> bool:
+    return bool(EXPERIENCE_HEADING.fullmatch(heading) or PROJECT_HEADING.fullmatch(heading))
+
+
+def practice_heading(text: str) -> str | None:
+    current: str | None = None
+    for line in text.splitlines():
+        heading = heading_text(line)
+        if heading is not None:
+            current = heading if is_practice(heading) else None
+            continue
+        if current is not None and line.strip():
+            return current
     return None
 
 

@@ -32,9 +32,9 @@ On the report:
 - The verdict is "Not qualified yet": Python is matched, and SQL, pandas and Tableau are missing.
 - Open the trace under Python: R2 Coverage, because Python is written in the CV.
 - Open the trace under SQL: R4 Missing. The system tried to prove SQL is covered by R2 (the skill itself or an equivalent one), failed, and concluded it is missing by negation as failure. This is backward chaining from the requirement down to the facts.
-- "Terbuka" from "Terbuka untuk lulusan baru" shows as unknown. The extraction model marked an ordinary word as a skill. The rules never call something missing when it is not in the knowledge graph (R7), and they never drop a phrase without showing it. A wrong unknown is visible and harmless; a hidden one would not be.
+- Nothing else from the post shows up. It has requirement headings, so only the Syarat section is read: the duties under "Tugas" add nothing, and "Terbuka untuk lulusan baru" is made of everyday words that are never skills. A requirement that is not in the knowledge graph, such as "Kubernetes", would be shown as unknown, never as missing (R7).
 
-The seven rules, if asked: R1 Implication (Django implies Python), R2 Coverage, R3 Qualification, R4 Missing, R5 Learnable (prerequisites first), R6 Uncertain, R7 Unknown. They are first-order logic over facts like `has(user, s)` and `mustHave(job, s)`; forward chaining applies R1 until nothing new appears, and backward chaining proves each requirement.
+The eight rules, if asked: R1 Implication (Django implies Python), R2 Coverage, R3 Qualification, R4 Missing, R5 Learnable (prerequisites first), R6 Uncertain, R7 Unknown, R8 Soft skill from experience (a job, internship or project in the CV shows teamwork, willingness to learn and the other soft skills). They are first-order logic over facts like `has(user, s)` and `mustHave(job, s)`; forward chaining applies R1 until nothing new appears, and backward chaining proves each requirement.
 
 ## 3. Case A: the learning suggestions and A* (3 minutes)
 
@@ -59,7 +59,8 @@ Press "Try another job". The upload page keeps the CV, so replace both the CV te
 ## 5. Case C and an image posting (1 minute, optional)
 
 - Case C: the CV says Django and PostgreSQL, the job asks for Python and SQL. Python is matched through R1 (Django implies Python) and SQL through R2 (PostgreSQL is equivalent for the SQL requirement). Open both traces.
-- With the real models, REST API in the CV is only in a sentence, so it comes out uncertain and the verdict is "Not certain yet". A few ordinary words ("Contoh", "Jakarta", "Build") come out as unknown. Say this openly: it is the same rule as in case A.
+- The verdict is "Qualified". Docker is missing, but it is under "Nice to have", so it does not block the verdict. The post's duty "Build and maintain APIs", its title and its company line add nothing: when a post has requirement headings, only those sections are read.
+- Soft skills, if asked: add "- Mampu bekerja sama dalam tim" under Requirements. Teamwork is matched by R8, because the CV has a PENGALAMAN section. Remove that section from the CV and Teamwork turns missing, with a tip to add a job, internship or project.
 - To show OCR, upload a posting image instead of text. A word read below the OCR threshold, and not in the CV, becomes uncertain instead of missing.
 
 ## 6. Evaluation results (2 minutes)
@@ -67,11 +68,11 @@ Press "Try another job". The upload page keeps the CV, so replace both the CV te
 Show `docs/eval/results.md` and the charts in `docs/eval/`.
 
 - Rules (Evaluation 2): all 44 rule and pair tests pass, including the 20 hand-made CV and posting pairs with known verdicts.
-- Search (Evaluation 3): on 50 random problems A* finds the same study hours as uniform-cost search every time and expands fewer states every time: 7,707 states in total against 39,406. networkx and a brute-force search agree with the hours. This is the evidence that the heuristic is admissible in practice, not only on paper.
+- Search (Evaluation 3): on 50 random problems A* finds the same study hours as uniform-cost search every time and expands fewer states every time: 8,366 states in total against 48,501. networkx and a brute-force search agree with the hours. This is the evidence that the heuristic is admissible in practice, not only on paper.
 - Probability (Evaluation 4): on 10 cases our network gives exactly the same numbers as a hand calculation and as pgmpy.
-- OCR (Evaluation 5): reading the 15 Indonesian postings from images lowers F1 from 0.899 to 0.827, a drop of 0.072, within the 0.10 allowed.
-- Extraction (Evaluation 1), said plainly: Indonesian F1 is 0.899 against 0.897 for the keyword baseline, so the target is met; English is 0.891 against 0.898, one wrong skill short. The labelled skills are mostly written with their usual names, which suits a keyword match. Our method wins where the text is messy, such as a misspelt "Tableu", and loses where a phrase like "user interfaces" sounds like a skill the label does not count. The first run, before the skill-name search, was far lower in Indonesian (0.779), which is how we found the gap.
-- NERSkill.Id, 2,000 outside Indonesian sentences: below the baseline (overlapping spans 0.508 against 0.540). Jodoh Kerja finds almost twice as many of the real skills (recall 0.77 against 0.40) but also tags many words that are not skills; the keyword match is precise but only knows our 43 skills. In the app those extra words show as unknown, never as missing.
+- OCR (Evaluation 5): reading the 15 Indonesian postings from images lowers F1 from 0.883 to 0.838, a drop of 0.045, within the 0.10 allowed.
+- Extraction (Evaluation 1), said plainly: Indonesian F1 is 0.883 against 0.881 for the keyword baseline, so the target is met; English is 0.876 against 0.891, two wrong skills short. The labelled skills are mostly written with their usual names, which suits a keyword match. Our method wins where the text is messy, such as a misspelt "Tableu", and loses where a phrase like "user interfaces" sounds like a skill the label does not count. The first run, before the skill-name search, was far lower in Indonesian (0.779), which is how we found the gap.
+- NERSkill.Id, 2,000 outside Indonesian sentences: below the baseline (overlapping spans 0.510 against 0.546). Jodoh Kerja finds almost twice as many of the real skills (recall 0.77 against 0.41) but also tags many words that are not skills; the keyword match is precise but only knows our 44 skills. In the app those extra words show as unknown, never as missing.
 
 ## End
 

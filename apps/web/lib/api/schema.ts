@@ -166,7 +166,7 @@ export interface components {
              */
             verdict: "qualified" | "not_qualified" | "undetermined";
             /** Rulesused */
-            rulesUsed: ("R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7")[];
+            rulesUsed: ("R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8")[];
             /** Skills */
             skills: components["schemas"]["SkillResult"][];
             experience: components["schemas"]["Experience"];
@@ -244,7 +244,7 @@ export interface components {
              * Rule
              * @enum {string}
              */
-            rule: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7";
+            rule: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8";
         };
         /** ValidationError */
         ValidationError: {
