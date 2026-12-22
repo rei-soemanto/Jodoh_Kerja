@@ -1,8 +1,11 @@
 import json
 import re
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
+
+from app.normalise.config import SKILLS_FILE, SYNONYMS_FILE
 
 LEADING_NOISE = " \t\r\n-–—•·*:;,!?\"'`)]}"
 TRAILING_NOISE = LEADING_NOISE + ".([{"
@@ -115,6 +118,15 @@ def load_lexicon(skills_file: Path, synonyms_file: Path) -> Lexicon:
     return make_lexicon(skills, dictionary["skills"], dictionary["ignoredWords"])
 
 
+@cache
+def shared_lexicon() -> Lexicon:
+    return load_lexicon(SKILLS_FILE, SYNONYMS_FILE)
+
+
+def skill_names_in(text: str) -> list[tuple[int, int]]:
+    return find_names(shared_lexicon(), text)
+
+
 def look_up(lexicon: Lexicon, text: str) -> str | None:
     key = lexical_key(text)
     unversioned = VERSION.sub("", key)
@@ -194,3 +206,9 @@ def split_phrase(lexicon: Lexicon, text: str) -> list[Piece]:
             continue
         pieces.append(resolve(lexicon, part))
     return pieces
+
+
+def find_names(lexicon: Lexicon, text: str) -> list[tuple[int, int]]:
+    if lexicon.scanner is None:
+        return []
+    return [match.span() for match in lexicon.scanner.finditer(scan_form(text))]

@@ -109,8 +109,9 @@ def test_cv_skills_come_with_confidence(
 ) -> None:
     extraction = extract_cv(read_fixture("cvs", "junior-backend-docker"), make_models(), cache)
     phrases = by_text(extraction.phrases)
-    assert set(phrases) == {"Python", "SQL", "docker"}
+    assert set(phrases) == {"Python", "SQL", "docker", "kueri"}
     assert phrases["docker"].confidence == 0.62
+    assert phrases["kueri"].confidence == 0.6
     assert all(phrase.source == "cv" and phrase.label == "skill" for phrase in phrases.values())
     assert extraction.experience_years == 1.0
     assert extraction.warnings == []
@@ -229,3 +230,65 @@ def test_cache_entries_expire_and_are_bounded() -> None:
     assert len(cache) == 2
     now[0] = 11
     assert len(cache) == 0
+
+
+def silent_models(make_models: Callable[..., Models]) -> Models:
+    models = make_models()
+    for tagger in (models.cv, models.skill, models.knowledge):
+        tagger.vocabulary = {}
+    return models
+
+
+def test_skill_names_the_models_miss_are_still_found(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    text = (
+        "PROFIL\nSuka belajar Docker.\n\nKEAHLIAN\n- Python, Microsoft Excel\n\n"
+        "PROYEK\nDashboard dengan Tableau\n"
+    )
+    phrases = by_text(extract_cv(text, silent_models(make_models), cache).phrases)
+    assert set(phrases) == {"Docker", "Python", "Microsoft Excel", "Tableau"}
+    assert phrases["Python"].confidence == 0.9
+    assert phrases["Microsoft Excel"].confidence == 0.9
+    assert phrases["Docker"].confidence == 0.6
+    assert phrases["Tableau"].confidence == 0.6
+
+
+@pytest.mark.parametrize("heading", ["Skills", "Technical Skills:", "Kemampuan", "Keterampilan"])
+def test_every_skills_heading_counts(
+    make_models: Callable[..., Models], cache: PerceptionCache, heading: str
+) -> None:
+    text = f"{heading}\nPython\nPendidikan\nSQL dasar"
+    phrases = by_text(extract_cv(text, silent_models(make_models), cache).phrases)
+    assert phrases["Python"].confidence == 0.9
+    assert phrases["SQL"].confidence == 0.6
+
+
+def test_a_model_phrase_wins_over_a_name_inside_it(
+    make_models: Callable[..., Models],
+    cache: PerceptionCache,
+    read_fixture: Callable[[str, str], str],
+) -> None:
+    extraction = extract_posting(
+        read_fixture("postings", "backend-developer"), make_models(), cache
+    )
+    texts = [phrase.text for phrase in extraction.phrases]
+    assert "Build and maintain APIs" in texts
+    assert "APIs" not in texts
+
+
+def test_names_in_a_posting_keep_the_preference_and_ocr_confidence(
+    make_models: Callable[..., Models], cache: PerceptionCache, make_png: Callable[..., bytes]
+) -> None:
+    pieces = [
+        OcrPiece("Syarat:", 0.99, 0, 0, 10),
+        OcrPiece("- Kotlin", 0.4, 0, 20, 30),
+        OcrPiece("Nilai plus:", 0.99, 0, 40, 50),
+        OcrPiece("- Flutter", 0.95, 0, 60, 70),
+    ]
+    models = silent_models(make_models)
+    models = Models(models.cv, models.skill, models.knowledge, make_models(pieces).ocr)
+    phrases = by_text(extract_posting(make_png(), models, cache).phrases)
+    assert phrases["Kotlin"].must_have is True
+    assert phrases["Kotlin"].ocr_confidence == 0.4
+    assert phrases["Flutter"].must_have is False

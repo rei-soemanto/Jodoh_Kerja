@@ -154,6 +154,7 @@ Modules call each other only through these functions. `SkillResult`, `Experience
 | Phrases | The text goes to the models in pieces of at most 100 words, split at line ends. Sub-word tokens join their word, and our own code merges the BIO tags into phrases. A phrase's `confidence` is the mean score of its words |
 | OCR confidence | The lowest confidence among the OCR pieces under the phrase; 1 for text. A phrase below `uncertainThreshold` gives `low_ocr_confidence` |
 | Preferred skills | `must_have` is `false` when the phrase's sentence or section has "nilai plus", "diutamakan", "preferred" or "nice to have". A section starts at a heading (a line ending in ":", or a line of up to four words followed by a bullet) and runs to the next heading |
+| Skill names | The models miss many skills in Indonesian text, so the text is also searched for every skill name, alias and Indonesian synonym of at least three letters, as whole words. A name inside a phrase the models already found is left to that phrase. In a CV, a name under a skills heading (Keahlian, Kemampuan, Keterampilan, Kompetensi, Skills, Technical Skills) gets `nameMatchConfidence`, so it counts as written in the CV; a name anywhere else gets `nameMentionConfidence`, below `uncertainThreshold`, so a skill mentioned only in passing is `uncertain`. In a posting a name gets `nameMatchConfidence`, with the OCR confidence and the must-have mark of its place |
 | Repeats | A phrase found twice is kept once, with the higher confidence. It is a must-have when any of its places is |
 
 ### Experience
@@ -252,7 +253,7 @@ The code is in `services/api/app/search/`. `problem.py` defines the problem: a s
 
 | File | Values |
 |---|---|
-| `shared/config.json` | `uncertainThreshold`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `sessionSweepSeconds`, `ocrResizeFactor`, `perceptionCacheEntries`, `maxUploadMegabytes` |
+| `shared/config.json` | `uncertainThreshold`, `nameMatchConfidence`, `nameMentionConfidence`, `minimumCvSkills`, `searchNodeLimit`, `sessionLifetimeMinutes`, `sessionSweepSeconds`, `ocrResizeFactor`, `perceptionCacheEntries`, `maxUploadMegabytes` |
 | `shared/bayes.json` | The probability table for passing the screening, and the prior for `expMatch` |
 | `shared/normalise.json` | `similarityThreshold` for embedding matches, and `minimumEmbeddingWords` |
 
@@ -268,13 +269,15 @@ All people and companies in `shared/fixtures/` are invented. A CV, a posting and
 | `backend-developer` | Qualified; Python derived from Django, SQL covered by PostgreSQL, a preferred skill missing |
 | `junior-backend-docker` | Undetermined; Docker at 0.62, shown as uncertain; a 0.389 chance; a 10-hour Docker suggestion marked uncertain |
 
-The fixture reports start from fixed confidences. With the real models, the same CVs and postings go through the whole app without errors, but the result differs, because the models are trained on English and miss some skills in Indonesian text:
+The fixture reports start from fixed confidences. With the real models and the skill-name search, the same CVs and postings give:
 
 | Case, posting as text | Fixture verdict | With the real models |
 |---|---|---|
-| `junior-data-analyst` | Not qualified, 1 of 4 matched | Not qualified, 0 of 3: no skill is found in the CV, and SQL and Tableau are not read from the posting |
-| `backend-developer` | Qualified | Not qualified: "Build and maintain APIs" is read as a REST API requirement, and two place or company words become unknown |
-| `junior-backend-docker` | Not certain yet, Docker uncertain | Not certain yet, Docker uncertain; only Docker is read from the posting |
+| `junior-data-analyst` | Not qualified, 1 of 4 matched | Not qualified: the same four skills and the same 24-hour path; "Terbuka" from "Terbuka untuk lulusan baru" is added as unknown |
+| `backend-developer` | Qualified | Not certain yet: the CV mentions REST API only in a sentence, so it is uncertain; "Contoh", "Jakarta" and "Build" are added as unknown |
+| `junior-backend-docker` | Not certain yet, Docker uncertain | Not certain yet, Docker uncertain, with the same 10-hour Docker suggestion |
+
+The models mark some ordinary words as skills. Each one becomes an unknown requirement, because no phrase is dropped without being shown (PR-06, PR-07).
 
 ## Web app
 

@@ -4,12 +4,12 @@ from functools import cache
 
 import numpy as np
 
-from app.normalise.config import SKILLS_FILE, SYNONYMS_FILE, NormaliseSettings, load_settings
+from app.normalise.config import NormaliseSettings, load_settings
 from app.normalise.lexicon import (
     Lexicon,
     MatchMethod,
     Piece,
-    load_lexicon,
+    shared_lexicon,
     split_phrase,
     word_count,
 )
@@ -68,7 +68,7 @@ class SkillIndex:
 @cache
 def shared_index() -> SkillIndex:
     return SkillIndex(
-        load_lexicon(SKILLS_FILE, SYNONYMS_FILE),
+        shared_lexicon(),
         load_embedder(),
         load_settings(),
     )

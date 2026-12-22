@@ -1,5 +1,7 @@
 {
   "uncertainThreshold": 0.7,
+  "nameMatchConfidence": 0.9,
+  "nameMentionConfidence": 0.6,
   "minimumCvSkills": 3,
   "searchNodeLimit": 20000,
   "sessionLifetimeMinutes": 30,
