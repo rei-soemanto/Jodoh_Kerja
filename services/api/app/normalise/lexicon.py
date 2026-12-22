@@ -1,8 +1,11 @@
 import json
 import re
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
+
+from app.normalise.config import SKILLS_FILE, SYNONYMS_FILE
 
 LEADING_NOISE = " \t\r\n-–—•·*:;,!?\"'`)]}"
 TRAILING_NOISE = LEADING_NOISE + ".([{"
@@ -22,6 +25,7 @@ class Lexicon:
     targets: list[tuple[str, str]]
     ignored: frozenset[str]
     scanner: re.Pattern[str] | None
+    short_scanner: re.Pattern[str] | None = None
 
 
 @dataclass(frozen=True)
@@ -71,12 +75,20 @@ def trim_filler(text: str, ignored: frozenset[str]) -> str:
     return text[start : words[-1].end()]
 
 
-def build_scanner(keys: dict[str, str]) -> re.Pattern[str] | None:
-    scannable = sorted((key for key in keys if len(key) >= MIN_SCAN_LENGTH), key=len, reverse=True)
-    if not scannable:
+def whole_words(names: list[str], joiners: str = "") -> re.Pattern[str] | None:
+    if not names:
         return None
-    choices = "|".join(re.escape(key) for key in scannable)
-    return re.compile(rf"(?<![\w.#+])(?:{choices})(?![\w#+]|\.\w)")
+    choices = "|".join(re.escape(name) for name in sorted(names, key=len, reverse=True))
+    return re.compile(rf"(?<![\w.#+{joiners}])(?:{choices})(?![\w#+{joiners}]|\.\w)")
+
+
+def build_scanner(keys: dict[str, str]) -> re.Pattern[str] | None:
+    return whole_words([key for key in keys if len(key) >= MIN_SCAN_LENGTH])
+
+
+def build_short_scanner(targets: list[tuple[str, str]]) -> re.Pattern[str] | None:
+    short = sorted({text for text, _ in targets if len(text.strip()) < MIN_SCAN_LENGTH})
+    return whole_words(short, joiners="\\-")
 
 
 def make_lexicon(
@@ -106,6 +118,7 @@ def make_lexicon(
         targets=targets,
         ignored=frozenset(word.lower() for word in ignored),
         scanner=build_scanner(keys),
+        short_scanner=build_short_scanner(targets),
     )
 
 
@@ -113,6 +126,15 @@ def load_lexicon(skills_file: Path, synonyms_file: Path) -> Lexicon:
     skills = json.loads(skills_file.read_text(encoding="utf-8"))["skills"]
     dictionary = json.loads(synonyms_file.read_text(encoding="utf-8"))
     return make_lexicon(skills, dictionary["skills"], dictionary["ignoredWords"])
+
+
+@cache
+def shared_lexicon() -> Lexicon:
+    return load_lexicon(SKILLS_FILE, SYNONYMS_FILE)
+
+
+def skill_names_in(text: str) -> list[tuple[int, int]]:
+    return find_names(shared_lexicon(), text)
 
 
 def look_up(lexicon: Lexicon, text: str) -> str | None:
@@ -194,3 +216,15 @@ def split_phrase(lexicon: Lexicon, text: str) -> list[Piece]:
             continue
         pieces.append(resolve(lexicon, part))
     return pieces
+
+
+def find_names(lexicon: Lexicon, text: str) -> list[tuple[int, int]]:
+    names = [] if lexicon.scanner is None else list(lexicon.scanner.finditer(scan_form(text)))
+    spans = [match.span() for match in names]
+    if lexicon.short_scanner is not None:
+        spans += [
+            match.span()
+            for match in lexicon.short_scanner.finditer(text)
+            if not overlaps(match.start(), match.end(), spans)
+        ]
+    return sorted(spans)

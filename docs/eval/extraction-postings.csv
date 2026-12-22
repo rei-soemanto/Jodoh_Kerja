@@ -1,0 +1,61 @@
+posting,language,method,right,wrong,missed,precision,recall,f1,found,gold
+en-01,English,baseline,13,2,0,0.8667,1.0,0.9286,agile ci-cd css golang html java javascript mysql php postgresql react rest-api software-testing sql ui-ux-design,agile ci-cd css golang html java javascript mysql php postgresql react rest-api software-testing
+en-01,English,jodoh-kerja,13,2,0,0.8667,1.0,0.9286,agile ci-cd css golang html java javascript mysql php postgresql react rest-api software-testing sql ui-ux-design,agile ci-cd css golang html java javascript mysql php postgresql react rest-api software-testing
+en-02,English,baseline,8,0,0,1.0,1.0,1.0,agile ci-cd git react rest-api software-testing sql vue,agile ci-cd git react rest-api software-testing sql vue
+en-02,English,jodoh-kerja,8,0,0,1.0,1.0,1.0,agile ci-cd git react rest-api software-testing sql vue,agile ci-cd git react rest-api software-testing sql vue
+en-03,English,baseline,9,1,0,0.9,1.0,0.9474,aws ci-cd css docker nextjs nodejs postgresql react rest-api typescript,aws ci-cd docker nextjs nodejs postgresql react rest-api typescript
+en-03,English,jodoh-kerja,9,1,0,0.9,1.0,0.9474,aws ci-cd css docker nextjs nodejs postgresql react rest-api typescript,aws ci-cd docker nextjs nodejs postgresql react rest-api typescript
+en-04,English,baseline,0,0,0,0.0,0.0,0.0,,
+en-04,English,jodoh-kerja,0,0,0,0.0,0.0,0.0,,
+en-05,English,baseline,5,0,0,1.0,1.0,1.0,android ci-cd git kotlin software-testing,android ci-cd git kotlin software-testing
+en-05,English,jodoh-kerja,5,1,0,0.8333,1.0,0.9091,android ci-cd git kotlin software-testing ui-ux-design,android ci-cd git kotlin software-testing
+en-06,English,baseline,2,1,0,0.6667,1.0,0.8,java software-testing sql,java software-testing
+en-06,English,jodoh-kerja,2,1,0,0.6667,1.0,0.8,java software-testing sql,java software-testing
+en-07,English,baseline,1,2,0,0.3333,1.0,0.5,excel software-testing sql,excel
+en-07,English,jodoh-kerja,1,3,0,0.25,1.0,0.4,excel software-testing sql ui-ux-design,excel
+en-08,English,baseline,1,1,0,0.5,1.0,0.6667,cisco-networking computer-networking,cisco-networking
+en-08,English,jodoh-kerja,1,1,0,0.5,1.0,0.6667,cisco-networking computer-networking,cisco-networking
+en-09,English,baseline,1,1,0,0.5,1.0,0.6667,software-testing ui-ux-design,ui-ux-design
+en-09,English,jodoh-kerja,1,1,0,0.5,1.0,0.6667,software-testing ui-ux-design,ui-ux-design
+en-10,English,baseline,2,0,0,1.0,1.0,1.0,agile software-testing,agile software-testing
+en-10,English,jodoh-kerja,2,0,0,1.0,1.0,1.0,agile software-testing,agile software-testing
+en-11,English,baseline,4,0,0,1.0,1.0,1.0,aws cisco-networking computer-networking cybersecurity,aws cisco-networking computer-networking cybersecurity
+en-11,English,jodoh-kerja,4,0,0,1.0,1.0,1.0,aws cisco-networking computer-networking cybersecurity,aws cisco-networking computer-networking cybersecurity
+en-12,English,baseline,3,0,0,1.0,1.0,1.0,agile rest-api software-testing,agile rest-api software-testing
+en-12,English,jodoh-kerja,3,0,0,1.0,1.0,1.0,agile rest-api software-testing,agile rest-api software-testing
+en-13,English,baseline,2,0,0,1.0,1.0,1.0,rest-api software-testing,rest-api software-testing
+en-13,English,jodoh-kerja,2,0,0,1.0,1.0,1.0,rest-api software-testing,rest-api software-testing
+en-14,English,baseline,1,0,0,1.0,1.0,1.0,ui-ux-design,ui-ux-design
+en-14,English,jodoh-kerja,1,0,0,1.0,1.0,1.0,ui-ux-design,ui-ux-design
+en-15,English,baseline,1,4,0,0.2,1.0,0.3333,android cybersecurity it-support software-testing ui-ux-design,cybersecurity
+en-15,English,jodoh-kerja,1,3,0,0.25,1.0,0.4,android cybersecurity software-testing ui-ux-design,cybersecurity
+id-01,Indonesian,baseline,8,0,0,1.0,1.0,1.0,git golang laravel mysql react-native rest-api software-testing sql,git golang laravel mysql react-native rest-api software-testing sql
+id-01,Indonesian,jodoh-kerja,8,1,0,0.8889,1.0,0.9412,cybersecurity git golang laravel mysql react-native rest-api software-testing sql,git golang laravel mysql react-native rest-api software-testing sql
+id-02,Indonesian,baseline,0,4,0,0.0,0.0,0.0,android computer-networking sql ui-ux-design,
+id-02,Indonesian,jodoh-kerja,0,4,0,0.0,0.0,0.0,android computer-networking sql ui-ux-design,
+id-03,Indonesian,baseline,9,0,0,1.0,1.0,1.0,computer-networking cybersecurity it-support javascript laravel linux nodejs php python,computer-networking cybersecurity it-support javascript laravel linux nodejs php python
+id-03,Indonesian,jodoh-kerja,9,0,0,1.0,1.0,1.0,computer-networking cybersecurity it-support javascript laravel linux nodejs php python,computer-networking cybersecurity it-support javascript laravel linux nodejs php python
+id-04,Indonesian,baseline,5,2,0,0.7143,1.0,0.8333,java mysql php postgresql python software-testing sql,java mysql php postgresql python
+id-04,Indonesian,jodoh-kerja,5,2,0,0.7143,1.0,0.8333,java mysql php postgresql python software-testing sql,java mysql php postgresql python
+id-05,Indonesian,baseline,1,0,0,1.0,1.0,1.0,software-testing,software-testing
+id-05,Indonesian,jodoh-kerja,1,0,0,1.0,1.0,1.0,software-testing,software-testing
+id-06,Indonesian,baseline,8,0,0,1.0,1.0,1.0,aws ci-cd computer-networking docker git golang linux python,aws ci-cd computer-networking docker git golang linux python
+id-06,Indonesian,jodoh-kerja,8,0,0,1.0,1.0,1.0,aws ci-cd computer-networking docker git golang linux python,aws ci-cd computer-networking docker git golang linux python
+id-07,Indonesian,baseline,3,1,0,0.75,1.0,0.8571,computer-networking cybersecurity linux sql,computer-networking cybersecurity linux
+id-07,Indonesian,jodoh-kerja,3,1,0,0.75,1.0,0.8571,computer-networking cybersecurity linux sql,computer-networking cybersecurity linux
+id-08,Indonesian,baseline,1,0,0,1.0,1.0,1.0,it-support,it-support
+id-08,Indonesian,jodoh-kerja,1,0,0,1.0,1.0,1.0,it-support,it-support
+id-09,Indonesian,baseline,4,0,0,1.0,1.0,1.0,ci-cd git software-testing sql,ci-cd git software-testing sql
+id-09,Indonesian,jodoh-kerja,4,0,0,1.0,1.0,1.0,ci-cd git software-testing sql,ci-cd git software-testing sql
+id-10,Indonesian,baseline,6,1,0,0.8571,1.0,0.9231,computer-networking cybersecurity docker linux mysql postgresql sql,computer-networking cybersecurity docker linux mysql postgresql
+id-10,Indonesian,jodoh-kerja,6,1,0,0.8571,1.0,0.9231,computer-networking cybersecurity docker linux mysql postgresql sql,computer-networking cybersecurity docker linux mysql postgresql
+id-11,Indonesian,baseline,0,0,0,0.0,0.0,0.0,,
+id-11,Indonesian,jodoh-kerja,0,0,0,0.0,0.0,0.0,,
+id-12,Indonesian,baseline,1,1,0,0.5,1.0,0.6667,oracle-database software-testing,software-testing
+id-12,Indonesian,jodoh-kerja,1,1,0,0.5,1.0,0.6667,oracle-database software-testing,software-testing
+id-13,Indonesian,baseline,2,0,1,1.0,0.6667,0.8,excel sql,excel sql tableau
+id-13,Indonesian,jodoh-kerja,3,0,0,1.0,1.0,1.0,excel sql tableau,excel sql tableau
+id-14,Indonesian,baseline,0,1,0,0.0,0.0,0.0,it-support,
+id-14,Indonesian,jodoh-kerja,0,1,0,0.0,0.0,0.0,it-support,
+id-15,Indonesian,baseline,0,0,0,0.0,0.0,0.0,,
+id-15,Indonesian,jodoh-kerja,0,0,0,0.0,0.0,0.0,,

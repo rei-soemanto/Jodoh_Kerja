@@ -14,9 +14,12 @@ def label_bars(axes: Axes, bars: object) -> None:
 
 
 def draw_extraction(scores: pd.DataFrame, path: Path) -> None:
+    with_nerskill = scores["data"].str.startswith("NERSkill").any()
     figure, axes = new_chart(
         "Skill extraction: keyword baseline and Jodoh Kerja",
-        "F1 on the labelled postings (skill IDs) and on NERSkill.Id (text spans)",
+        "F1 on the labelled postings (skill IDs) and on NERSkill.Id (text spans)"
+        if with_nerskill
+        else "F1 on the labelled postings (skill IDs)",
     )
     groups = list(dict.fromkeys(zip(scores["data"], scores["compared"], strict=True)))
     names = (("baseline", "Keyword baseline"), ("jodoh-kerja", "Jodoh Kerja"))

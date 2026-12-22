@@ -1,6 +1,8 @@
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 
+from app.normalise.lexicon import skill_names_in
 from app.perception.cache import PerceptionCache, document_key, shared_cache
 from app.perception.config import load_settings
 from app.perception.experience import cv_years, posting_years
@@ -9,15 +11,29 @@ from app.perception.notices import report_warning
 from app.perception.ocr import OcrText, read_image
 from app.perception.pdf import read_pdf
 from app.perception.results import Extraction, Phrase, TokenPrediction
+from app.perception.sections import inside, skills_section_ranges
 from app.schemas import ReportWarning
 
 MAX_SEGMENT_WORDS = 100
 CV_SKILL_KINDS = frozenset({"SKILL"})
 POSTING_KINDS = frozenset({""})
 PREFERRED_CUES = ("nilai plus", "diutamakan", "preferred", "nice to have")
-PREFERRED = re.compile(
-    r"\b(?:" + "|".join(cue.replace(" ", r"[\s-]+") for cue in PREFERRED_CUES) + r")\b", re.I
+REQUIRED_CUES = (
+    "syarat",
+    "persyaratan",
+    "kualifikasi",
+    "requirements",
+    "qualifications",
+    "must have",
 )
+
+
+def cue_pattern(cues: tuple[str, ...]) -> str:
+    return "|".join(cue.replace(" ", r"[\s-]+") for cue in cues)
+
+
+PREFERRED = re.compile(rf"\b(?:{cue_pattern(PREFERRED_CUES)})\b", re.I)
+SECTION_NAME = re.compile(rf"^(?:{cue_pattern(PREFERRED_CUES + REQUIRED_CUES)})\s*:?$", re.I)
 BULLET = re.compile(r"^\s*(?:[-•*·▪●–]|\d+[.)])\s*")
 SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
 LEADING_NOISE = "([{\"'•*·-–"
@@ -182,11 +198,23 @@ def combine_spans(spans: list[Span]) -> list[Span]:
     return combined
 
 
+def name_spans(text: str, found: list[Span], confidence: Callable[[int], float]) -> list[Span]:
+    return [
+        Span(start, end, "skill", confidence(start))
+        for start, end in skill_names_in(text)
+        if all(end <= span.start or span.end <= start for span in found)
+    ]
+
+
+def with_names(text: str, found: list[Span], confidence: Callable[[int], float]) -> list[Span]:
+    return sorted([*found, *name_spans(text, found, confidence)], key=lambda span: span.start)
+
+
 def is_heading(line: str, next_line: str | None) -> bool:
     stripped = line.strip()
     if not stripped or BULLET.match(stripped):
         return False
-    if stripped.endswith(":"):
+    if stripped.endswith(":") or SECTION_NAME.match(stripped):
         return True
     return (
         len(stripped.split()) <= 4 and next_line is not None and BULLET.match(next_line) is not None
@@ -245,7 +273,17 @@ def read_cv(source: bytes | str, models: Models) -> Extraction:
         warnings.extend(pdf.warnings)
     else:
         text = source
-    spans = tag_text(text, models.cv, CV_SKILL_KINDS, "skill")
+    settings = load_settings()
+    listed = skills_section_ranges(text)
+    spans = with_names(
+        text,
+        tag_text(text, models.cv, CV_SKILL_KINDS, "skill"),
+        lambda start: (
+            settings.name_match_confidence
+            if inside(listed, start)
+            else settings.name_mention_confidence
+        ),
+    )
     phrases = unique_phrases(
         [
             Phrase(
@@ -274,9 +312,13 @@ def read_posting(source: bytes | str, models: Models) -> Extraction:
         text = ocr.text
     else:
         text = source
-    spans = combine_spans(
-        tag_text(text, models.skill, POSTING_KINDS, "skill")
-        + tag_text(text, models.knowledge, POSTING_KINDS, "knowledge")
+    spans = with_names(
+        text,
+        combine_spans(
+            tag_text(text, models.skill, POSTING_KINDS, "skill")
+            + tag_text(text, models.knowledge, POSTING_KINDS, "knowledge")
+        ),
+        lambda _: settings.name_match_confidence,
     )
     units = preference_units(text)
     phrases = unique_phrases(

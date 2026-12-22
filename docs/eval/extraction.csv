@@ -1,0 +1,5 @@
+data,compared,method,right,wrong,missed,precision,recall,f1
+English postings,skill IDs,baseline,53,12,0,0.8154,1.0,0.8983
+English postings,skill IDs,jodoh-kerja,53,13,0,0.803,1.0,0.8908
+Indonesian postings,skill IDs,baseline,48,10,1,0.8276,0.9796,0.8972
+Indonesian postings,skill IDs,jodoh-kerja,49,11,0,0.8167,1.0,0.8991
