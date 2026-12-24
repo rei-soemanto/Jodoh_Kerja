@@ -27,11 +27,11 @@ def without_titles(node: object) -> object:
     return node
 
 
-def chance_of_passing(must_have_all: float, exp_match: float) -> float:
+def chance_of_passing(skills_met: dict[str, float], exp_match: float) -> float:
     table = read_json(SHARED / "bayes.json")["passScreening"]
     total = 0.0
     for row in table:
-        parent = must_have_all if row["mustHaveAll"] else 1 - must_have_all
+        parent = skills_met[row["skillsMet"]]
         experience = exp_match if row["expMatch"] else 1 - exp_match
         total += parent * experience * row["probability"]
     return total
@@ -63,23 +63,27 @@ def test_fixture_report_is_consistent(path: Path) -> None:
     else:
         assert report.verdict == "qualified"
 
-    must_have_all = 1.0
+    all_met = 1.0
+    prior = read_json(SHARED / "bayes.json")["priors"]["unknownSkill"]
     for skill in must_haves:
         assert skill.trace
         assert {step.rule for step in skill.trace} <= set(report.rules_used)
         if skill.status == "unknown":
+            all_met *= 1 - skill.requirement_confidence * (1 - prior)
             continue
         assert skill.confidence is not None
-        must_have_all *= 1 - skill.requirement_confidence * (1 - skill.confidence)
+        all_met *= 1 - skill.requirement_confidence * (1 - skill.confidence)
         if skill.status == "matched":
             assert skill.confidence >= threshold
         if skill.status == "uncertain":
             assert min(skill.confidence, skill.requirement_confidence) < threshold
 
     probability = report.probability
-    assert probability.must_have_all == pytest.approx(must_have_all, abs=1e-5)
+    levels = probability.skills_met.model_dump()
+    assert levels["all"] == pytest.approx(all_met, abs=1e-5)
+    assert sum(levels.values()) == pytest.approx(1, abs=1e-5)
     assert probability.pass_screening == pytest.approx(
-        chance_of_passing(must_have_all, probability.exp_match), abs=1e-5
+        chance_of_passing(levels, probability.exp_match), abs=1e-5
     )
     assert report.learning_suggestions.total_hours == sum(
         step.hours for step in report.learning_suggestions.steps
@@ -92,15 +96,15 @@ def test_fixture_report_is_consistent(path: Path) -> None:
         (
             "junior-data-analyst",
             "not_qualified",
-            0.1,
+            0.08,
             ["sql", "pandas", "tableau"],
             24,
         ),
-        ("backend-developer", "qualified", 0.542, [], 0),
-        ("junior-backend-docker", "undetermined", 0.389, ["docker"], 10),
+        ("backend-developer", "qualified", 0.814, [], 0),
+        ("junior-backend-docker", "undetermined", 0.715, ["docker"], 10),
     ],
 )
-def test_fixtures_hold_the_proposal_examples(
+def test_fixtures_hold_the_worked_examples(
     name: str, verdict: str, chance: float, path: list[str], hours: float
 ) -> None:
     report = MatchReport.model_validate(read_json(SHARED / "fixtures" / "reports" / f"{name}.json"))

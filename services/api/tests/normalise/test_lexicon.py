@@ -2,7 +2,13 @@ import json
 
 import pytest
 
-from app.normalise.config import CALIBRATION_FILE, SHARED, SKILLS_FILE, SYNONYMS_FILE
+from app.normalise.config import (
+    CALIBRATION_FILE,
+    SHARED,
+    SKILLS_FILE,
+    SOFT_SKILLS_FILE,
+    SYNONYMS_FILE,
+)
 from app.normalise.lexicon import (
     Lexicon,
     find_names,
@@ -52,7 +58,11 @@ def test_the_threshold_is_a_similarity() -> None:
 
 
 def test_the_calibration_phrases_use_graph_ids_or_unknown() -> None:
-    ids = {skill["id"] for skill in json.loads(SKILLS_FILE.read_text(encoding="utf-8"))["skills"]}
+    ids = {
+        skill["id"]
+        for path in (SKILLS_FILE, SOFT_SKILLS_FILE)
+        for skill in json.loads(path.read_text(encoding="utf-8"))["skills"]
+    }
     phrases = json.loads(CALIBRATION_FILE.read_text(encoding="utf-8"))["phrases"]
     assert {item["skill"] for item in phrases} <= ids | {"unknown"}
     assert len({item["text"].casefold() for item in phrases}) == len(phrases)
@@ -91,7 +101,7 @@ def test_a_phrase_naming_several_skills_is_split(lexicon: Lexicon) -> None:
     ]
     assert pieces(lexicon, "Docker/Kubernetes/Helm") == [
         ("Docker", "docker"),
-        ("Kubernetes", None),
+        ("Kubernetes", "kubernetes"),
         ("Helm", None),
     ]
 
@@ -117,6 +127,7 @@ def test_short_names_in_running_text_must_be_written_as_in_the_graph(lexicon: Le
     text = "scripting (Python/Bash/Go), tim QA, ML engineer. Siap go-live, Go-live, ux, go."
     assert [text[start:end] for start, end in find_names(lexicon, text)] == [
         "Python",
+        "Bash",
         "Go",
         "QA",
         "ML",
@@ -131,11 +142,11 @@ def test_filler_words_are_not_skills(lexicon: Lexicon) -> None:
     assert pieces(lexicon, "pengalaman 3 tahun") == []
     assert pieces(lexicon, "-") == []
     assert pieces(lexicon, "e.g. Fortigate, Cisco") == [
-        ("Fortigate", None),
+        ("Fortigate", "fortigate"),
         ("Cisco", "cisco-networking"),
     ]
-    assert pieces(lexicon, "tools seperti Jira") == [("Jira", None)]
-    assert pieces(lexicon, ".NET dan C#") == [(".NET", None), ("C#", None)]
+    assert pieces(lexicon, "tools seperti Trello") == [("Trello", None)]
+    assert pieces(lexicon, ".NET dan C#") == [(".NET", "dotnet"), ("C#", "csharp")]
 
 
 @pytest.mark.parametrize(
@@ -167,5 +178,5 @@ def test_a_misspelt_skill_is_corrected(lexicon: Lexicon) -> None:
 
 
 def test_short_or_unrelated_words_are_not_corrected(lexicon: Lexicon) -> None:
-    for written in ["Gox", "Rust", "NuxtJS", "Jira", "Jakarta"]:
+    for written in ["Gox", "Rust", "NuxtJS", "Trello", "Jakarta"]:
         assert resolve(lexicon, written).skill_id is None, written

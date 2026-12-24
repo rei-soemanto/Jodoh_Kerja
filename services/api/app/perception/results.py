@@ -39,6 +39,7 @@ class Extraction:
     experience_years: float | None
     warnings: list[ReportWarning]
     practice: str | None = None
+    names: tuple[Phrase, ...] = ()
 
 
 class UnreadableDocument(Exception):

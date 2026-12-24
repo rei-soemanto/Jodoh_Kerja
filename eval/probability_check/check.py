@@ -5,7 +5,7 @@ from typing import Any
 import pandas as pd
 
 from app.schemas import Experience, SkillResult
-from app.uncertainty.bayes import BayesTable, load_table, pass_probability
+from app.uncertainty.bayes import LEVELS, BayesTable, load_table, pass_probability
 from charts import INK, SERIES, SURFACE, label_axes, new_chart, save
 from probability_check.network import pgmpy_pass
 
@@ -30,7 +30,7 @@ def skill_result(number: int, skill: dict[str, Any]) -> SkillResult:
     )
 
 
-def our_pass(case: dict[str, Any]) -> tuple[float, float]:
+def our_pass(case: dict[str, Any]) -> tuple[dict[str, float], float]:
     experience = Experience(
         match=case["experience"],
         source="unknown" if case["experience"] is None else "extracted",
@@ -39,15 +39,16 @@ def our_pass(case: dict[str, Any]) -> tuple[float, float]:
     )
     skills = [skill_result(number, skill) for number, skill in enumerate(case["skills"], start=1)]
     answer = pass_probability(skills, experience)
-    return answer.must_have_all, answer.pass_screening
+    return answer.skills_met.model_dump(), answer.pass_screening
 
 
 def library_pass(case: dict[str, Any], table: BayesTable) -> float:
-    chances = [
-        1 - skill["requirementConfidence"] * (1 - skill["confidence"])
-        for skill in case["skills"]
-        if skill["mustHave"] and skill["status"] != "unknown"
-    ]
+    chances = []
+    for skill in case["skills"]:
+        if skill["mustHave"]:
+            unknown = skill["status"] == "unknown"
+            covered = table.unknown_skill_prior if unknown else skill["confidence"]
+            chances.append(1 - skill["requirementConfidence"] * (1 - covered))
     given = case["experience"]
     experience = table.exp_match_prior if given is None else float(given)
     return pgmpy_pass(chances, experience, table)
@@ -57,15 +58,15 @@ def compare(cases: list[dict[str, Any]]) -> pd.DataFrame:
     table = load_table()
     rows = []
     for number, case in enumerate(cases, start=1):
-        must_have, ours = our_pass(case)
+        levels, ours = our_pass(case)
         hand = case["hand"]["pass"]
         library = library_pass(case, table)
         rows.append(
             {
                 "case": number,
                 "name": case["name"],
-                "must_have_all": round(must_have, 9),
-                "hand_must_have_all": case["hand"]["mustHaveAll"],
+                **{level: round(levels[level], 9) for level in LEVELS},
+                **{f"hand_{level}": case["hand"]["skillsMet"][level] for level in LEVELS},
                 "ours": round(ours, 9),
                 "hand": hand,
                 "pgmpy": round(library, 9),
@@ -79,8 +80,8 @@ def compare(cases: list[dict[str, Any]]) -> pd.DataFrame:
 
 def target_met(results: pd.DataFrame, tolerance: float) -> bool:
     largest = results[["difference_hand", "difference_pgmpy"]].max().max()
-    must_have = (results["must_have_all"] - results["hand_must_have_all"]).abs().max()
-    return bool(largest < tolerance and must_have < tolerance)
+    levels = max((results[level] - results[f"hand_{level}"]).abs().max() for level in LEVELS)
+    return bool(largest < tolerance and levels < tolerance)
 
 
 def draw(results: pd.DataFrame, path: Path) -> None:
@@ -100,7 +101,7 @@ def draw(results: pd.DataFrame, path: Path) -> None:
             markeredgecolor=SURFACE,
             label=name,
         )
-    axes.set_ylim(0, 0.7)
+    axes.set_ylim(0, 1)
     axes.set_xticks(results["case"])
     label_axes(axes, "Case", "P(PassScreening)")
     axes.legend(frameon=False, labelcolor=INK, loc="upper right", ncols=3)

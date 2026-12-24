@@ -1,11 +1,22 @@
 {
   "priors": {
-    "expMatch": 0.5
+    "expMatch": 0.5,
+    "unknownSkill": 0.5
   },
+  "skillsMet": [
+    { "level": "all", "minimumShare": "1" },
+    { "level": "most", "minimumShare": "2/3" },
+    { "level": "some", "minimumShare": "1/3" },
+    { "level": "few", "minimumShare": "0" }
+  ],
   "passScreening": [
-    { "mustHaveAll": true, "expMatch": true, "probability": 0.6 },
-    { "mustHaveAll": true, "expMatch": false, "probability": 0.35 },
-    { "mustHaveAll": false, "expMatch": true, "probability": 0.1 },
-    { "mustHaveAll": false, "expMatch": false, "probability": 0.03 }
+    { "skillsMet": "all", "expMatch": true, "probability": 0.85 },
+    { "skillsMet": "all", "expMatch": false, "probability": 0.55 },
+    { "skillsMet": "most", "expMatch": true, "probability": 0.55 },
+    { "skillsMet": "most", "expMatch": false, "probability": 0.35 },
+    { "skillsMet": "some", "expMatch": true, "probability": 0.25 },
+    { "skillsMet": "some", "expMatch": false, "probability": 0.15 },
+    { "skillsMet": "few", "expMatch": true, "probability": 0.08 },
+    { "skillsMet": "few", "expMatch": false, "probability": 0.04 }
   ]
 }

@@ -4,6 +4,7 @@ import type {
   PathStep,
   Probability,
   SkillResult,
+  SkillsMet,
   SkillStatus,
 } from "@/lib/api/types";
 
@@ -19,6 +20,15 @@ export const STATUS_ORDER: SkillStatus[] = [
   "uncertain",
   "matched",
   "unknown",
+];
+
+export const UNKNOWN_ID = "unknown";
+
+export const SKILL_LEVELS: { key: keyof SkillsMet; label: string }[] = [
+  { key: "all", label: "All required skills met" },
+  { key: "most", label: "Most met, two thirds or more" },
+  { key: "some", label: "Some met, one third or more" },
+  { key: "few", label: "Few or none met" },
 ];
 
 export type Verdict = "qualified" | "not_qualified" | "undetermined";
@@ -125,6 +135,7 @@ export function skillSource(skill: SkillResult): string {
   if (skill.status === "missing") {
     return skill.mustHave ? "Asked for by the job" : "Preferred by the job";
   }
+  if (skill.id === UNKNOWN_ID) return "Matched by name in your CV";
   return skill.source === "derived"
     ? "Covered by another skill in your CV"
     : "In your CV";
@@ -139,9 +150,10 @@ export function probabilityWord(chance: number): string {
 }
 
 export function tableRow(probability: Probability): string | null {
-  const certain = [probability.mustHaveAll, probability.expMatch].every(
-    (chance) => chance === 0 || chance === 1,
-  );
+  const certain = [
+    ...Object.values(probability.skillsMet),
+    probability.expMatch,
+  ].every((chance) => chance === 0 || chance === 1);
   return certain ? `P = ${probability.pass.toFixed(2)}` : null;
 }
 

@@ -1,6 +1,11 @@
 import { Info } from "lucide-react";
 import type { Probability } from "@/lib/api/types";
-import { percent, probabilityWord, tableRow } from "@/lib/report/summary";
+import {
+  percent,
+  probabilityWord,
+  SKILL_LEVELS,
+  tableRow,
+} from "@/lib/report/summary";
 
 interface ProbabilityMeterProps {
   probability: Probability;
@@ -11,7 +16,7 @@ export function ProbabilityMeter({
   probability,
   previousPass,
 }: ProbabilityMeterProps) {
-  const { pass, mustHaveAll, expMatch } = probability;
+  const { pass, skillsMet, expMatch } = probability;
   const chance = percent(pass);
   const changed =
     previousPass !== undefined && percent(previousPass) !== chance;
@@ -39,10 +44,12 @@ export function ProbabilityMeter({
         <span>100%</span>
       </div>
       <dl className="facts">
-        <div>
-          <dt>All required skills met</dt>
-          <dd>{probabilityWord(mustHaveAll)}</dd>
-        </div>
+        {SKILL_LEVELS.map(({ key, label }) => (
+          <div key={key}>
+            <dt>{label}</dt>
+            <dd>{probabilityWord(skillsMet[key])}</dd>
+          </div>
+        ))}
         <div>
           <dt>Experience matches</dt>
           <dd>{probabilityWord(expMatch)}</dd>

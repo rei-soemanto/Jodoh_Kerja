@@ -23,7 +23,9 @@ def test_no_problem_starts_solved() -> None:
 
 def test_the_first_problems_meet_the_target() -> None:
     settings = replace(load_settings(), problems=8)
-    results = measure(random_problems(load_graph(), settings), brute_force_maximum=8)
+    results = measure(
+        random_problems(load_graph(), settings), brute_force_maximum=12, networkx_maximum=14
+    )
     totals = summary(results)
     assert totals["problems"] == 8
     assert totals["brute_force_problems"] > 0
@@ -33,6 +35,8 @@ def test_the_first_problems_meet_the_target() -> None:
 @pytest.mark.parametrize("column", ["ucs_hours", "networkx_hours"])
 def test_a_different_cost_misses_the_target(column: str) -> None:
     settings = replace(load_settings(), problems=3)
-    results = measure(random_problems(load_graph(), settings), brute_force_maximum=0)
+    results = measure(
+        random_problems(load_graph(), settings), brute_force_maximum=0, networkx_maximum=16
+    )
     results.loc[0, column] -= 1
     assert not target_met(summary(results))

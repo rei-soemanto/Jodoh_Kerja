@@ -31,6 +31,6 @@
   },
   "ignoredWords": [
     "dan", "atau", "serta", "dengan", "untuk", "yang", "di", "ke", "dari", "pada", "dalam", "seperti", "termasuk", "dll", "lainnya", "sejenis", "sejenisnya", "maupun", "baik", "mampu", "memiliki", "menguasai", "memahami", "pemahaman", "pengetahuan", "kemampuan", "pengalaman", "berpengalaman", "terbiasa", "mahir", "dasar", "minimal", "tahun", "bulan", "alat", "memakai", "menggunakan", "lowongan", "syarat", "persyaratan", "kualifikasi", "tugas", "tanggung", "jawab", "hal", "baru", "lulusan", "terbuka",
-    "and", "or", "with", "for", "the", "a", "an", "of", "in", "on", "to", "such", "as", "e.g", "i.e", "etc", "including", "other", "similar", "experience", "experienced", "knowledge", "understanding", "skills", "skill", "ability", "proficiency", "proficient", "familiar", "familiarity", "strong", "good", "basic", "advanced", "years", "year", "using", "use", "tools", "tool", "framework", "frameworks", "requirements", "requirement", "qualifications", "responsibilities"
+    "and", "or", "with", "for", "the", "a", "an", "of", "in", "on", "to", "such", "as", "e.g", "i.e", "etc", "including", "other", "similar", "experience", "experienced", "knowledge", "understanding", "skills", "skill", "ability", "proficiency", "proficient", "familiar", "familiarity", "strong", "good", "basic", "advanced", "years", "year", "using", "use", "tools", "tool", "framework", "frameworks", "requirements", "requirement", "qualifications", "responsibilities", "min", "max", "maks", "gpa", "ipk"
   ]
 }

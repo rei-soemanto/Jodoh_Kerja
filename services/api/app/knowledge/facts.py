@@ -1,9 +1,11 @@
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from app.knowledge.graph import SkillGraph
+from app.normalise.names import name_key
 from app.normalise.normalise import UNKNOWN, SkillMention
 from app.perception.config import load_settings
+from app.perception.results import Phrase
 from app.schemas import RuleId
 
 USER = "user"
@@ -35,9 +37,18 @@ class FactBase:
     requirements: tuple[Requirement, ...]
     practice: str | None
     practice_confidence: float
+    named: Mapping[str, float] = field(default_factory=dict)
+    other_phrases: tuple[str, ...] = ()
 
     def known(self, skill_id: str) -> bool:
         return self.graph.knows(skill_id)
+
+    def named_confidence(self, name: str) -> float | None:
+        wanted = f" {name_key(name)} "
+        return max(
+            (confidence for key, confidence in self.named.items() if wanted in f" {key} "),
+            default=None,
+        )
 
 
 def stronger(current: Belief | None, candidate: Belief) -> bool:
@@ -69,6 +80,8 @@ def posting_requirements(
     kept: dict[str, Requirement] = {}
     for mention in mentions:
         known = graph.knows(mention.skill_id)
+        if not known and not mention.named:
+            continue
         key = mention.skill_id if known else f"{UNKNOWN}:{mention.text.casefold()}"
         requirement = Requirement(
             skill_id=mention.skill_id if known else UNKNOWN,
@@ -90,24 +103,53 @@ def posting_requirements(
     return tuple(kept.values())
 
 
+def unnamed_phrases(
+    mentions: Sequence[SkillMention],
+    graph: SkillGraph,
+    requirements: Sequence[Requirement],
+) -> tuple[str, ...]:
+    shown = [f" {name_key(requirement.name)} " for requirement in requirements]
+    return tuple(
+        dict.fromkeys(
+            mention.text
+            for mention in mentions
+            if not mention.named
+            and not graph.knows(mention.skill_id)
+            and not any(f" {name_key(mention.text)} " in name for name in shown)
+        )
+    )
+
+
+def named_in_cv(names: Sequence[Phrase]) -> dict[str, float]:
+    named: dict[str, float] = {}
+    for phrase in names:
+        key = name_key(phrase.text)
+        named[key] = max(named.get(key, 0.0), phrase.confidence)
+    return named
+
+
 def build_facts(
     cv_mentions: Sequence[SkillMention],
     posting_mentions: Sequence[SkillMention],
     graph: SkillGraph,
     threshold: float | None = None,
     practice: str | None = None,
+    names: Sequence[Phrase] = (),
 ) -> FactBase:
     settings = load_settings()
     limit = settings.uncertain_threshold if threshold is None else threshold
     has, possible = cv_beliefs(cv_mentions, graph, limit)
+    requirements = posting_requirements(posting_mentions, graph, limit)
     return FactBase(
         graph=graph,
         threshold=limit,
         has=has,
         possible=possible,
-        requirements=posting_requirements(posting_mentions, graph, limit),
+        requirements=requirements,
         practice=practice,
         practice_confidence=settings.soft_skill_confidence,
+        named=named_in_cv(names),
+        other_phrases=unnamed_phrases(posting_mentions, graph, requirements),
     )
 
 

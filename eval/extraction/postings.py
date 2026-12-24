@@ -1,6 +1,7 @@
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 import pandas as pd
 
@@ -12,6 +13,7 @@ from extraction.baseline import keyword_skills
 from extraction.scores import Counts, compare_sets, score_row, total
 
 POSTINGS_DIR = ROOT / "data" / "postings"
+HOLDOUT_DIR = POSTINGS_DIR / "holdout"
 FLYERS_DIR = ROOT / "data" / "flyers"
 LANGUAGES = {"en": "English", "id": "Indonesian"}
 
@@ -26,9 +28,9 @@ class Posting:
     skills: frozenset[str]
 
 
-def load_postings() -> list[Posting]:
+def load_postings(folder: Path = POSTINGS_DIR) -> list[Posting]:
     postings = []
-    for path in sorted(POSTINGS_DIR.glob("*.json")):
+    for path in sorted(folder.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         skills = frozenset([*data["mustHave"], *data["preferred"]])
         postings.append(Posting(data["id"], data["lang"], data["text"], skills))

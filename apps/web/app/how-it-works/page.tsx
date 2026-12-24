@@ -24,13 +24,13 @@ const STAGES = [
   {
     name: "Matching",
     kind: "Our code",
-    detail: "Forward and backward chaining over rules R1 to R8.",
+    detail: "Forward and backward chaining over rules R1 to R9.",
     by: "Our code",
   },
   {
     name: "Working out the chance",
     kind: "Our code",
-    detail: "Bayesian network inference.",
+    detail: "A Bayesian network over how many required skills you meet and your experience.",
     by: "Our code",
   },
   {

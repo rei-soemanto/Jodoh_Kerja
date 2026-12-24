@@ -9,10 +9,11 @@ import pytest
 
 DATA_DIR = Path(__file__).resolve().parents[4] / "data"
 POSTING_DIR = DATA_DIR / "postings"
+HOLDOUT_DIR = POSTING_DIR / "holdout"
 FLYER_INDEX = DATA_DIR / "flyers" / "flyers.csv"
 SKILLS_FILE = DATA_DIR / "skills" / "skills.json"
 TOKEN = re.compile(r"[A-Za-z0-9]+(?:[.'][A-Za-z0-9]+)*[+#]*|[^\sA-Za-z0-9]")
-POSTING_ID = re.compile(r"^(en|id)-(0[1-9]|1[0-5])$")
+POSTING_ID = re.compile(r"^(en|id)-(0[1-9]|1[0-5]|h0[1-6])$")
 FIELDS = {"id", "lang", "source", "text", "tokens", "labels", "mustHave", "preferred", "unknown"}
 LABELS = {"O", "B-SKILL", "I-SKILL"}
 EMAIL = re.compile(r"\S+@\S+\.\w+")
@@ -21,11 +22,25 @@ LINK = re.compile(r"https?://|www\.")
 INVISIBLE = re.compile("[﻿​‌‍⁠­ ]")
 
 
+def read_postings(folder: Path) -> list[dict[str, Any]]:
+    return [json.loads(path.read_text(encoding="utf-8")) for path in sorted(folder.glob("*.json"))]
+
+
 @pytest.fixture(scope="module")
-def postings() -> list[dict[str, Any]]:
-    return [
-        json.loads(path.read_text(encoding="utf-8")) for path in sorted(POSTING_DIR.glob("*.json"))
-    ]
+def development() -> list[dict[str, Any]]:
+    return read_postings(POSTING_DIR)
+
+
+@pytest.fixture(scope="module")
+def holdout() -> list[dict[str, Any]]:
+    return read_postings(HOLDOUT_DIR)
+
+
+@pytest.fixture(scope="module")
+def postings(
+    development: list[dict[str, Any]], holdout: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    return [*development, *holdout]
 
 
 @pytest.fixture(scope="module")
@@ -33,10 +48,15 @@ def skill_ids() -> set[str]:
     return {skill["id"] for skill in json.loads(SKILLS_FILE.read_text(encoding="utf-8"))["skills"]}
 
 
-def test_there_are_fifteen_postings_in_each_language(postings: list[dict[str, Any]]) -> None:
-    ids = sorted(posting["id"] for posting in postings)
+def test_there_are_fifteen_postings_in_each_language(development: list[dict[str, Any]]) -> None:
+    ids = sorted(posting["id"] for posting in development)
     expected = sorted(f"{lang}-{n:02d}" for lang in ("en", "id") for n in range(1, 16))
     assert ids == expected
+
+
+def test_there_are_six_holdout_postings_in_each_language(holdout: list[dict[str, Any]]) -> None:
+    ids = sorted(posting["id"] for posting in holdout)
+    assert ids == sorted(f"{lang}-h{n:02d}" for lang in ("en", "id") for n in range(1, 7))
 
 
 def test_every_posting_has_the_contract_fields(postings: list[dict[str, Any]]) -> None:
@@ -44,7 +64,8 @@ def test_every_posting_has_the_contract_fields(postings: list[dict[str, Any]]) -
         assert set(posting) == FIELDS, posting.get("id")
         assert POSTING_ID.fullmatch(posting["id"])
         assert posting["lang"] == posting["id"][:2]
-        assert (POSTING_DIR / f"{posting['id']}.json").is_file()
+        folder = HOLDOUT_DIR if posting["id"][3] == "h" else POSTING_DIR
+        assert (folder / f"{posting['id']}.json").is_file()
 
 
 def test_every_posting_keeps_a_distinct_public_source(postings: list[dict[str, Any]]) -> None:
@@ -102,11 +123,11 @@ def test_the_text_holds_no_contact_details(postings: list[dict[str, Any]]) -> No
 
 
 def test_the_flyer_index_matches_the_indonesian_postings(
-    postings: list[dict[str, Any]],
+    development: list[dict[str, Any]],
 ) -> None:
     with FLYER_INDEX.open(encoding="utf-8", newline="") as handle:
         rows = {row["posting"]: row for row in csv.DictReader(handle)}
-    indonesian = {posting["id"]: posting for posting in postings if posting["lang"] == "id"}
+    indonesian = {posting["id"]: posting for posting in development if posting["lang"] == "id"}
     assert set(rows) == set(indonesian)
     for posting_id, posting in indonesian.items():
         digest = hashlib.sha256(posting["text"].encode("utf-8")).hexdigest()

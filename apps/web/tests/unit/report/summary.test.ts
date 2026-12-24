@@ -54,8 +54,19 @@ test("the table row is shown only when both inputs are certain", () => {
   expect(probabilityWord(0.5)).toBe("0.5");
   expect(probabilityWord(0.0001)).toBe("Below 0.01");
   expect(probabilityWord(0.9999)).toBe("Above 0.99");
-  expect(tableRow({ pass: 0.1, mustHaveAll: 0, expMatch: 1 })).toBe("P = 0.10");
-  expect(tableRow({ pass: 0.2, mustHaveAll: 0.4, expMatch: 1 })).toBeNull();
+  const few = { all: 0, most: 0, some: 0, few: 1 };
+  const mixed = { all: 0.4, most: 0.6, some: 0, few: 0 };
+  expect(tableRow({ pass: 0.08, skillsMet: few, expMatch: 1 })).toBe(
+    "P = 0.08",
+  );
+  expect(tableRow({ pass: 0.67, skillsMet: mixed, expMatch: 1 })).toBeNull();
+  expect(tableRow({ pass: 0.06, skillsMet: few, expMatch: 0.5 })).toBeNull();
+});
+
+test("a skill matched by name says so", () => {
+  const named = skill("unknown", "matched", { name: "Grafana" });
+  expect(skillSource(named)).toBe("Matched by name in your CV");
+  expect(skillSource(skill("python", "matched"))).toBe("In your CV");
 });
 
 test("a step says what it covers", () => {

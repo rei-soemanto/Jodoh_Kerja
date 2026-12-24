@@ -17,5 +17,5 @@ test("the home page shows the sample result with its numbers", () => {
   render(<HomePage />);
   expect(screen.getByText("1 of 4 required skills matched")).toBeDefined();
   expect(screen.getByText("24 hours")).toBeDefined();
-  expect(screen.getByText("10%")).toBeDefined();
+  expect(screen.getByText("8%")).toBeDefined();
 });

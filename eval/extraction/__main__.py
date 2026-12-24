@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -13,6 +14,7 @@ from extraction.nerskill import (
     sentence_scores,
 )
 from extraction.postings import (
+    HOLDOUT_DIR,
     Posting,
     load_postings,
     missing_flyers,
@@ -64,7 +66,18 @@ def evaluation_five(postings: list[Posting], settings: dict[str, float]) -> None
     print(f"F1 drop from OCR: {drop:.4f}, {'target met' if met else 'target not met'}")
 
 
-def main() -> None:
+def evaluate_holdout() -> None:
+    rows = read_postings(load_postings(HOLDOUT_DIR))
+    write(rows, "extraction-holdout-postings.csv")
+    scores = posting_scores(rows)
+    write(scores, "extraction-holdout.csv")
+    print(scores.to_string(index=False))
+
+
+def main(arguments: list[str]) -> None:
+    if arguments == ["holdout"]:
+        evaluate_holdout()
+        return
     settings = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
     postings = load_postings()
     evaluation_one(postings, settings)
@@ -72,4 +85,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

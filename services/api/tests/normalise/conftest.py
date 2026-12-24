@@ -51,8 +51,8 @@ def embedder() -> FakeEmbedder:
         {
             "Amazon Cloud": ("Amazon Web Services", 0.92),
             "keamanan sistem informasi": ("keamanan informasi", 0.95),
-            "Ruby on Rails": ("Node.js", 0.81),
-            "Angular": ("React", 0.75),
+            "Phoenix Framework": ("Node.js", 0.81),
+            "Svelte": ("React", 0.75),
             "Apps": ("aplikasi Android", 0.85),
         }
     )

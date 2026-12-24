@@ -62,7 +62,13 @@ class Pipeline:
             cv_mentions = self.normalise(cv.phrases)
             posting_mentions = self.normalise(posting.phrases)
         facts = forward_chain(
-            build_facts(cv_mentions, posting_mentions, self.graph(), practice=cv.practice)
+            build_facts(
+                cv_mentions,
+                posting_mentions,
+                self.graph(),
+                practice=cv.practice,
+                names=cv.names,
+            )
         )
         skills = explain(facts)
         decision = decide(skills)
@@ -81,6 +87,7 @@ class Pipeline:
             verdict=decision.verdict,
             rules_used=decision.rules_used,
             skills=skills,
+            other_phrases=list(facts.other_phrases),
             experience=experience,
             probability=probability,
             learning_suggestions=suggestions,

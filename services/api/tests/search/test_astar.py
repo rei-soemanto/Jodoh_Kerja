@@ -6,6 +6,7 @@ import pytest
 from app.knowledge.facts import FactBase, build_facts, forward_chain
 from app.knowledge.graph import SkillGraph, graph_from, load_graph
 from app.normalise.normalise import UNKNOWN, SkillMention
+from app.perception.results import Phrase
 from app.search.astar import plan_path, suggest
 from app.search.problem import LearningProblem, problem_for
 from tests.knowledge.cases import CASES, mention
@@ -109,7 +110,7 @@ def test_nothing_to_learn_gives_an_empty_plan() -> None:
 def test_unknown_and_preferred_requirements_are_left_out() -> None:
     posting = [
         mention("python"),
-        mention(UNKNOWN, text="Kubernetes"),
+        mention(UNKNOWN, text="Grafana"),
         mention("docker", must_have=False),
     ]
     assert suggest(facts_for([mention("python")], posting)).steps == []
@@ -152,9 +153,16 @@ def test_the_node_limit_falls_back_to_greedy_search() -> None:
     assert {entry.skill_id for entry in suggestions.steps} >= {"sql", "pandas", "tableau"}
 
 
+def test_a_tool_mentioned_by_name_only_never_becomes_a_target() -> None:
+    names = [Phrase("Grafana", "tool", 0.6, "cv")]
+    asked = [mention(UNKNOWN, text="Grafana"), mention("sql")]
+    facts = forward_chain(build_facts([], asked, load_graph(), 0.7, names=names))
+    assert [entry.skill_id for entry in suggest(facts).steps] == ["sql"]
+
+
 def test_a_target_outside_the_graph_is_rejected() -> None:
     with pytest.raises(ValueError):
-        plan_path(facts_for([], []), ["kubernetes"], load_graph())
+        plan_path(facts_for([], []), ["grafana"], load_graph())
 
 
 @pytest.mark.parametrize("seed", range(40))

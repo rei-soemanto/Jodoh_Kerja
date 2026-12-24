@@ -2,7 +2,7 @@ import asyncio
 import logging
 import threading
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -53,6 +53,7 @@ def fake_normalise(phrases: Sequence[Phrase]) -> list[SkillMention]:
             must_have=phrase.must_have,
             matched_by=None,
             similarity=None,
+            named=phrase.text != "kebutuhan",
         )
         for phrase in phrases
     ]
@@ -141,8 +142,11 @@ def test_match_returns_the_fixture_report(world: World, name: str) -> None:
     expected.pop("sessionId")
     for key in ("skills", "verdict", "rulesUsed", "experience", "learningSuggestions", "warnings"):
         assert report[key] == expected[key]
-    for key, value in expected["probability"].items():
-        assert report["probability"][key] == pytest.approx(value, abs=1e-5)
+    assert report["probability"]["pass"] == pytest.approx(expected["probability"]["pass"], abs=1e-5)
+    assert report["probability"]["skillsMet"] == pytest.approx(
+        expected["probability"]["skillsMet"], abs=1e-5
+    )
+    assert report["probability"]["expMatch"] == expected["probability"]["expMatch"]
 
 
 def test_a_session_is_kept_until_it_is_deleted(world: World) -> None:
@@ -178,9 +182,10 @@ def test_correcting_the_experience_recomputes_only_the_probability(world: World)
         "foundYears": 1,
     }
     assert corrected["probability"]["expMatch"] == 0
-    must_have_all = report["probability"]["mustHaveAll"]
+    met = report["probability"]["skillsMet"]
+    assert corrected["probability"]["skillsMet"] == met
     assert corrected["probability"]["pass"] == pytest.approx(
-        must_have_all * 0.35 + (1 - must_have_all) * 0.03
+        met["all"] * 0.55 + met["most"] * 0.35 + met["some"] * 0.15 + met["few"] * 0.04
     )
     for key in ("verdict", "skills", "learningSuggestions"):
         assert corrected[key] == report[key]
@@ -209,14 +214,45 @@ def test_an_unclear_experience_warns_until_the_user_sets_it(world: World) -> Non
 
 def test_an_unknown_requirement_adds_a_warning(world: World) -> None:
     case = CASES["junior-data-analyst"]
-    phrases = [*as_phrases(case.posting, "posting"), Phrase("Kubernetes", "skill", 0.9, "posting")]
-    world.posting_reader.add("with kubernetes", Extraction(phrases, None, []))
+    phrases = [*as_phrases(case.posting, "posting"), Phrase("Grafana", "skill", 0.9, "posting")]
+    world.posting_reader.add("with grafana", Extraction(phrases, None, []))
     report = world.client.post(
         "/match",
-        data={"cvText": text_of("cvs", "junior-data-analyst"), "postingText": "with kubernetes"},
+        data={"cvText": text_of("cvs", "junior-data-analyst"), "postingText": "with grafana"},
     ).json()
     assert report["skills"][-1]["status"] == "unknown"
     assert "unknown_requirement" in [warning["code"] for warning in report["warnings"]]
+
+
+def test_a_skill_outside_the_graph_is_matched_by_its_name_in_the_cv(world: World) -> None:
+    case = CASES["backend-developer"]
+    listed = replace(cv_extraction(case), names=(Phrase("Grafana", "listed", 0.98, "cv"),))
+    asked = [*as_phrases(case.posting, "posting"), Phrase("grafana", "tool", 0.98, "posting")]
+    world.cv_reader.add("cv with grafana", listed)
+    world.posting_reader.add("wants grafana", Extraction(asked, None, []))
+    report = world.client.post(
+        "/match", data={"cvText": "cv with grafana", "postingText": "wants grafana"}
+    ).json()
+    grafana = next(skill for skill in report["skills"] if skill["name"] == "grafana")
+    assert grafana["status"] == "matched"
+    assert [entry["rule"] for entry in grafana["trace"]] == ["R9"]
+    assert report["verdict"] == "qualified"
+    assert "R9" in report["rulesUsed"]
+    assert report["warnings"] == []
+
+
+def test_text_that_names_no_tool_is_reported_but_not_counted(world: World) -> None:
+    case = CASES["backend-developer"]
+    plain = post_case(world.client, "backend-developer")
+    phrases = [*as_phrases(case.posting, "posting"), Phrase("kebutuhan", "skill", 0.9, "posting")]
+    world.posting_reader.add("with noise", Extraction(phrases, 1, []))
+    noisy = world.client.post(
+        "/match",
+        data={"cvText": text_of("cvs", "backend-developer"), "postingText": "with noise"},
+    ).json()
+    assert noisy["otherPhrases"] == ["kebutuhan"]
+    for key in ("verdict", "skills", "probability"):
+        assert noisy[key] == plain[key]
 
 
 def test_reaching_the_node_limit_adds_a_warning(

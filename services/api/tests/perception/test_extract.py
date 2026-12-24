@@ -252,14 +252,14 @@ def test_skill_names_the_models_miss_are_still_found(
     )
     phrases = by_text(extract_cv(text, silent_models(make_models), cache).phrases)
     assert set(phrases) == {"Docker", "Python", "Microsoft Excel", "Tableau"}
-    assert phrases["Python"].confidence == 0.9
-    assert phrases["Microsoft Excel"].confidence == 0.9
+    assert phrases["Python"].confidence == 0.98
+    assert phrases["Microsoft Excel"].confidence == 0.98
     assert phrases["Docker"].confidence == 0.6
     assert phrases["Tableau"].confidence == 0.6
 
 
 @pytest.mark.parametrize(
-    ("text", "expected"), [("KEAHLIAN\nPython, Docker", 0.9), ("Docker", 0.62)]
+    ("text", "expected"), [("KEAHLIAN\nPython, Docker", 0.98), ("Docker", 0.62)]
 )
 def test_a_name_the_model_also_tags_keeps_the_higher_confidence(
     make_models: Callable[..., Models], cache: PerceptionCache, text: str, expected: float
@@ -274,7 +274,7 @@ def test_every_skills_heading_counts(
 ) -> None:
     text = f"{heading}\nPython\nPendidikan\nSQL dasar"
     phrases = by_text(extract_cv(text, silent_models(make_models), cache).phrases)
-    assert phrases["Python"].confidence == 0.9
+    assert phrases["Python"].confidence == 0.98
     assert phrases["SQL"].confidence == 0.6
 
 
@@ -283,7 +283,7 @@ def test_short_skill_names_are_found_in_a_posting(
 ) -> None:
     text = "Syarat\n- Scripting (Python/Bash/Go)\n- Pernah ikut go-live aplikasi\n"
     phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
-    assert set(phrases) == {"Python", "Go"}
+    assert set(phrases) == {"Python", "Bash", "Go"}
     assert phrases["Go"].must_have is True
 
 
@@ -306,6 +306,28 @@ def test_only_requirement_sections_are_read_when_the_post_has_them(
     )
     phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
     assert set(phrases) == {"Python", "SQL"}
+
+
+def test_headings_still_count_when_the_bullets_are_lost(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    text = "Designer\nWho you are\nFluent in Figma\nNice to have\nDocker\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert {name: phrase.must_have for name, phrase in phrases.items()} == {
+        "Figma": True,
+        "Docker": False,
+    }
+
+
+def test_a_post_with_only_an_optional_section_is_read_whole(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    text = "Kami butuh orang yang menguasai Python\nNilai plus:\n- Docker\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert {name: phrase.must_have for name, phrase in phrases.items()} == {
+        "Python": True,
+        "Docker": False,
+    }
 
 
 def test_a_post_without_requirement_headings_is_read_whole(
@@ -338,6 +360,43 @@ def test_a_labelled_bullet_does_not_start_a_section(
     assert {"Python", "Docker", "SQL"} <= set(phrases)
 
 
+@pytest.mark.parametrize(
+    "wrapped",
+    [
+        "- Pengalaman 1 tahun di\nbidang operasional",
+        "- Pengalaman 1 tahun di\n\nbidang operasional",
+        "- Pengalaman 1 tahun mengelola sistem\ndan aplikasi internal",
+        "- Menguasai Git dan\nSQL Server",
+        "- Menguasai Git, MySQL,\nSQL Server",
+        "- Menguasai salah satu dari\nBahasa Pemrograman Berikut:",
+    ],
+)
+def test_a_wrapped_line_does_not_end_the_section(
+    make_models: Callable[..., Models], cache: PerceptionCache, wrapped: str
+) -> None:
+    text = f"Persyaratan:\n{wrapped}\n- Python\n- Docker\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert {"Python", "Docker"} <= set(phrases)
+
+
+def test_a_wrapped_line_keeps_the_optional_section(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    text = "Requirements:\n- Python\nNice to have:\n- Worked with\ncloud tools\n- Docker\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert phrases["Python"].must_have is True
+    assert phrases["Docker"].must_have is False
+
+
+@pytest.mark.parametrize("heading", ["Yang kami tawarkan", "What you get", "Benefits"])
+def test_an_unknown_heading_after_a_bullet_still_ends_the_section(
+    make_models: Callable[..., Models], cache: PerceptionCache, heading: str
+) -> None:
+    text = f"Persyaratan:\n- Menguasai Python\n{heading}\n- Belajar Docker\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert set(phrases) == {"Python"}
+
+
 def test_names_in_a_posting_keep_the_preference_and_ocr_confidence(
     make_models: Callable[..., Models], cache: PerceptionCache, make_png: Callable[..., bytes]
 ) -> None:
@@ -353,3 +412,23 @@ def test_names_in_a_posting_keep_the_preference_and_ocr_confidence(
     assert phrases["Kotlin"].must_have is True
     assert phrases["Kotlin"].ocr_confidence == 0.4
     assert phrases["Flutter"].must_have is False
+
+
+def test_a_posting_shows_tools_the_models_miss(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    text = "Syarat\n- Terbiasa dengan Grafana dan CI/CD\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert set(phrases) == {"Grafana", "CI/CD"}
+    assert phrases["Grafana"].label == "tool"
+
+
+def test_the_cv_keeps_every_listed_item_as_a_name(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    text = "KEAHLIAN\nMonitoring: Zabbix, Fiori\n\nPROYEK\nDashboard Grafana untuk toko\n"
+    extraction = extract_cv(text, silent_models(make_models), cache)
+    names = {phrase.text: phrase.confidence for phrase in extraction.names}
+    assert extraction.phrases == []
+    assert names["Zabbix"] == names["Fiori"] == 0.98
+    assert names["Grafana"] == 0.6

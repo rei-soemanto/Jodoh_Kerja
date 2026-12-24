@@ -14,7 +14,9 @@ ALGORITHMS: dict[Algorithm, str] = {"astar": "A*", "ucs": "UCS", "bfs": "BFS"}
 TOLERANCE = 1e-9
 
 
-def measure(problems: Sequence[LearningProblem], brute_force_maximum: int) -> pd.DataFrame:
+def measure(
+    problems: Sequence[LearningProblem], brute_force_maximum: int, networkx_maximum: int
+) -> pd.DataFrame:
     rows = []
     for number, problem in enumerate(problems, start=1):
         row: dict[str, object] = {
@@ -26,9 +28,11 @@ def measure(problems: Sequence[LearningProblem], brute_force_maximum: int) -> pd
             outcome = search(problem, algorithm)
             row[f"{algorithm}_hours"] = sum(problem.cost(skill) for skill in outcome.path)
             row[f"{algorithm}_nodes"] = outcome.nodes_expanded
-        row["networkx_hours"] = networkx_cost(problem)
-        small = len(problem.relevant - problem.start) <= brute_force_maximum
-        row["brute_force_hours"] = brute_force_cost(problem) if small else None
+        size = len(problem.relevant - problem.start)
+        row["networkx_hours"] = networkx_cost(problem) if size <= networkx_maximum else None
+        row["brute_force_hours"] = (
+            brute_force_cost(problem) if size <= brute_force_maximum else None
+        )
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -39,10 +43,14 @@ def same(left: pd.Series, right: pd.Series) -> pd.Series:
 
 def summary(results: pd.DataFrame) -> dict[str, float]:
     checked = results[results["brute_force_hours"].notna()]
+    in_library = results[results["networkx_hours"].notna()]
     return {
         "problems": len(results),
         "astar_equals_ucs": int(same(results["astar_hours"], results["ucs_hours"]).sum()),
-        "astar_equals_networkx": int(same(results["astar_hours"], results["networkx_hours"]).sum()),
+        "networkx_problems": len(in_library),
+        "astar_equals_networkx": int(
+            same(in_library["astar_hours"], in_library["networkx_hours"]).sum()
+        ),
         "brute_force_problems": len(checked),
         "astar_equals_brute_force": int(
             same(checked["astar_hours"], checked["brute_force_hours"]).sum()
@@ -64,7 +72,7 @@ def summary(results: pd.DataFrame) -> dict[str, float]:
 def target_met(totals: dict[str, float]) -> bool:
     return (
         totals["astar_equals_ucs"] == totals["problems"]
-        and totals["astar_equals_networkx"] == totals["problems"]
+        and totals["astar_equals_networkx"] == totals["networkx_problems"]
         and totals["astar_equals_brute_force"] == totals["brute_force_problems"]
         and totals["astar_more_nodes_than_ucs"] == 0
         and totals["astar_total_nodes"] < totals["ucs_total_nodes"]

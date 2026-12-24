@@ -84,6 +84,7 @@
       ]
     }
   ],
+  "otherPhrases": [],
   "experience": {
     "match": true,
     "source": "extracted",
@@ -91,8 +92,13 @@
     "foundYears": null
   },
   "probability": {
-    "pass": 0.1,
-    "mustHaveAll": 0,
+    "pass": 0.08,
+    "skillsMet": {
+      "all": 0,
+      "most": 0,
+      "some": 0,
+      "few": 1
+    },
     "expMatch": 1
   },
   "learningSuggestions": {

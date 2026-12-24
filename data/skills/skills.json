@@ -1,5 +1,5 @@
 {
-  "source": "Skills chosen from Handayani (2026), Job Skill Requirements from IT Job Advertisements, Indonesian IT Sector (2025), Mendeley Data V2, https://doi.org/10.17632/zzy8v7ggkz.2, CC BY 4.0",
+  "source": "Skills chosen from Handayani (2026), Job Skill Requirements from IT Job Advertisements, Indonesian IT Sector (2025), Mendeley Data V2, https://doi.org/10.17632/zzy8v7ggkz.2, CC BY 4.0; tools added by demand in O*NET 30.1 Technology Skills, CC BY 4.0, https://www.onetcenter.org/database.html, and in the postings in data/postings",
   "skills": [
     {
       "id": "python",
@@ -711,6 +711,438 @@
       ],
       "hours": 20,
       "hoursSource": "https://www.coursera.org/learn/agile-project-management",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "csharp",
+      "name": "C#",
+      "aliases": [
+        "C Sharp",
+        "CSharp",
+        "bahasa C#"
+      ],
+      "hours": 15,
+      "hoursSource": "https://www.codecademy.com/learn/learn-c-sharp",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "aliases": [
+        "CPP",
+        "bahasa C++"
+      ],
+      "hours": 11,
+      "hoursSource": "https://www.codecademy.com/learn/learn-c-plus-plus",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "aliases": [
+        "Ruby language",
+        "bahasa Ruby"
+      ],
+      "hours": 9,
+      "hoursSource": "https://www.codecademy.com/learn/learn-ruby",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "aliases": [
+        "ASP.NET",
+        "ASP.NET Core",
+        ".NET Core",
+        ".NET Framework",
+        "dotnet",
+        "dot net"
+      ],
+      "hours": 25,
+      "hoursSource": "https://www.codecademy.com/learn/asp-net",
+      "implies": [
+        "csharp"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "csharp"
+      ]
+    },
+    {
+      "id": "angular",
+      "name": "Angular",
+      "aliases": [
+        "AngularJS",
+        "Angular.js"
+      ],
+      "hours": 19,
+      "hoursSource": "https://www.codecademy.com/learn/learn-angular",
+      "implies": [
+        "typescript",
+        "web-development"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "typescript"
+      ]
+    },
+    {
+      "id": "jquery",
+      "name": "jQuery",
+      "aliases": [
+        "jQuery UI"
+      ],
+      "hours": 4,
+      "hoursSource": "https://www.codecademy.com/learn/learn-jquery",
+      "implies": [
+        "javascript"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "shell-scripting",
+      "name": "Shell scripting",
+      "aliases": [
+        "Bash",
+        "Bash scripting",
+        "shell script",
+        "Unix shell"
+      ],
+      "hours": 1,
+      "hoursSource": "https://www.codecademy.com/learn/bash-scripting",
+      "implies": [],
+      "equivalent": [],
+      "prereq": [
+        "linux"
+      ]
+    },
+    {
+      "id": "powershell",
+      "name": "PowerShell",
+      "aliases": [
+        "Microsoft PowerShell",
+        "Windows PowerShell"
+      ],
+      "hours": 6,
+      "hoursSource": "https://www.codecademy.com/learn/learn-powershell",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "sql-server",
+      "name": "Microsoft SQL Server",
+      "aliases": [
+        "SQL Server",
+        "MS SQL Server",
+        "MSSQL",
+        "MS SQL",
+        "T-SQL",
+        "Transact-SQL"
+      ],
+      "hours": 15,
+      "hoursSource": "https://www.coursera.org/learn/data-manipulation-and-transactions-in-sql-server",
+      "implies": [],
+      "equivalent": [
+        "sql"
+      ],
+      "prereq": [
+        "sql"
+      ]
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "aliases": [
+        "Redis cache"
+      ],
+      "hours": 6,
+      "hoursSource": "https://www.coursera.org/learn/master-redis-fundamentals-for-high-performance-data-storage",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "apache-spark",
+      "name": "Apache Spark",
+      "aliases": [
+        "PySpark",
+        "Spark SQL"
+      ],
+      "hours": 20,
+      "hoursSource": "https://www.coursera.org/learn/introduction-to-big-data-with-spark-hadoop",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "power-bi",
+      "name": "Power BI",
+      "aliases": [
+        "PowerBI",
+        "Microsoft Power BI"
+      ],
+      "hours": 27,
+      "hoursSource": "https://www.coursera.org/learn/data-analysis-and-visualization-with-power-bi",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "azure",
+      "name": "Microsoft Azure",
+      "aliases": [
+        "Azure",
+        "Azure Cloud",
+        "MS Azure"
+      ],
+      "hours": 10,
+      "hoursSource": "https://www.coursera.org/learn/microsoft-azure-cloud-services",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "google-cloud",
+      "name": "Google Cloud",
+      "aliases": [
+        "Google Cloud Platform",
+        "GCP"
+      ],
+      "hours": 8,
+      "hoursSource": "https://www.coursera.org/learn/gcp-fundamentals",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "aliases": [
+        "K8s"
+      ],
+      "hours": 14,
+      "hoursSource": "https://www.coursera.org/learn/kubernetes-for-absolute-beginners",
+      "implies": [],
+      "equivalent": [],
+      "prereq": [
+        "docker"
+      ]
+    },
+    {
+      "id": "terraform",
+      "name": "Terraform",
+      "aliases": [
+        "HashiCorp Terraform"
+      ],
+      "hours": 16,
+      "hoursSource": "https://www.coursera.org/learn/terraform-for-the-absolute-beginner",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "ansible",
+      "name": "Ansible",
+      "aliases": [
+        "Red Hat Ansible"
+      ],
+      "hours": 11,
+      "hoursSource": "https://www.coursera.org/learn/ansible-for-the-absolute-beginners",
+      "implies": [],
+      "equivalent": [],
+      "prereq": [
+        "linux"
+      ]
+    },
+    {
+      "id": "jenkins",
+      "name": "Jenkins",
+      "aliases": [
+        "Jenkins CI"
+      ],
+      "hours": 4,
+      "hoursSource": "https://www.coursera.org/learn/jenkins-for-beginners",
+      "implies": [
+        "ci-cd"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "git"
+      ]
+    },
+    {
+      "id": "windows-server",
+      "name": "Windows Server",
+      "aliases": [
+        "Microsoft Windows Server",
+        "MS Windows Server"
+      ],
+      "hours": 13,
+      "hoursSource": "https://www.coursera.org/learn/windows-server-management-security",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "microsoft-365",
+      "name": "Microsoft 365",
+      "aliases": [
+        "Office 365",
+        "M365",
+        "O365"
+      ],
+      "hours": 18,
+      "hoursSource": "https://www.coursera.org/learn/the-microsoft-365-ecosystem",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "fortigate",
+      "name": "FortiGate",
+      "aliases": [
+        "Fortinet",
+        "Fortinet FortiGate",
+        "FortiGate firewall"
+      ],
+      "hours": 7,
+      "hoursSource": "https://www.coursera.org/learn/fortigate-administrator",
+      "implies": [
+        "computer-networking"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "computer-networking"
+      ]
+    },
+    {
+      "id": "jira",
+      "name": "Jira",
+      "aliases": [
+        "Atlassian Jira",
+        "Jira Software"
+      ],
+      "hours": 13,
+      "hoursSource": "https://www.coursera.org/learn/agile-atlassian-jira",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "postman",
+      "name": "Postman",
+      "aliases": [
+        "Postman API"
+      ],
+      "hours": 6,
+      "hoursSource": "https://www.coursera.org/learn/packt-postman-tutorial-getting-started-with-api-testing-rvdov",
+      "implies": [],
+      "equivalent": [],
+      "prereq": [
+        "rest-api"
+      ]
+    },
+    {
+      "id": "selenium",
+      "name": "Selenium",
+      "aliases": [
+        "Selenium WebDriver"
+      ],
+      "hours": 8,
+      "hoursSource": "https://www.coursera.org/learn/selenium-webdriver-python",
+      "implies": [
+        "software-testing"
+      ],
+      "equivalent": [],
+      "prereq": [
+        "software-testing"
+      ]
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "aliases": [
+        "Figma design"
+      ],
+      "hours": 19,
+      "hoursSource": "https://www.coursera.org/learn/uiux-wireframing-and-prototyping-with-figma",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "uml",
+      "name": "UML",
+      "aliases": [
+        "Unified Modeling Language",
+        "diagram UML",
+        "UML diagram"
+      ],
+      "hours": 29,
+      "hoursSource": "https://www.coursera.org/learn/software-engineering-modeling-software-systems-using-uml",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "wordpress",
+      "name": "WordPress",
+      "aliases": [
+        "Word Press"
+      ],
+      "hours": 11,
+      "hoursSource": "https://www.coursera.org/learn/packt-wordpress-101-the-complete-guide-lgzu2",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "sap",
+      "name": "SAP",
+      "aliases": [
+        "SAP ERP"
+      ],
+      "hours": 14,
+      "hoursSource": "https://www.coursera.org/learn/sap-professional-fundamentals",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "powerpoint",
+      "name": "Microsoft PowerPoint",
+      "aliases": [
+        "PowerPoint",
+        "MS PowerPoint",
+        "Power Point"
+      ],
+      "hours": 21,
+      "hoursSource": "https://www.coursera.org/learn/microsoft-powerpoint-work-smarter",
+      "implies": [],
+      "equivalent": [],
+      "prereq": []
+    },
+    {
+      "id": "microsoft-word",
+      "name": "Microsoft Word",
+      "aliases": [
+        "MS Word",
+        "Ms. Word"
+      ],
+      "hours": 31,
+      "hoursSource": "https://www.coursera.org/learn/microsoft-word-work-smarter",
       "implies": [],
       "equivalent": [],
       "prereq": []

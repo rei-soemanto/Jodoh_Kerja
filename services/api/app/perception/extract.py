@@ -2,7 +2,8 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
-from app.normalise.lexicon import skill_names_in
+from app.normalise.lexicon import overlaps, skill_names_in
+from app.normalise.names import tool_names_in
 from app.perception.cache import PerceptionCache, document_key, shared_cache
 from app.perception.config import load_settings
 from app.perception.experience import cv_years, posting_years, practice_heading
@@ -25,17 +26,14 @@ REQUIRED_CUES = (
     "requirements",
     "qualifications",
     "must have",
-)
-REQUIREMENT_WORDS = (
-    "syarat",
-    "persyaratan",
-    "kualifikasi",
-    "requirements?",
-    "qualifications?",
-    "must have",
     "what we(?:'re| are) looking for",
     "who you are",
     "kriteria",
+)
+REQUIREMENT_WORDS = (
+    *REQUIRED_CUES,
+    "requirements?",
+    "qualifications?",
     "skills?",
     "keahlian",
     "kemampuan",
@@ -80,6 +78,36 @@ REQUIREMENT_SECTION = re.compile(
     rf"\b(?:{cue_pattern(REQUIREMENT_WORDS + PREFERRED_CUES)})\b", re.I
 )
 MAX_HEADING_WORDS = 5
+UNFINISHED_WORDS = (
+    "dan",
+    "atau",
+    "serta",
+    "di",
+    "ke",
+    "dari",
+    "pada",
+    "dalam",
+    "untuk",
+    "dengan",
+    "sebagai",
+    "seperti",
+    "and",
+    "or",
+    "of",
+    "in",
+    "on",
+    "with",
+    "to",
+    "for",
+    "as",
+    "the",
+    "a",
+    "an",
+)
+UNFINISHED = re.compile(rf"(?:[,/&]|\b(?:{'|'.join(UNFINISHED_WORDS)}))\s*$", re.I)
+MAX_LISTED_WORDS = 5
+LIST_ITEM = re.compile(r"[^\n,;:|•()/]+")
+TOOL = "tool"
 BULLET = re.compile(r"^\s*(?:[-•*·▪●–]|\d+[.)])\s*")
 SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
 LEADING_NOISE = "([{\"'•*·-–"
@@ -258,15 +286,49 @@ def with_names(text: str, found: list[Span], confidence: Callable[[int], float])
     return sorted([*kept, *added], key=lambda span: span.start)
 
 
-def is_heading(line: str, next_line: str | None) -> bool:
+def tool_spans(text: str, confidence: Callable[[int], float]) -> list[Span]:
+    skills = skill_names_in(text)
+    return [
+        Span(start, end, TOOL, confidence(start))
+        for start, end in tool_names_in(text)
+        if not overlaps(start, end, skills)
+    ]
+
+
+def listed_items(text: str, listed: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    items = []
+    for start, end in listed:
+        for match in LIST_ITEM.finditer(text, start, end):
+            first, last = trimmed(text, *match.span())
+            if first < last and len(text[first:last].split()) <= MAX_LISTED_WORDS:
+                items.append((first, last))
+    return items
+
+
+def is_heading(line: str, previous_line: str | None, next_line: str | None) -> bool:
     stripped = line.strip()
     if not stripped or BULLET.match(stripped):
         return False
-    if stripped.endswith(":") or SECTION_NAME.match(stripped):
+    if SECTION_NAME.match(stripped):
+        return True
+    if previous_line is not None and UNFINISHED.search(previous_line):
+        return False
+    if stripped.endswith(":"):
         return True
     return (
-        len(stripped.split()) <= 4 and next_line is not None and BULLET.match(next_line) is not None
+        len(stripped.split()) <= 4
+        and not stripped[0].islower()
+        and next_line is not None
+        and BULLET.match(next_line) is not None
     )
+
+
+def neighbours(
+    text: str, ranges: list[tuple[int, int]], index: int
+) -> tuple[str | None, str | None]:
+    previous = text[slice(*ranges[index - 1])] if index else None
+    following = text[slice(*ranges[index + 1])] if index + 1 < len(ranges) else None
+    return previous, following
 
 
 def preference_units(text: str) -> list[Unit]:
@@ -275,8 +337,7 @@ def preference_units(text: str) -> list[Unit]:
     section_preferred = False
     for index, (start, end) in enumerate(ranges):
         line = text[start:end]
-        following = text[slice(*ranges[index + 1])] if index + 1 < len(ranges) else None
-        if is_heading(line, following):
+        if is_heading(line, *neighbours(text, ranges, index)):
             section_preferred = PREFERRED.search(line) is not None
             units.append(Unit(start, end, section_preferred))
             continue
@@ -290,12 +351,12 @@ def preference_units(text: str) -> list[Unit]:
     return units
 
 
-def requirement_heading(line: str, next_line: str | None) -> bool:
+def requirement_heading(line: str, previous_line: str | None, next_line: str | None) -> bool:
     label = line.strip().removesuffix(":")
     return (
         len(label.split()) <= MAX_HEADING_WORDS
         and REQUIREMENT_SECTION.search(label) is not None
-        and is_heading(line, next_line)
+        and is_heading(line, previous_line, next_line)
     )
 
 
@@ -303,20 +364,22 @@ def requirement_ranges(text: str) -> list[tuple[int, int]] | None:
     lines = [(start, end) for start, end in line_ranges(text) if text[start:end].strip()]
     ranges: list[tuple[int, int]] = []
     opened: int | None = None
+    names_required = False
     for index, (start, end) in enumerate(lines):
         line = text[start:end]
-        following = text[slice(*lines[index + 1])] if index + 1 < len(lines) else None
-        labelled = requirement_heading(line, following)
-        if not labelled and not is_heading(line, following):
+        around = neighbours(text, lines, index)
+        labelled = requirement_heading(line, *around)
+        if not labelled and not is_heading(line, *around):
             continue
         if opened is not None:
             ranges.append((opened, start))
             opened = None
         if labelled:
             opened = start
+            names_required = names_required or PREFERRED.search(line) is None
     if opened is not None:
         ranges.append((opened, len(text)))
-    return ranges or None
+    return ranges if names_required else None
 
 
 def is_preferred(units: list[Unit], start: int) -> bool:
@@ -352,26 +415,32 @@ def read_cv(source: bytes | str, models: Models) -> Extraction:
         text = source
     settings = load_settings()
     listed = skills_section_ranges(text)
-    spans = with_names(
-        text,
-        tag_text(text, models.cv, CV_SKILL_KINDS, "skill"),
-        lambda start: (
-            settings.name_match_confidence
-            if inside(listed, start)
-            else settings.name_mention_confidence
-        ),
-    )
-    phrases = unique_phrases(
-        [
-            Phrase(
-                text=text[span.start : span.end],
-                label=span.label,
-                confidence=span.confidence,
-                source="cv",
-            )
-            for span in spans
-        ]
-    )
+
+    def name_confidence(start: int) -> float:
+        if inside(listed, start):
+            return settings.name_match_confidence
+        return settings.name_mention_confidence
+
+    spans = with_names(text, tag_text(text, models.cv, CV_SKILL_KINDS, "skill"), name_confidence)
+    names = tool_spans(text, name_confidence) + [
+        Span(start, end, "listed", settings.name_match_confidence)
+        for start, end in listed_items(text, listed)
+    ]
+
+    def unique(chosen: list[Span]) -> list[Phrase]:
+        return unique_phrases(
+            [
+                Phrase(
+                    text=text[span.start : span.end],
+                    label=span.label,
+                    confidence=span.confidence,
+                    source="cv",
+                )
+                for span in chosen
+            ]
+        )
+
+    phrases = unique(spans)
     if (
         isinstance(source, bytes)
         and text.strip()
@@ -383,6 +452,7 @@ def read_cv(source: bytes | str, models: Models) -> Extraction:
         experience_years=cv_years(text),
         warnings=warnings,
         practice=practice_heading(text),
+        names=tuple(unique([*spans, *names])),
     )
 
 
@@ -402,6 +472,7 @@ def read_posting(source: bytes | str, models: Models) -> Extraction:
         ),
         lambda _: settings.name_match_confidence,
     )
+    spans += tool_spans(text, lambda _: settings.name_match_confidence)
     units = preference_units(text)
     sections = requirement_ranges(text)
     phrases = unique_phrases(
@@ -414,7 +485,7 @@ def read_posting(source: bytes | str, models: Models) -> Extraction:
                 ocr_confidence=ocr.confidence_between(span.start, span.end) if ocr else 1.0,
                 must_have=not is_preferred(units, span.start),
             )
-            for span in spans
+            for span in sorted(spans, key=lambda item: item.start)
             if sections is None or inside(sections, span.start)
         ]
     )

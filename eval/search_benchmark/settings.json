@@ -3,5 +3,6 @@
   "problems": 50,
   "ownedSkills": [0, 6],
   "targets": [3, 6],
-  "bruteForceMaximumSkills": 12
+  "bruteForceMaximumSkills": 12,
+  "networkxMaximumSkills": 16
 }

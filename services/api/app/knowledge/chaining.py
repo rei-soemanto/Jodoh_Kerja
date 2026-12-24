@@ -241,8 +241,54 @@ def missing(requirement: Requirement, soft: bool = False) -> SkillResult:
     )
 
 
+def quoted(requirement: Requirement) -> str:
+    return f'"{requirement.name}"'
+
+
+def named_confidence(facts: FactBase, requirement: Requirement) -> float | None:
+    if facts.known(requirement.skill_id):
+        return None
+    return facts.named_confidence(requirement.name)
+
+
+def covered_by_name(facts: FactBase, requirement: Requirement) -> bool:
+    confidence = named_confidence(facts, requirement)
+    return confidence is not None and confidence >= facts.threshold
+
+
+def matched_by_name(requirement: Requirement, confidence: float) -> SkillResult:
+    term = quoted(requirement)
+    closing = step(
+        f"{relation(requirement)}({JOB}, {term}) ∧ ¬known({term}) ∧ named({USER}, {term})"
+        f" → covered({USER}, {term})",
+        "R9",
+    )
+    explanation = (
+        f"{requirement.name} is written in your CV. It is not in the Jodoh Kerja skill list,"
+        " so it is matched by name only."
+    )
+    return result(requirement, "matched", "cv", confidence, [closing], explanation)
+
+
+def uncertain_by_name(requirement: Requirement, confidence: float) -> SkillResult:
+    term = quoted(requirement)
+    trace = [
+        step(f"¬known({term}) ∧ mentioned({USER}, {term}) → possible({USER}, {term})", "R9"),
+        step(
+            f"{relation(requirement)}({JOB}, {term}) ∧ ¬covered({USER}, {term})"
+            f" ∧ possible({USER}, {term}) → uncertain({USER}, {JOB}, {term})",
+            "R6",
+        ),
+    ]
+    explanation = (
+        f"Your CV mentions {requirement.name}, but not in a skills list,"
+        f" so the system is only {percent(confidence)}% sure."
+    )
+    return result(requirement, "uncertain", "cv", confidence, trace, explanation)
+
+
 def unknown(requirement: Requirement) -> SkillResult:
-    term = f'"{requirement.name}"'
+    term = quoted(requirement)
     closing = step(
         f"{relation(requirement)}({JOB}, {term}) ∧ ¬known({term}) → unknown({JOB}, {term})", "R7"
     )
@@ -277,7 +323,12 @@ def result(
 
 def explain_requirement(facts: FactBase, requirement: Requirement) -> SkillResult:
     if requirement.skill_id == UNKNOWN or not facts.known(requirement.skill_id):
-        return unknown(requirement)
+        confidence = named_confidence(facts, requirement)
+        if confidence is None:
+            return unknown(requirement)
+        if covered_by_name(facts, requirement):
+            return matched_by_name(requirement, confidence)
+        return uncertain_by_name(requirement, confidence)
     found = prove_covered(facts, requirement.skill_id)
     if found is not None:
         return matched(facts, requirement, found)
@@ -302,6 +353,7 @@ def qualifies(facts: FactBase) -> bool:
     return all(
         prove_covered(facts, requirement.skill_id) is not None
         or covered_by_practice(facts, requirement.skill_id)
+        or covered_by_name(facts, requirement)
         for requirement in facts.requirements
         if requirement.must_have
     )

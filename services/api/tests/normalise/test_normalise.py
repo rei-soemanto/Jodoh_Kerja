@@ -39,7 +39,7 @@ def test_a_close_paraphrase_maps_by_embedding(index: SkillIndex) -> None:
 
 
 def test_a_similarity_below_the_threshold_stays_unknown(index: SkillIndex) -> None:
-    mentions = normalise([phrase("Ruby on Rails"), phrase("Angular")], index)
+    mentions = normalise([phrase("Phoenix Framework"), phrase("Svelte")], index)
     assert [mention.skill_id for mention in mentions] == [UNKNOWN, UNKNOWN]
 
 
@@ -99,10 +99,10 @@ def test_a_lexical_match_wins_over_an_embedding_match(index: SkillIndex) -> None
 
 
 def test_different_unknown_phrases_stay_apart(index: SkillIndex) -> None:
-    mentions = normalise([phrase("Kubernetes"), phrase("kubernetes"), phrase("Jira")], index)
+    mentions = normalise([phrase("Grafana"), phrase("grafana"), phrase("Trello")], index)
     assert [(m.skill_id, m.text) for m in mentions] == [
-        (UNKNOWN, "Kubernetes"),
-        (UNKNOWN, "Jira"),
+        (UNKNOWN, "Grafana"),
+        (UNKNOWN, "Trello"),
     ]
 
 
@@ -111,7 +111,7 @@ def test_skill_texts_are_embedded_once_and_phrases_in_one_batch(
 ) -> None:
     index = SkillIndex(lexicon, embedder, SETTINGS)
     assert len(embedder.calls) == 1
-    phrases = ["Amazon Cloud", "Python", "Jira", "kerja sama tim", "Amazon Cloud"]
+    phrases = ["Amazon Cloud", "Python", "Trello", "kerja sama tim", "Amazon Cloud"]
     normalise([phrase(text) for text in phrases], index)
     assert embedder.calls[1:] == [["Amazon Cloud", "kerja sama tim"]]
     normalise([phrase("Python")], index)
@@ -122,8 +122,8 @@ def test_the_calibration_picks_the_middle_of_the_safe_range(index: SkillIndex) -
     cases = [
         Case("Amazon Cloud", "aws"),
         Case("keamanan sistem informasi", "cybersecurity"),
-        Case("Ruby on Rails", UNKNOWN),
-        Case("Angular", UNKNOWN),
+        Case("Phoenix Framework", UNKNOWN),
+        Case("Svelte", UNKNOWN),
         Case("Postgres", "postgresql"),
         Case("Apps", UNKNOWN),
     ]
@@ -132,7 +132,7 @@ def test_the_calibration_picks_the_middle_of_the_safe_range(index: SkillIndex) -
     assert Case("Apps", UNKNOWN) not in usable
     scores = sweep(index, usable, thresholds())
     best = best_threshold(scores)
-    assert Case("Angular", UNKNOWN) not in usable
+    assert Case("Svelte", UNKNOWN) not in usable
     assert (best.correct, best.total) == (3, 3)
     assert best.wrong == 0
     assert best.threshold == 0.87
