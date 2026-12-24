@@ -1,0 +1,13 @@
+posting,required,labelled_unknown,labelled_shown,labelled_shown_or_listed,noise,other_phrases,graph_cv_verdict,graph_cv_chance,naming_cv_verdict,naming_cv_chance,all_missing_chance,falls,noise_phrases,not_shown
+en-h01,26,12,5,12,1,62,undetermined,0.5508,undetermined,0.589,0.08,True,MLOps,computer vision | LLMs | retrieval-augmented generation | embeddings | Generative AI | AI Agents | GitHub Copilot
+en-h02,19,8,7,8,1,15,undetermined,0.5325,undetermined,0.6543,0.08,True,Code Quality,microservices
+en-h03,10,3,2,3,0,29,undetermined,0.557,undetermined,0.646,0.08,True,,software development lifecycle
+en-h04,20,7,2,7,0,24,undetermined,0.594,qualified,0.7189,0.08,True,,Tailwind | AI agents | MCP | workflow automations | web accessibility
+en-h05,3,3,0,3,0,23,qualified,0.832,qualified,0.832,0.08,True,,cohort analyses | A/B test | data structures
+en-h06,10,7,5,7,1,31,undetermined,0.4276,undetermined,0.655,0.08,True,Acceptance Criteria,business process mapping | Use Cases
+id-h01,6,1,1,1,1,36,undetermined,0.601,undetermined,0.673,0.08,True,SLA,
+id-h02,10,8,4,7,1,40,undetermined,0.4683,undetermined,0.646,0.08,True,Persistent,Project Management | PSM | Jira Eazy BI | Jira Bug Picture
+id-h03,17,12,5,11,0,26,undetermined,0.5541,qualified,0.7628,0.08,True,,Balsamiq | responsive design | cross-browser compatibility | PWA | Tailwind CSS | npm | pnpm
+id-h04,12,1,1,1,0,15,undetermined,0.6701,qualified,0.7854,0.08,True,,
+id-h05,16,3,2,2,3,13,undetermined,0.5505,undetermined,0.574,0.08,True,WLAN | OSPF | BGP,cloud networking
+id-h06,5,6,1,1,0,6,undetermined,0.6093,qualified,0.7487,0.08,True,,Windows | RDBMS | incident management | problem management | change management

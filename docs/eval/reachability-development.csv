@@ -1,0 +1,31 @@
+posting,required,labelled_unknown,labelled_shown,labelled_shown_or_listed,noise,other_phrases,graph_cv_verdict,graph_cv_chance,naming_cv_verdict,naming_cv_chance,all_missing_chance,falls,noise_phrases,not_shown
+en-01,22,3,2,3,0,35,undetermined,0.6001,qualified,0.7424,0.08,True,,Software Development Life Cycle
+en-02,18,13,5,8,0,37,undetermined,0.5641,qualified,0.7585,0.08,True,,Software Development Life Cycle | Software Testing Life Cycle | STLC | browser developer tools | Azure DevOps | Playwright | Insomnia | Core Web Vitals
+en-03,12,11,2,7,1,15,qualified,0.7485,qualified,0.7485,0.08,True,B2B,Express.js | TypeORM | Tailwind CSS | webhooks | AI agents | workflow automation | observability | BI tools | Metabase
+en-04,1,0,0,0,0,1,qualified,0.773,qualified,0.773,0.08,True,,
+en-05,9,3,2,3,0,33,undetermined,0.6145,qualified,0.8001,0.08,True,,Jetpack Compose
+en-06,12,1,0,1,4,49,undetermined,0.5589,undetermined,0.5589,0.08,True,SRS | TSD | WEB | App,software development lifecycle
+en-07,9,6,3,5,0,31,undetermined,0.5783,qualified,0.8001,0.08,True,,Database Schema | Balsamiq | Visual Paradigm
+en-08,3,1,1,1,0,4,undetermined,0.688,qualified,0.832,0.08,True,,
+en-09,3,1,0,1,0,23,qualified,0.832,qualified,0.832,0.08,True,,C
+en-10,9,4,3,3,0,22,undetermined,0.5588,qualified,0.7436,0.08,True,,waterfall
+en-11,14,7,5,6,1,37,undetermined,0.5035,undetermined,0.6559,0.08,True,ICS,IAM | least privilege
+en-12,12,4,4,4,1,77,undetermined,0.5267,undetermined,0.6429,0.08,True,FSD,
+en-13,6,0,0,0,1,93,undetermined,0.649,undetermined,0.649,0.08,True,NLP,
+en-14,1,2,0,1,0,51,qualified,0.8346,qualified,0.8346,0.08,True,,Human-Centered Design | statistical techniques
+en-15,24,21,13,18,2,102,undetermined,0.4663,undetermined,0.5707,0.08,True,Application Management | LOB,Android | Windows Autopilot | Zero-Touch Deployment | Conditional Access | WUfB | Autopilot | Azure AD | Windows 10/11
+id-01,15,3,2,2,0,50,undetermined,0.5946,qualified,0.7216,0.08,True,,Keyclock
+id-02,7,0,0,0,2,8,undetermined,0.61,undetermined,0.61,0.08,True,Data Science | Computer Architecture,
+id-03,14,3,2,2,0,0,undetermined,0.5992,qualified,0.7407,0.08,True,,Windows
+id-04,11,0,0,0,0,18,qualified,0.7706,qualified,0.7706,0.08,True,,
+id-05,5,5,3,4,0,52,undetermined,0.4307,qualified,0.82,0.08,True,,data cleansing | SunFish
+id-06,30,14,10,14,2,32,undetermined,0.5347,undetermined,0.5557,0.08,True,Devops | HTTP,observability | Observability | Loki | Alibaba Cloud
+id-07,21,19,13,17,1,86,undetermined,0.4178,undetermined,0.642,0.08,True,Proxy,Password Safe | Windows | Least Privilege | MFA | Credential Management | Incident Management
+id-08,2,1,0,1,0,2,qualified,0.7789,qualified,0.7789,0.08,True,,incident & service request management
+id-09,14,3,3,3,3,29,undetermined,0.4972,undetermined,0.5729,0.08,True,ERP | DEV | PROD,
+id-10,20,5,5,5,2,91,undetermined,0.5398,undetermined,0.594,0.08,True,IPS | High Availability,
+id-11,5,6,4,5,0,4,undetermined,0.3382,qualified,0.7961,0.08,True,,TOGAF | Zachman
+id-12,8,5,2,4,0,59,undetermined,0.5712,qualified,0.7463,0.08,True,,Dynamics | Oracle | Accurate
+id-13,6,3,0,3,1,28,undetermined,0.673,undetermined,0.673,0.08,True,VBS,Google Data Studio | Data Analysis | Business Process Modelling
+id-14,1,0,0,0,0,11,qualified,0.8346,qualified,0.8346,0.08,True,,
+id-15,4,0,0,0,2,19,undetermined,0.4976,undetermined,0.4976,0.08,True,BCA | SLA,

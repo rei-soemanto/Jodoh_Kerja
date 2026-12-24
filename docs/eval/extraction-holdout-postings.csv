@@ -1,0 +1,25 @@
+posting,language,method,right,wrong,missed,precision,recall,f1,found,gold
+en-h01,English,baseline,18,0,0,1.0,1.0,1.0,angular aws azure ci-cd csharp docker dotnet git golang google-cloud machine-learning mongodb postgresql python react rest-api sql-server vue,angular aws azure ci-cd csharp docker dotnet git golang google-cloud machine-learning mongodb postgresql python react rest-api sql-server vue
+en-h01,English,jodoh-kerja,17,0,1,1.0,0.9444,0.9714,angular aws azure ci-cd csharp docker dotnet git golang google-cloud mongodb postgresql python react rest-api sql-server vue,angular aws azure ci-cd csharp docker dotnet git golang google-cloud machine-learning mongodb postgresql python react rest-api sql-server vue
+en-h02,English,baseline,10,1,0,0.9091,1.0,0.9524,azure ci-cd csharp dotnet git jenkins oracle-database rest-api software-testing sql sql-server,ci-cd csharp dotnet git jenkins oracle-database rest-api software-testing sql sql-server
+en-h02,English,jodoh-kerja,10,1,0,0.9091,1.0,0.9524,azure ci-cd csharp dotnet git jenkins oracle-database rest-api software-testing sql sql-server,ci-cd csharp dotnet git jenkins oracle-database rest-api software-testing sql sql-server
+en-h03,English,baseline,4,0,0,1.0,1.0,1.0,git golang rest-api sql,git golang rest-api sql
+en-h03,English,jodoh-kerja,4,0,0,1.0,1.0,1.0,git golang rest-api sql,git golang rest-api sql
+en-h04,English,baseline,14,2,0,0.875,1.0,0.9333,css docker git golang html javascript jenkins kubernetes nodejs php postgresql python react sql ui-ux-design vue,css docker git golang html javascript jenkins kubernetes nodejs php postgresql python react vue
+en-h04,English,jodoh-kerja,14,2,0,0.875,1.0,0.9333,css docker git golang html javascript jenkins kubernetes nodejs php postgresql python react sql ui-ux-design vue,css docker git golang html javascript jenkins kubernetes nodejs php postgresql python react vue
+en-h05,English,baseline,2,1,1,0.6667,0.6667,0.6667,computer-networking python sql,machine-learning python sql
+en-h05,English,jodoh-kerja,2,1,1,0.6667,0.6667,0.6667,computer-networking python sql,machine-learning python sql
+en-h06,English,baseline,2,0,0,1.0,1.0,1.0,agile software-testing,agile software-testing
+en-h06,English,jodoh-kerja,2,0,0,1.0,1.0,1.0,agile software-testing,agile software-testing
+id-h01,Indonesian,baseline,2,1,0,0.6667,1.0,0.8,computer-networking cybersecurity it-support,computer-networking it-support
+id-h01,Indonesian,jodoh-kerja,2,1,0,0.6667,1.0,0.8,computer-networking cybersecurity it-support,computer-networking it-support
+id-h02,Indonesian,baseline,2,0,0,1.0,1.0,1.0,agile jira,agile jira
+id-h02,Indonesian,jodoh-kerja,2,0,0,1.0,1.0,1.0,agile jira,agile jira
+id-h03,Indonesian,baseline,12,0,0,1.0,1.0,1.0,css figma git html javascript nextjs nodejs react rest-api software-testing typescript ui-ux-design,css figma git html javascript nextjs nodejs react rest-api software-testing typescript ui-ux-design
+id-h03,Indonesian,jodoh-kerja,12,0,0,1.0,1.0,1.0,css figma git html javascript nextjs nodejs react rest-api software-testing typescript ui-ux-design,css figma git html javascript nextjs nodejs react rest-api software-testing typescript ui-ux-design
+id-h04,Indonesian,baseline,10,1,0,0.9091,1.0,0.9524,css html javascript laravel mysql php postgresql react rest-api software-testing sql,css html javascript laravel mysql php postgresql react rest-api sql
+id-h04,Indonesian,jodoh-kerja,10,1,0,0.9091,1.0,0.9524,css html javascript laravel mysql php postgresql react rest-api software-testing sql,css html javascript laravel mysql php postgresql react rest-api sql
+id-h05,Indonesian,baseline,9,0,0,1.0,1.0,1.0,ansible aws azure cisco-networking computer-networking cybersecurity fortigate google-cloud python,ansible aws azure cisco-networking computer-networking cybersecurity fortigate google-cloud python
+id-h05,Indonesian,jodoh-kerja,9,0,0,1.0,1.0,1.0,ansible aws azure cisco-networking computer-networking cybersecurity fortigate google-cloud python,ansible aws azure cisco-networking computer-networking cybersecurity fortigate google-cloud python
+id-h06,Indonesian,baseline,5,2,0,0.7143,1.0,0.8333,cybersecurity linux oracle-database postgresql software-testing sql sql-server,linux oracle-database postgresql sql sql-server
+id-h06,Indonesian,jodoh-kerja,1,0,4,1.0,0.2,0.3333,sql,linux oracle-database postgresql sql sql-server

@@ -1,9 +1,9 @@
 data,compared,method,right,wrong,missed,precision,recall,f1
-English postings,skill IDs,baseline,53,13,0,0.803,1.0,0.8908
-English postings,skill IDs,jodoh-kerja,53,15,0,0.7794,1.0,0.876
-Indonesian postings,skill IDs,baseline,48,12,1,0.8,0.9796,0.8807
-Indonesian postings,skill IDs,jodoh-kerja,49,13,0,0.7903,1.0,0.8829
-NERSkill.Id sentences,exact spans,baseline,4814,3112,11150,0.6074,0.3016,0.403
-NERSkill.Id sentences,exact spans,jodoh-kerja,8783,25577,7181,0.2556,0.5502,0.3491
-NERSkill.Id sentences,overlapping spans,baseline,6491,1313,9473,0.8318,0.4066,0.5462
-NERSkill.Id sentences,overlapping spans,jodoh-kerja,12314,20020,3650,0.3808,0.7714,0.5099
+English postings,skill IDs,baseline,77,14,1,0.8462,0.9872,0.9112
+English postings,skill IDs,jodoh-kerja,77,17,1,0.8191,0.9872,0.8953
+Indonesian postings,skill IDs,baseline,71,12,2,0.8554,0.9726,0.9103
+Indonesian postings,skill IDs,jodoh-kerja,72,13,1,0.8471,0.9863,0.9114
+NERSkill.Id sentences,exact spans,baseline,5565,3165,10399,0.6375,0.3486,0.4507
+NERSkill.Id sentences,exact spans,jodoh-kerja,9383,25892,6581,0.266,0.5878,0.3662
+NERSkill.Id sentences,overlapping spans,baseline,7185,1413,8779,0.8357,0.4501,0.5851
+NERSkill.Id sentences,overlapping spans,jodoh-kerja,12790,20304,3174,0.3865,0.8012,0.5214

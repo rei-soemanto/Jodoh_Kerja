@@ -1,30 +1,30 @@
 posting,language,method,right,wrong,missed,precision,recall,f1,found,gold
-id-01,Indonesian,text,8,1,0,0.8889,1.0,0.9412,cybersecurity git golang laravel mysql react-native rest-api software-testing sql,git golang laravel mysql react-native rest-api software-testing sql
-id-01,Indonesian,image,8,1,0,0.8889,1.0,0.9412,cybersecurity git golang laravel mysql react-native rest-api software-testing sql,git golang laravel mysql react-native rest-api software-testing sql
+id-01,Indonesian,text,9,1,0,0.9,1.0,0.9474,cybersecurity git golang laravel mysql react-native redis rest-api software-testing sql,git golang laravel mysql react-native redis rest-api software-testing sql
+id-01,Indonesian,image,9,1,0,0.9,1.0,0.9474,cybersecurity git golang laravel mysql react-native redis rest-api software-testing sql,git golang laravel mysql react-native redis rest-api software-testing sql
 id-02,Indonesian,text,0,5,0,0.0,0.0,0.0,android computer-networking sql ui-ux-design web-development,
 id-02,Indonesian,image,0,5,0,0.0,0.0,0.0,android computer-networking sql ui-ux-design web-development,
-id-03,Indonesian,text,9,1,0,0.9,1.0,0.9474,computer-networking cybersecurity it-support javascript laravel linux nodejs php python web-development,computer-networking cybersecurity it-support javascript laravel linux nodejs php python
-id-03,Indonesian,image,8,0,1,1.0,0.8889,0.9412,computer-networking cybersecurity it-support javascript linux nodejs php python,computer-networking cybersecurity it-support javascript laravel linux nodejs php python
-id-04,Indonesian,text,5,2,0,0.7143,1.0,0.8333,java mysql php postgresql python software-testing sql,java mysql php postgresql python
-id-04,Indonesian,image,5,2,0,0.7143,1.0,0.8333,java mysql php postgresql python software-testing sql,java mysql php postgresql python
-id-05,Indonesian,text,1,0,0,1.0,1.0,1.0,software-testing,software-testing
-id-05,Indonesian,image,1,0,0,1.0,1.0,1.0,software-testing,software-testing
-id-06,Indonesian,text,8,0,0,1.0,1.0,1.0,aws ci-cd computer-networking docker git golang linux python,aws ci-cd computer-networking docker git golang linux python
-id-06,Indonesian,image,7,0,1,1.0,0.875,0.9333,aws ci-cd computer-networking docker git linux python,aws ci-cd computer-networking docker git golang linux python
-id-07,Indonesian,text,3,1,0,0.75,1.0,0.8571,computer-networking cybersecurity linux sql,computer-networking cybersecurity linux
-id-07,Indonesian,image,3,1,0,0.75,1.0,0.8571,computer-networking cybersecurity linux sql,computer-networking cybersecurity linux
+id-03,Indonesian,text,10,0,0,1.0,1.0,1.0,computer-networking cybersecurity it-support javascript laravel linux nodejs php python web-development,computer-networking cybersecurity it-support javascript laravel linux nodejs php python web-development
+id-03,Indonesian,image,8,0,2,1.0,0.8,0.8889,computer-networking cybersecurity it-support javascript linux nodejs php python,computer-networking cybersecurity it-support javascript laravel linux nodejs php python web-development
+id-04,Indonesian,text,8,2,0,0.8,1.0,0.8889,dotnet java mysql php postgresql python software-testing sql sql-server uml,dotnet java mysql php postgresql python sql-server uml
+id-04,Indonesian,image,8,2,0,0.8,1.0,0.8889,dotnet java mysql php postgresql python software-testing sql sql-server uml,dotnet java mysql php postgresql python sql-server uml
+id-05,Indonesian,text,1,1,0,0.5,1.0,0.6667,sap software-testing,software-testing
+id-05,Indonesian,image,1,1,0,0.5,1.0,0.6667,sap software-testing,software-testing
+id-06,Indonesian,text,16,0,0,1.0,1.0,1.0,ansible aws ci-cd computer-networking docker fortigate git golang google-cloud jenkins kubernetes linux microsoft-365 python shell-scripting terraform,ansible aws ci-cd computer-networking docker fortigate git golang google-cloud jenkins kubernetes linux microsoft-365 python shell-scripting terraform
+id-06,Indonesian,image,13,0,3,1.0,0.8125,0.8966,ansible aws ci-cd computer-networking docker fortigate git google-cloud kubernetes linux microsoft-365 python terraform,ansible aws ci-cd computer-networking docker fortigate git golang google-cloud jenkins kubernetes linux microsoft-365 python shell-scripting terraform
+id-07,Indonesian,text,5,1,0,0.8333,1.0,0.9091,computer-networking cybersecurity linux sql sql-server windows-server,computer-networking cybersecurity linux sql-server windows-server
+id-07,Indonesian,image,5,1,0,0.8333,1.0,0.9091,computer-networking cybersecurity linux sql sql-server windows-server,computer-networking cybersecurity linux sql-server windows-server
 id-08,Indonesian,text,1,0,0,1.0,1.0,1.0,it-support,it-support
 id-08,Indonesian,image,1,0,0,1.0,1.0,1.0,it-support,it-support
-id-09,Indonesian,text,4,0,0,1.0,1.0,1.0,ci-cd git software-testing sql,ci-cd git software-testing sql
-id-09,Indonesian,image,3,0,1,1.0,0.75,0.8571,git software-testing sql,ci-cd git software-testing sql
-id-10,Indonesian,text,6,1,0,0.8571,1.0,0.9231,computer-networking cybersecurity docker linux mysql postgresql sql,computer-networking cybersecurity docker linux mysql postgresql
-id-10,Indonesian,image,5,1,1,0.8333,0.8333,0.8333,computer-networking cybersecurity docker linux mysql sql,computer-networking cybersecurity docker linux mysql postgresql
+id-09,Indonesian,text,6,0,0,1.0,1.0,1.0,ci-cd git jira postman software-testing sql,ci-cd git jira postman software-testing sql
+id-09,Indonesian,image,5,0,1,1.0,0.8333,0.9091,git jira postman software-testing sql,ci-cd git jira postman software-testing sql
+id-10,Indonesian,text,10,1,1,0.9091,0.9091,0.9091,computer-networking cybersecurity docker fortigate linux microsoft-365 mysql postgresql sql sql-server windows-server,computer-networking cybersecurity docker fortigate kubernetes linux microsoft-365 mysql postgresql sql-server windows-server
+id-10,Indonesian,image,10,1,1,0.9091,0.9091,0.9091,computer-networking cybersecurity docker fortigate linux microsoft-365 mysql postgresql sql sql-server windows-server,computer-networking cybersecurity docker fortigate kubernetes linux microsoft-365 mysql postgresql sql-server windows-server
 id-11,Indonesian,text,0,0,0,0.0,0.0,0.0,,
 id-11,Indonesian,image,0,0,0,0.0,0.0,0.0,,
-id-12,Indonesian,text,1,1,0,0.5,1.0,0.6667,oracle-database software-testing,software-testing
-id-12,Indonesian,image,1,1,0,0.5,1.0,0.6667,oracle-database software-testing,software-testing
-id-13,Indonesian,text,3,0,0,1.0,1.0,1.0,excel sql tableau,excel sql tableau
-id-13,Indonesian,image,2,0,1,1.0,0.6667,0.8,excel tableau,excel sql tableau
+id-12,Indonesian,text,2,1,0,0.6667,1.0,0.8,oracle-database sap software-testing,sap software-testing
+id-12,Indonesian,image,2,1,0,0.6667,1.0,0.8,oracle-database sap software-testing,sap software-testing
+id-13,Indonesian,text,4,0,0,1.0,1.0,1.0,excel power-bi sql tableau,excel power-bi sql tableau
+id-13,Indonesian,image,3,0,1,1.0,0.75,0.8571,excel power-bi tableau,excel power-bi sql tableau
 id-14,Indonesian,text,0,1,0,0.0,0.0,0.0,it-support,
 id-14,Indonesian,image,0,1,0,0.0,0.0,0.0,it-support,
 id-15,Indonesian,text,0,0,0,0.0,0.0,0.0,,
