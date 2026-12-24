@@ -1,21 +1,84 @@
+from collections.abc import Sequence
+from dataclasses import replace
+
 import pytest
 
 from app.knowledge.chaining import decide, explain, learnable, qualifies
 from app.knowledge.facts import FactBase, build_facts, forward_chain
 from app.knowledge.graph import load_graph
 from app.normalise.normalise import UNKNOWN, SkillMention
+from app.perception.results import Phrase
 from app.schemas import SkillResult
 from tests.knowledge.cases import CASES, fixture_report, mention
 
 THRESHOLD = 0.7
 
 
-def facts_for(cv: list[SkillMention], posting: list[SkillMention]) -> FactBase:
-    return forward_chain(build_facts(cv, posting, load_graph(), THRESHOLD))
+def listed(name: str, confidence: float = 0.98) -> Phrase:
+    return Phrase(text=name, label="listed", confidence=confidence, source="cv")
 
 
-def results_for(cv: list[SkillMention], posting: list[SkillMention]) -> dict[str, SkillResult]:
-    return {result.name: result for result in explain(facts_for(cv, posting))}
+def facts_for(
+    cv: list[SkillMention], posting: list[SkillMention], names: Sequence[Phrase] = ()
+) -> FactBase:
+    return forward_chain(build_facts(cv, posting, load_graph(), THRESHOLD, names=names))
+
+
+def results_for(
+    cv: list[SkillMention], posting: list[SkillMention], names: Sequence[Phrase] = ()
+) -> dict[str, SkillResult]:
+    return {result.name: result for result in explain(facts_for(cv, posting, names))}
+
+
+@pytest.mark.parametrize("written", ["Grafana", "grafana", "Grafana 10", "dashboard Grafana"])
+def test_a_tool_outside_the_graph_is_matched_by_name(written: str) -> None:
+    facts = facts_for([], [mention(UNKNOWN, text="Grafana")], [listed(written)])
+    grafana = explain(facts)[0]
+    assert (grafana.id, grafana.status, grafana.source) == (UNKNOWN, "matched", "cv")
+    assert grafana.confidence == 0.98
+    assert rules(grafana) == ["R9"]
+    assert "named(user" in grafana.trace[0].step
+    assert qualifies(facts)
+    assert decide([grafana]).verdict == "qualified"
+
+
+def test_a_tool_mentioned_outside_the_skills_list_is_uncertain() -> None:
+    facts = facts_for([], [mention(UNKNOWN, text="Grafana")], [listed("Grafana", 0.6)])
+    grafana = explain(facts)[0]
+    assert (grafana.status, grafana.confidence) == ("uncertain", 0.6)
+    assert rules(grafana) == ["R9", "R6"]
+    assert not qualifies(facts)
+    assert decide([grafana]).verdict == "undetermined"
+
+
+def test_a_tool_the_cv_never_names_stays_unknown() -> None:
+    facts = facts_for(
+        [], [mention(UNKNOWN, text="Grafana")], [listed("Prometheus"), listed("Grafanalytics")]
+    )
+    assert explain(facts)[0].status == "unknown"
+    assert not qualifies(facts)
+
+
+def test_a_part_of_a_shown_name_is_not_listed_again() -> None:
+    asked = [
+        mention(UNKNOWN, text="After Effects"),
+        replace(mention(UNKNOWN, text="Effects"), named=False),
+        replace(mention(UNKNOWN, text="kebutuhan"), named=False),
+    ]
+    assert facts_for([], asked).other_phrases == ("kebutuhan",)
+
+
+def test_a_name_never_replaces_the_rules_for_a_skill_in_the_graph() -> None:
+    results = results_for([], [mention("python")], [listed("Python")])
+    assert results["Python"].status == "missing"
+
+
+def test_a_phrase_that_names_no_tool_is_not_a_requirement() -> None:
+    noise = replace(mention(UNKNOWN, text="kebutuhan"), named=False)
+    facts = facts_for([mention("python")], [mention("python"), noise, noise])
+    assert [requirement.name for requirement in facts.requirements] == ["Python"]
+    assert facts.other_phrases == ("kebutuhan",)
+    assert decide(explain(facts)).verdict == "qualified"
 
 
 def rules(result: SkillResult) -> list[str]:
@@ -132,12 +195,12 @@ def test_r6_uses_r1_on_a_possible_fact() -> None:
 
 
 def test_r7_a_requirement_outside_the_graph_is_unknown_never_missing() -> None:
-    posting = [mention(UNKNOWN, text="Kubernetes")]
-    kubernetes = results_for([], posting)["Kubernetes"]
-    assert kubernetes.status == "unknown"
-    assert kubernetes.id == UNKNOWN
-    assert kubernetes.confidence is None
-    assert rules(kubernetes) == ["R7"]
+    posting = [mention(UNKNOWN, text="Grafana")]
+    grafana = results_for([], posting)["Grafana"]
+    assert grafana.status == "unknown"
+    assert grafana.id == UNKNOWN
+    assert grafana.confidence is None
+    assert rules(grafana) == ["R7"]
 
 
 def test_a_skill_below_the_threshold_is_never_matched() -> None:
@@ -172,7 +235,7 @@ def test_the_verdict_follows_the_must_have_statuses(statuses: list[str], verdict
         "matched": mention("python"),
         "missing": mention("sql"),
         "uncertain": mention("docker"),
-        "unknown": mention(UNKNOWN, text="Kubernetes"),
+        "unknown": mention(UNKNOWN, text="Grafana"),
     }
     cv = [mention("python"), mention("docker", 0.5)]
     posting = [skills[status] for status in statuses]

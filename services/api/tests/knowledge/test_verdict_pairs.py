@@ -88,9 +88,9 @@ PAIRS = [
     Pair(
         "a requirement outside the graph",
         {"python": 0.95},
-        [need("python"), outside("Kubernetes")],
+        [need("python"), outside("Grafana")],
         "undetermined",
-        {"Python": "matched", "Kubernetes": "unknown"},
+        {"Python": "matched", "Grafana": "unknown"},
     ),
     Pair(
         "a missing preferred skill",

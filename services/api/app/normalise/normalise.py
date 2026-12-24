@@ -13,10 +13,12 @@ from app.normalise.lexicon import (
     split_phrase,
     word_count,
 )
+from app.normalise.names import is_tool_name, styled_as_name
 from app.perception.models import Embedder, load_embedder
 from app.perception.results import Phrase
 
 UNKNOWN = "unknown"
+KNOWLEDGE = "knowledge"
 LEXICAL_ORDER: tuple[MatchMethod, ...] = ("synonym", "spelling")
 
 
@@ -29,6 +31,7 @@ class SkillMention:
     must_have: bool
     matched_by: MatchMethod | None
     similarity: float | None
+    named: bool = True
 
 
 @dataclass(frozen=True)
@@ -74,6 +77,10 @@ def shared_index() -> SkillIndex:
     )
 
 
+def names_a_tool(phrase: Phrase, text: str) -> bool:
+    return is_tool_name(text) or (phrase.label == KNOWLEDGE and styled_as_name(text))
+
+
 def mention_from(
     phrase: Phrase, piece: Piece, closest: Closest | None, threshold: float
 ) -> SkillMention:
@@ -95,7 +102,7 @@ def mention_from(
             matched_by="embedding",
             similarity=round(closest.similarity, 4),
         )
-    return base
+    return replace(base, named=names_a_tool(phrase, piece.text))
 
 
 def merge_key(mention: SkillMention) -> str:
@@ -117,6 +124,7 @@ def merge_two(kept: SkillMention, other: SkillMention) -> SkillMention:
         must_have=kept.must_have or other.must_have,
         matched_by=lexical or best.matched_by,
         similarity=max(similarities) if embedded else None,
+        named=kept.named or other.named,
     )
 
 

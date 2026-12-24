@@ -143,10 +143,8 @@
           "minimum": 0,
           "type": "number"
         },
-        "mustHaveAll": {
-          "maximum": 1,
-          "minimum": 0,
-          "type": "number"
+        "skillsMet": {
+          "$ref": "#/$defs/SkillsMet"
         },
         "expMatch": {
           "maximum": 1,
@@ -156,7 +154,7 @@
       },
       "required": [
         "pass",
-        "mustHaveAll",
+        "skillsMet",
         "expMatch"
       ],
       "type": "object"
@@ -258,6 +256,38 @@
       ],
       "type": "object"
     },
+    "SkillsMet": {
+      "additionalProperties": false,
+      "properties": {
+        "all": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "most": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "some": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "few": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "all",
+        "most",
+        "some",
+        "few"
+      ],
+      "type": "object"
+    },
     "TraceStep": {
       "additionalProperties": false,
       "properties": {
@@ -274,7 +304,8 @@
             "R5",
             "R6",
             "R7",
-            "R8"
+            "R8",
+            "R9"
           ],
           "type": "string"
         }
@@ -310,7 +341,8 @@
           "R5",
           "R6",
           "R7",
-          "R8"
+          "R8",
+          "R9"
         ],
         "type": "string"
       },
@@ -319,6 +351,13 @@
     "skills": {
       "items": {
         "$ref": "#/$defs/SkillResult"
+      },
+      "type": "array"
+    },
+    "otherPhrases": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
       },
       "type": "array"
     },
@@ -343,6 +382,7 @@
     "verdict",
     "rulesUsed",
     "skills",
+    "otherPhrases",
     "experience",
     "probability",
     "learningSuggestions",

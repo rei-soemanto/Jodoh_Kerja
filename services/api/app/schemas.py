@@ -7,7 +7,7 @@ Verdict = Literal["qualified", "not_qualified", "undetermined"]
 SkillStatus = Literal["matched", "missing", "uncertain", "unknown"]
 SkillSource = Literal["cv", "posting", "derived"]
 ExperienceSource = Literal["extracted", "user", "unknown"]
-RuleId = Literal["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"]
+RuleId = Literal["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9"]
 Algorithm = Literal["astar", "ucs", "bfs", "greedy"]
 WarningCode = Literal[
     "scanned_pdf",
@@ -58,9 +58,16 @@ class Experience(Contract):
     found_years: NonNegative | None
 
 
+class SkillsMet(Contract):
+    all: Chance
+    most: Chance
+    some: Chance
+    few: Chance
+
+
 class Probability(Contract):
     pass_screening: Annotated[float, Field(ge=0, le=1, alias="pass")]
-    must_have_all: Chance
+    skills_met: SkillsMet
     exp_match: Chance
 
 
@@ -91,6 +98,7 @@ class MatchReport(Contract):
     verdict: Verdict
     rules_used: list[RuleId]
     skills: list[SkillResult]
+    other_phrases: list[Text]
     experience: Experience
     probability: Probability
     learning_suggestions: LearningSuggestions
