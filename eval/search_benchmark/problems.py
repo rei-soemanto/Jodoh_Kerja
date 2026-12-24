@@ -18,6 +18,7 @@ class BenchmarkSettings:
     owned_skills: tuple[int, int]
     targets: tuple[int, int]
     brute_force_maximum_skills: int
+    networkx_maximum_skills: int
 
 
 @cache
@@ -29,6 +30,7 @@ def load_settings() -> BenchmarkSettings:
         owned_skills=tuple(data["ownedSkills"]),
         targets=tuple(data["targets"]),
         brute_force_maximum_skills=data["bruteForceMaximumSkills"],
+        networkx_maximum_skills=data["networkxMaximumSkills"],
     )
 
 
