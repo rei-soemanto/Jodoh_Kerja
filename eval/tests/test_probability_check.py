@@ -19,5 +19,11 @@ def test_a_wrong_hand_value_misses_the_target() -> None:
 
 def test_the_library_network_reads_the_table() -> None:
     table = load_table()
-    assert pgmpy_pass([1.0], 0.0, table) == pytest.approx(table.pass_given[(True, False)])
-    assert pgmpy_pass([0.0], 1.0, table) == pytest.approx(table.pass_given[(False, True)])
+    assert pgmpy_pass([1.0], 0.0, table) == pytest.approx(table.pass_given[("all", False)])
+    assert pgmpy_pass([0.0], 1.0, table) == pytest.approx(table.pass_given[("few", True)])
+    assert pgmpy_pass([1.0, 1.0, 0.0], 1.0, table) == pytest.approx(
+        table.pass_given[("most", True)]
+    )
+    assert pgmpy_pass([1.0, 0.0, 0.0], 0.0, table) == pytest.approx(
+        table.pass_given[("some", False)]
+    )

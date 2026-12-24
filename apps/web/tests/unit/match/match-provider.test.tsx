@@ -110,12 +110,16 @@ test("a correction keeps the old chance", async () => {
   await act(async () => void match.current.start());
   correctExperience.mockResolvedValueOnce({
     ...report("one"),
-    probability: { pass: 0.03, mustHaveAll: 0, expMatch: 0 },
+    probability: {
+      pass: 0.04,
+      skillsMet: { all: 0, most: 0, some: 0, few: 1 },
+      expMatch: 0,
+    },
   });
   await act(() => match.current.correct(false));
   expect(correctExperience).toHaveBeenCalledWith("one", false);
-  expect(match.current.previous).toEqual({ pass: 0.1 });
-  expect(match.current.report?.probability.pass).toBe(0.03);
+  expect(match.current.previous).toEqual({ pass: 0.08 });
+  expect(match.current.report?.probability.pass).toBe(0.04);
 });
 
 test("another job keeps the CV and clears the job post", async () => {

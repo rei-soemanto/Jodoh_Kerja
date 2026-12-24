@@ -47,6 +47,19 @@ export function SkillGroups({ report, unknownNote }: SkillGroupsProps) {
           </div>
         );
       })}
+      {report.otherPhrases.length > 0 && (
+        <details className="why">
+          <summary>
+            Other text we read, {count(report.otherPhrases.length, "phrase")},
+            not counted
+          </summary>
+          <p>
+            These phrases are in the job post but do not look like the name of a
+            tool or skill, so they change neither the result nor the chance.
+          </p>
+          <p>{report.otherPhrases.join(", ")}</p>
+        </details>
+      )}
     </section>
   );
 }

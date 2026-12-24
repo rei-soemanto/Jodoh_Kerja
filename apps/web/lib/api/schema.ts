@@ -166,9 +166,11 @@ export interface components {
              */
             verdict: "qualified" | "not_qualified" | "undetermined";
             /** Rulesused */
-            rulesUsed: ("R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8")[];
+            rulesUsed: ("R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "R9")[];
             /** Skills */
             skills: components["schemas"]["SkillResult"][];
+            /** Otherphrases */
+            otherPhrases: string[];
             experience: components["schemas"]["Experience"];
             probability: components["schemas"]["Probability"];
             learningSuggestions: components["schemas"]["LearningSuggestions"];
@@ -194,8 +196,7 @@ export interface components {
         Probability: {
             /** Pass */
             pass: number;
-            /** Musthaveall */
-            mustHaveAll: number;
+            skillsMet: components["schemas"]["SkillsMet"];
             /** Expmatch */
             expMatch: number;
         };
@@ -236,6 +237,17 @@ export interface components {
             /** Trace */
             trace: components["schemas"]["TraceStep"][];
         };
+        /** SkillsMet */
+        SkillsMet: {
+            /** All */
+            all: number;
+            /** Most */
+            most: number;
+            /** Some */
+            some: number;
+            /** Few */
+            few: number;
+        };
         /** TraceStep */
         TraceStep: {
             /** Step */
@@ -244,7 +256,7 @@ export interface components {
              * Rule
              * @enum {string}
              */
-            rule: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8";
+            rule: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "R9";
         };
         /** ValidationError */
         ValidationError: {

@@ -1,6 +1,6 @@
 {
   "uncertainThreshold": 0.7,
-  "nameMatchConfidence": 0.9,
+  "nameMatchConfidence": 0.98,
   "nameMentionConfidence": 0.6,
   "softSkillConfidence": 0.9,
   "minimumCvSkills": 3,

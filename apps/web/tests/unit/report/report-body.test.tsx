@@ -123,6 +123,36 @@ test("several unknown requirements are listed one by one", () => {
   errors.mockRestore();
 });
 
+test("text that names no skill is listed apart and not counted", () => {
+  show(
+    reportWith({
+      skills: [skill("python", "matched")],
+      otherPhrases: ["kebutuhan", "Bachelor's degree"],
+    }),
+  );
+  const summary = screen.getByText(/Other text we read, 2 phrases/);
+  expect(summary.closest("details")?.open).toBe(false);
+  expect(screen.getByText("kebutuhan, Bachelor's degree")).toBeDefined();
+  expect(screen.queryByText("Unknown")).toBeNull();
+});
+
+test("no list is shown when every phrase names a skill", () => {
+  show(backendReport);
+  expect(screen.queryByText(/Other text we read/)).toBeNull();
+});
+
+test("the chance shows every level it came from", () => {
+  show(dockerReport);
+  for (const [label, value] of [
+    ["All required skills met", "0.58"],
+    ["Most met, two thirds or more", "0.4"],
+    ["Some met, one third or more", "0.03"],
+    ["Few or none met", "Below 0.01"],
+  ]) {
+    expect(screen.getByText(label).nextSibling?.textContent).toBe(value);
+  }
+});
+
 test("a post without required skills never reads as qualified", () => {
   show(
     reportWith({

@@ -6,7 +6,7 @@ import { hours, searchCaption } from "@/lib/report/summary";
 function emptyText(report: MatchReport): string {
   return report.verdict === "qualified"
     ? "Nothing to learn for this job. Your CV covers every required skill."
-    : "No suggestions yet. The unknown skills are not in the Jodoh Kerja skill list, so their study hours are not known.";
+    : "No suggestions yet. The skills still open are not in the Jodoh Kerja skill list, so their study hours are not known.";
 }
 
 interface LearningSuggestionsProps {

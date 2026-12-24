@@ -38,7 +38,11 @@ async function serve(page: Page, status = 200) {
       ? {
           ...report,
           experience: { ...report.experience, match: false, source: "user" },
-          probability: { pass: 0.03, mustHaveAll: 0, expMatch: 0 },
+          probability: {
+            pass: 0.04,
+            skillsMet: { all: 0, most: 0, some: 0, few: 1 },
+            expMatch: 0,
+          },
         }
       : report;
     return route.fulfill({ status, headers: CORS, json: answer });
@@ -79,8 +83,8 @@ test("a job seeker gets a report, corrects it and ends the session", async ({
 
   await page.getByRole("button", { name: "Edit experience" }).click();
   await page.getByRole("button", { name: "Not yet" }).click();
-  await expect(page.locator(".meter__value")).toContainText("3%");
-  await expect(page.locator(".meter__value s")).toContainText("10%");
+  await expect(page.locator(".meter__value")).toContainText("4%");
+  await expect(page.locator(".meter__value s")).toContainText("8%");
 
   await page.getByRole("button", { name: "End session" }).click();
   await expect(page.getByText("Your CV has been deleted")).toBeVisible();
