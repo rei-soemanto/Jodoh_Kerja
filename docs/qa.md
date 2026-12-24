@@ -12,7 +12,7 @@ The checks run before the code freeze, and what they found. Run them again after
 | Web build | `pnpm build` | Pass, 7 routes |
 | Web end-to-end tests | `pnpm test:e2e` | 14 passed, on desktop and phone sizes |
 | Backend lint and format | `cd services/api && uv run ruff check && uv run ruff format --check` | Pass |
-| Backend tests | `uv run pytest` | 516 passed |
+| Backend tests | `uv run pytest` | 526 passed |
 | Evaluation lint and tests | `cd eval && uv run ruff check && uv run ruff format --check && uv run pytest` | Pass, 29 passed |
 | CI on the pull request | `web` and `api` jobs | Must be green before merging |
 
@@ -59,13 +59,14 @@ No errors in the browser console during the runs. The server log holds only the 
 | The chance stayed near 42% whatever the CV, and unknown skills did not change it | The chance uses four levels (all, most, some or few skills met) and counts an unknown skill at 0.5 |
 | A tool outside the graph was unknown even when the CV listed it | Rule R9 matches it by name, and the graph grew from 44 to 74 skills |
 | In an image posting with "Who you are" and "Nice to have", only the optional skills were read, because OCR drops the bullets | "Who you are", "What we're looking for" and "Kriteria" are headings without a bullet, and a posting whose only known section is optional is read whole |
+| A requirement that wrapped onto a short second line ended the requirements section, so the skills after it were lost (id-h06) | A line is not a heading when it starts with a small letter and only a bullet follows it, or when the line before it is unfinished ("dan", "di", a comma) |
 | The posting model tagged "sama" inside "bekerja sama", so teamwork came out as the unknown "sama" | A whole skill name replaces model pieces inside it. "framework", "hal", "baru", "lulusan" and "terbuka" are ignored words |
 
 ## Known limits
 
 - A few ordinary phrases still pass as tool names, less than one per posting on average. Each is shown as unknown and lowers the chance a little.
 - Some real skills written as plain words ("software development lifecycle", "observability") or named like one ("Playwright", "Insomnia") are not recognised as names. Most are listed under "Other text we read"; none of them counts.
-- A requirement that wraps onto a short second line can end the requirements section early, so the skills after it are lost (id-h06).
+- A requirement that wraps onto a short second line starting with a capital can still end the requirements section early, unless the line before it ends in a comma or a joining word.
 - "Java Script" written as two words is read as Java.
 - A CV that is a scanned PDF gives a report with every skill missing, with the warning at the top. The user has to paste the text.
 - Skill extraction is below the keyword baseline on the English postings and on NERSkill.Id, where the models tag many words that are not skills. See [eval/results.md](eval/results.md).

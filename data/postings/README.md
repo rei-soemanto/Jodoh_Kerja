@@ -58,7 +58,7 @@ When the skill graph grew from 44 to 74 skills, the labelled phrases that now ha
 
 ## Holdout postings
 
-`holdout/` has 6 English and 6 Indonesian postings, collected and labelled in the same way before the noise filter, rule R9 and the graded chance were written. They answer one question: does the app also work on posts nobody tuned it on? They were run once, after the code was finished. Nothing was changed because of the result, which is in [docs/eval/results.md](../../docs/eval/results.md).
+`holdout/` has 6 English and 6 Indonesian postings, collected and labelled in the same way before the noise filter, rule R9 and the graded chance were written. They answer one question: does the app also work on posts nobody tuned it on? They were run once, after the code was finished. The result is in [docs/eval/results.md](../../docs/eval/results.md). It showed one bug, a wrapped line taken for a heading in id-h06, which was fixed afterwards, so id-h06 no longer counts as unseen. Nothing else was changed because of the result.
 
 What limits this test:
 

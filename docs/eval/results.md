@@ -79,7 +79,7 @@ The runs showed three gaps, fixed before the numbers above were taken:
 | `test_postings.py` | The labelled postings are valid: 15 development and 6 holdout postings in each language, valid labels, skill IDs from the graph | 11 |
 | `test_graph.py` | The skill graph is valid: every link exists, no prerequisite cycle, positive hours | 6 |
 
-The 20 pairs include the three proposal examples, every rule up to R7, a requirement outside the graph, a low-confidence skill, an unclear image word with and without the CV covering it, and an empty CV. The whole backend suite has 516 tests, all passing.
+The 20 pairs include the three proposal examples, every rule up to R7, a requirement outside the graph, a low-confidence skill, an unclear image word with and without the CV covering it, and an empty CV. The whole backend suite has 526 tests, all passing.
 
 ## 3. Search
 
@@ -159,7 +159,7 @@ The other evaluations did not ask a simple question: can a very good CV get "Qua
 
 `uv run python -m reachability holdout` and `uv run python -m extraction holdout`. Files: `reachability-holdout.csv`, `extraction-holdout.csv`, `extraction-holdout-postings.csv`.
 
-Nothing in the app is trained by us, so it cannot be overfitted in the strict sense. But its word lists and rules were chosen on the 30 development postings, so results on those postings can look too good. Twelve other postings were collected and labelled before this version was written, and run once after the code was finished. Nothing was changed because of what they showed.
+Nothing in the app is trained by us, so it cannot be overfitted in the strict sense. But its word lists and rules were chosen on the 30 development postings, so results on those postings can look too good. Twelve other postings were collected and labelled before this version was written, and run once after the code was finished. The tables show that run. One bug it showed was fixed afterwards, as described below the tables; nothing else was changed because of it.
 
 | Measure, 12 holdout postings | Previous version | Now |
 |---|---|---|
@@ -179,6 +179,7 @@ Nothing in the app is trained by us, so it cannot be overfitted in the strict se
 | Indonesian | Jodoh Kerja | 36 | 2 | 4 | 0.947 | 0.900 | 0.923 |
 
 - The noise filter and the chance hold up on postings they were not tuned on.
-- Skill extraction is below the keyword baseline in both languages. In Indonesian all four missed skills are in id-06 of the holdout (id-h06): a requirement wraps onto a short second line, the app takes that line for a heading, and the skills after it are not read.
+- Skill extraction is below the keyword baseline in both languages. In Indonesian all four missed skills are in id-06 of the holdout (id-h06): a requirement wraps onto a short second line, the app took that line for a heading, and the skills after it were not read.
+- That bug is now fixed. id-h06 then gives all five labelled skills and one wrong one, which would make the Indonesian F1 0.964 against 0.952. This is not a holdout result, because the fix came from looking at this posting. The fix changes no other posting text and none of the 15 images, so every other number in this document stays the same.
 - Showing the labelled skills outside the graph is weaker here (49%) than on the development postings (58%). en-h03 is the one posting without ordinary phrases that still does not qualify, and the three "ordinary phrases" in id-h05 are real networking terms (WLAN, OSPF, BGP) that are not among its labelled skills outside the graph.
 - The limits of this test are in [data/postings/README.md](../../data/postings/README.md#holdout-postings): 12 postings, one job site, and one person who labelled and tuned.

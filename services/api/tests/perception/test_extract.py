@@ -360,6 +360,43 @@ def test_a_labelled_bullet_does_not_start_a_section(
     assert {"Python", "Docker", "SQL"} <= set(phrases)
 
 
+@pytest.mark.parametrize(
+    "wrapped",
+    [
+        "- Pengalaman 1 tahun di\nbidang operasional",
+        "- Pengalaman 1 tahun di\n\nbidang operasional",
+        "- Pengalaman 1 tahun mengelola sistem\ndan aplikasi internal",
+        "- Menguasai Git dan\nSQL Server",
+        "- Menguasai Git, MySQL,\nSQL Server",
+        "- Menguasai salah satu dari\nBahasa Pemrograman Berikut:",
+    ],
+)
+def test_a_wrapped_line_does_not_end_the_section(
+    make_models: Callable[..., Models], cache: PerceptionCache, wrapped: str
+) -> None:
+    text = f"Persyaratan:\n{wrapped}\n- Python\n- Docker\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert {"Python", "Docker"} <= set(phrases)
+
+
+def test_a_wrapped_line_keeps_the_optional_section(
+    make_models: Callable[..., Models], cache: PerceptionCache
+) -> None:
+    text = "Requirements:\n- Python\nNice to have:\n- Worked with\ncloud tools\n- Docker\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert phrases["Python"].must_have is True
+    assert phrases["Docker"].must_have is False
+
+
+@pytest.mark.parametrize("heading", ["Yang kami tawarkan", "What you get", "Benefits"])
+def test_an_unknown_heading_after_a_bullet_still_ends_the_section(
+    make_models: Callable[..., Models], cache: PerceptionCache, heading: str
+) -> None:
+    text = f"Persyaratan:\n- Menguasai Python\n{heading}\n- Belajar Docker\n"
+    phrases = by_text(extract_posting(text, silent_models(make_models), cache).phrases)
+    assert set(phrases) == {"Python"}
+
+
 def test_names_in_a_posting_keep_the_preference_and_ocr_confidence(
     make_models: Callable[..., Models], cache: PerceptionCache, make_png: Callable[..., bytes]
 ) -> None:

@@ -78,6 +78,33 @@ REQUIREMENT_SECTION = re.compile(
     rf"\b(?:{cue_pattern(REQUIREMENT_WORDS + PREFERRED_CUES)})\b", re.I
 )
 MAX_HEADING_WORDS = 5
+UNFINISHED_WORDS = (
+    "dan",
+    "atau",
+    "serta",
+    "di",
+    "ke",
+    "dari",
+    "pada",
+    "dalam",
+    "untuk",
+    "dengan",
+    "sebagai",
+    "seperti",
+    "and",
+    "or",
+    "of",
+    "in",
+    "on",
+    "with",
+    "to",
+    "for",
+    "as",
+    "the",
+    "a",
+    "an",
+)
+UNFINISHED = re.compile(rf"(?:[,/&]|\b(?:{'|'.join(UNFINISHED_WORDS)}))\s*$", re.I)
 MAX_LISTED_WORDS = 5
 LIST_ITEM = re.compile(r"[^\n,;:|•()/]+")
 TOOL = "tool"
@@ -278,15 +305,30 @@ def listed_items(text: str, listed: list[tuple[int, int]]) -> list[tuple[int, in
     return items
 
 
-def is_heading(line: str, next_line: str | None) -> bool:
+def is_heading(line: str, previous_line: str | None, next_line: str | None) -> bool:
     stripped = line.strip()
     if not stripped or BULLET.match(stripped):
         return False
-    if stripped.endswith(":") or SECTION_NAME.match(stripped):
+    if SECTION_NAME.match(stripped):
+        return True
+    if previous_line is not None and UNFINISHED.search(previous_line):
+        return False
+    if stripped.endswith(":"):
         return True
     return (
-        len(stripped.split()) <= 4 and next_line is not None and BULLET.match(next_line) is not None
+        len(stripped.split()) <= 4
+        and not stripped[0].islower()
+        and next_line is not None
+        and BULLET.match(next_line) is not None
     )
+
+
+def neighbours(
+    text: str, ranges: list[tuple[int, int]], index: int
+) -> tuple[str | None, str | None]:
+    previous = text[slice(*ranges[index - 1])] if index else None
+    following = text[slice(*ranges[index + 1])] if index + 1 < len(ranges) else None
+    return previous, following
 
 
 def preference_units(text: str) -> list[Unit]:
@@ -295,8 +337,7 @@ def preference_units(text: str) -> list[Unit]:
     section_preferred = False
     for index, (start, end) in enumerate(ranges):
         line = text[start:end]
-        following = text[slice(*ranges[index + 1])] if index + 1 < len(ranges) else None
-        if is_heading(line, following):
+        if is_heading(line, *neighbours(text, ranges, index)):
             section_preferred = PREFERRED.search(line) is not None
             units.append(Unit(start, end, section_preferred))
             continue
@@ -310,12 +351,12 @@ def preference_units(text: str) -> list[Unit]:
     return units
 
 
-def requirement_heading(line: str, next_line: str | None) -> bool:
+def requirement_heading(line: str, previous_line: str | None, next_line: str | None) -> bool:
     label = line.strip().removesuffix(":")
     return (
         len(label.split()) <= MAX_HEADING_WORDS
         and REQUIREMENT_SECTION.search(label) is not None
-        and is_heading(line, next_line)
+        and is_heading(line, previous_line, next_line)
     )
 
 
@@ -326,9 +367,9 @@ def requirement_ranges(text: str) -> list[tuple[int, int]] | None:
     names_required = False
     for index, (start, end) in enumerate(lines):
         line = text[start:end]
-        following = text[slice(*lines[index + 1])] if index + 1 < len(lines) else None
-        labelled = requirement_heading(line, following)
-        if not labelled and not is_heading(line, following):
+        around = neighbours(text, lines, index)
+        labelled = requirement_heading(line, *around)
+        if not labelled and not is_heading(line, *around):
             continue
         if opened is not None:
             ranges.append((opened, start))
